@@ -51,7 +51,7 @@ const NavBar: React.FC<NavBarProps> = ({
               P
             </div>
             <span className="font-bold text-xl tracking-tight text-slate-800 dark:text-white">
-              PureScan
+              EatScan
             </span>
           </div>
         </div>

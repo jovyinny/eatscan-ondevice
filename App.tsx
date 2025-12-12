@@ -69,7 +69,7 @@ const App: React.FC = () => {
 
       <footer className="text-center text-xs text-slate-400 dark:text-slate-600 py-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 transition-colors">
         <div className="max-w-7xl mx-auto px-4">
-          <p>© 2025 PureScan. Powered by Gemini AI.</p>
+          <p>© 2025 EatScan.</p>
           <p className="mt-1">For informational purposes only. </p>
         </div>
       </footer>

@@ -183,8 +183,8 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
           </span>
         </h1>
         <p className="text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-          We use advanced AI to bridge the gap between cryptic manufacturer
-          labels, hidden ingredients, and consumer safety.
+          We use advanced Computer Vision + LLM to bridge the gap between
+          cryptic manufacturer labels, hidden ingredients, and consumer safety.
         </p>
       </section>
 
@@ -385,7 +385,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
       {/* How It Works */}
       <section className="mb-24 px-4">
         <h2 className="text-3xl font-bold text-center text-slate-900 dark:text-white mb-16">
-          How PureScan Works
+          How EatScan Works
         </h2>
 
         {/* The Pipeline Container */}
@@ -564,7 +564,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
 
               <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm p-4 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm md:absolute md:top-40 md:w-56">
                 <h3 className="font-bold text-lg mb-2 dark:text-white">
-                  2. AI Vision Analysis
+                  2. Vision Analysis
                 </h3>
                 <p className="text-sm text-slate-500 dark:text-slate-400">
                   Using Gemini 1.5 Flash, we identify food items, read complex

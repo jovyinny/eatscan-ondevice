@@ -787,7 +787,7 @@ export const analyzeExpiryImage = async (
     });
 
     const text = response.text;
-    if (!text) throw new Error("No response from AI");
+    if (!text) throw new Error("No response from System");
 
     const rawResult = JSON.parse(text);
 
@@ -865,7 +865,7 @@ export const analyzeWaterLabel = async (
     });
 
     const text = response.text;
-    if (!text) throw new Error("No response from AI");
+    if (!text) throw new Error("No response from System");
 
     const rawResult = JSON.parse(text);
 
@@ -971,7 +971,7 @@ export const analyzeStorageImage = async (
     });
 
     const text = response.text;
-    if (!text) throw new Error("No response from AI");
+    if (!text) throw new Error("No response from System");
 
     const rawData = JSON.parse(text) as StorageAnalysis;
 
@@ -1031,7 +1031,7 @@ export const analyzeIngredientLabel = async (
     });
 
     const text = response.text;
-    if (!text) throw new Error("No response from AI");
+    if (!text) throw new Error("No response from System");
 
     return JSON.parse(text) as IngredientAnalysis;
   } catch (error) {
@@ -1077,7 +1077,7 @@ export const analyzeNutritionImage = async (
     });
 
     const text = response.text;
-    if (!text) throw new Error("No response from AI");
+    if (!text) throw new Error("No response from System");
 
     const rawData = JSON.parse(text) as NutritionAnalysis;
 
