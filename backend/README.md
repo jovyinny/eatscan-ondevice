@@ -37,8 +37,9 @@ backend/
 │   │   ├── ingredients.py
 │   │   └── nutrition.py
 │   └── services/            # AI service providers
-│       ├── base.py          # Abstract base class
-│       └── gemini_service.py # Gemini implementation
+│       ├── base.py                    # Abstract base class
+│       ├── gemini_service.py          # Native Gemini implementation
+│       └── openai_compatible_service.py # OpenAI-compatible providers
 ├── requirements.txt
 ├── .env.example
 └── README.md
@@ -65,21 +66,28 @@ cp .env.example .env
 
 Edit `.env`:
 ```env
-GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-2.0-flash-exp
 AI_PROVIDER=openrouter
 AI_MODEL=amazon/nova-2-lite
 AI_BASE_URL=https://openrouter.ai/api/v1
 AI_API_KEY=your_provider_api_key_here
 API_KEYS=your_api_key_1,your_api_key_2
 CORS_ORIGINS=http://localhost:3000,http://localhost:5173
-DEFAULT_PROVIDER=gemini  # or the value of AI_PROVIDER
 ```
 
-`AI_PROVIDER`, `AI_MODEL`, `AI_BASE_URL`, and `AI_API_KEY` configure one
-OpenAI-compatible provider. Set the URL, model identifier, and key required by
-your provider. `OPENROUTER_API_KEY` remains supported as a legacy fallback for
-`AI_API_KEY`. Gemini has its own native API key and model settings.
+The four `AI_*` settings configure the one active provider. For Gemini, set
+`AI_PROVIDER=gemini`, `AI_MODEL=gemini-2.0-flash-exp`, and `AI_API_KEY` to your
+Gemini API key; `AI_BASE_URL` is not used by Gemini. For an OpenAI-compatible
+provider such as OpenRouter, set `AI_PROVIDER` to its name and provide that
+provider's model, base URL, and API key. Changing providers means changing these
+settings and restarting the backend; credentials are not switched per request.
+
+For example, to switch the configuration to Gemini:
+```env
+AI_PROVIDER=gemini
+AI_MODEL=gemini-2.0-flash-exp
+AI_BASE_URL=
+AI_API_KEY=your_gemini_api_key
+```
 
 ### 3. Run the Server
 
@@ -99,21 +107,15 @@ Once the server is running, visit:
 
 All endpoints require `x-api-key` header for authentication.
 
-### Provider Selection
+### Provider Configuration
 
-You can choose between Gemini and the configured OpenAI-compatible provider by
-adding a `provider` query parameter:
-- `?provider=gemini` - Use Google Gemini (default)
-- `?provider=openrouter` - Use the configured provider when `AI_PROVIDER=openrouter`
-- `?provider=<AI_PROVIDER>` - Use the configured provider by its configured name
-
-The existing `openrouter` provider value is retained for compatibility. OpenAI-
-compatible expiry and water analysis use the configured model, URL, and API key.
-Other analyses continue to use Gemini when the compatible provider is selected.
+Every analysis endpoint uses the provider configured by `AI_PROVIDER`. Gemini
+uses its native API. Other configured provider names use the OpenAI-compatible
+service and the configured model, URL, and key.
 
 ### Expiry Analysis
 ```http
-POST /api/v1/expiry/analyze?provider=openrouter
+POST /api/v1/expiry/analyze
 Content-Type: application/json
 x-api-key: your_api_key
 
@@ -124,7 +126,7 @@ x-api-key: your_api_key
 
 ### Water Analysis
 ```http
-POST /api/v1/water/analyze?provider=openrouter
+POST /api/v1/water/analyze
 Content-Type: application/json
 x-api-key: your_api_key
 

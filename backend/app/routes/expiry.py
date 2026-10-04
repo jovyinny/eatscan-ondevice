@@ -2,7 +2,7 @@
 Expiry analysis endpoint.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from app.schemas import ImageAnalysisRequest, ExpiryAnalysisResponse
 from app.dependencies import validate_api_key, get_ai_service
 
@@ -13,9 +13,6 @@ router = APIRouter()
 async def analyze_expiry(
     request: ImageAnalysisRequest,
     api_key: str = Depends(validate_api_key),
-    provider: str = Query(
-        None, description="AI provider: 'gemini' or the configured AI_PROVIDER"
-    ),
 ):
     """
     Analyze product image for expiry date detection.
@@ -24,13 +21,11 @@ async def analyze_expiry(
 
     Args:
         request: ImageAnalysisRequest with base64 encoded image
-        provider: Optional AI provider selection
-
     Returns:
         ExpiryAnalysisResponse with expiry information
     """
     try:
-        ai_service = get_ai_service(provider)
+        ai_service = get_ai_service()
         result = await ai_service.analyze_expiry(request.image)
         return result
     except HTTPException:

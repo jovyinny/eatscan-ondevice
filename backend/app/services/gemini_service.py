@@ -24,11 +24,11 @@ class GeminiService(AIServiceProvider):
     """Gemini AI service implementation."""
 
     def __init__(self):
-        if not settings.gemini_api_key.strip():
-            raise ValueError("GEMINI_API_KEY is required to use the Gemini provider.")
+        if not settings.ai_api_key.strip():
+            raise ValueError("AI_API_KEY is required to use the Gemini provider.")
 
-        genai.configure(api_key=settings.gemini_api_key)
-        self.model = genai.GenerativeModel(settings.gemini_model)
+        genai.configure(api_key=settings.ai_api_key)
+        self.model = genai.GenerativeModel(settings.ai_model)
 
     # ========================================================================
     # AI Analysis Methods

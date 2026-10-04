@@ -21,10 +21,9 @@ class OpenAICompatibleService(AIServiceProvider):
 
     def __init__(self):
         if not settings.ai_api_key.strip():
-            raise ValueError(
-                f"AI_API_KEY is required for the configured provider "
-                f"'{settings.ai_provider}'."
-            )
+            raise ValueError("AI_API_KEY is required for the configured provider.")
+        if not settings.ai_base_url.strip():
+            raise ValueError("AI_BASE_URL is required for an OpenAI-compatible provider.")
 
         self.expiry_model = OpenAIModel(
             settings.ai_model,

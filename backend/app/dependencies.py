@@ -35,41 +35,29 @@ async def validate_api_key(x_api_key: Annotated[str, Header()]) -> str:
     return x_api_key
 
 
-def get_ai_service(provider: str | None = None) -> AIServiceProvider:
+def get_ai_service() -> AIServiceProvider:
     """
-    Factory function to get the AI service provider.
-
-    Args:
-        provider: Optional provider name ("gemini" or the configured compatible provider).
-                 If not specified, uses default from settings.
+    Create the service for the configured AI provider.
 
     Returns:
         AIServiceProvider instance
     """
-    selected_provider = (provider or settings.default_provider).strip().lower()
+    selected_provider = settings.ai_provider.strip().lower()
 
     if selected_provider == "gemini":
         from app.services.gemini_service import GeminiService
 
         return GeminiService()
 
-    compatible_names = {
-        "openai-compatible",
-        "openai_compatible",
-        settings.ai_provider.strip().lower(),
-    }
-    if selected_provider in compatible_names:
-        from app.services.openai_compatible_service import OpenAICompatibleService
+    if not selected_provider:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="AI_PROVIDER must be configured.",
+        )
 
-        return OpenAICompatibleService()
+    from app.services.openai_compatible_service import OpenAICompatibleService
 
-    raise HTTPException(
-        status_code=status.HTTP_400_BAD_REQUEST,
-        detail=(
-            f"Unsupported provider '{provider}'. Choose 'gemini' or "
-            f"'{settings.ai_provider}'."
-        ),
-    )
+    return OpenAICompatibleService()
 
 
 # Type aliases for dependency injection
