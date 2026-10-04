@@ -17,7 +17,7 @@ AI-powered food analysis API with expiry detection, water analysis, storage reco
 - **Pydantic** - Data validation using Python type annotations
 - **PydanticAI** - Type-safe AI agent framework
 - **Google Gemini** - AI-powered image analysis
-- **OpenRouter** - Access to multiple AI models (Nova 2 Lite, Nemotron 70B)
+- **OpenAI-compatible providers** - Configure providers such as OpenRouter or compatible APIs
 - **Uvicorn** - ASGI server
 
 ## Project Structure
@@ -66,11 +66,20 @@ cp .env.example .env
 Edit `.env`:
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
-OPENROUTER_API_KEY=your_openrouter_api_key_here
+GEMINI_MODEL=gemini-2.0-flash-exp
+AI_PROVIDER=openrouter
+AI_MODEL=amazon/nova-2-lite
+AI_BASE_URL=https://openrouter.ai/api/v1
+AI_API_KEY=your_provider_api_key_here
 API_KEYS=your_api_key_1,your_api_key_2
 CORS_ORIGINS=http://localhost:3000,http://localhost:5173
-DEFAULT_PROVIDER=gemini  # or openrouter
+DEFAULT_PROVIDER=gemini  # or the value of AI_PROVIDER
 ```
+
+`AI_PROVIDER`, `AI_MODEL`, `AI_BASE_URL`, and `AI_API_KEY` configure one
+OpenAI-compatible provider. Set the URL, model identifier, and key required by
+your provider. `OPENROUTER_API_KEY` remains supported as a legacy fallback for
+`AI_API_KEY`. Gemini has its own native API key and model settings.
 
 ### 3. Run the Server
 
@@ -92,14 +101,15 @@ All endpoints require `x-api-key` header for authentication.
 
 ### Provider Selection
 
-You can choose between Gemini and OpenRouter by adding a `provider` query parameter:
+You can choose between Gemini and the configured OpenAI-compatible provider by
+adding a `provider` query parameter:
 - `?provider=gemini` - Use Google Gemini (default)
-- `?provider=openrouter` - Use OpenRouter models
+- `?provider=openrouter` - Use the configured provider when `AI_PROVIDER=openrouter`
+- `?provider=<AI_PROVIDER>` - Use the configured provider by its configured name
 
-**OpenRouter Models:**
-- **Expiry Analysis**: Amazon Nova 2 Lite (vision model)
-- **Water Analysis**: NVIDIA Nemotron 70B Instruct
-- **Other endpoints**: Fall back to Gemini
+The existing `openrouter` provider value is retained for compatibility. OpenAI-
+compatible expiry and water analysis use the configured model, URL, and API key.
+Other analyses continue to use Gemini when the compatible provider is selected.
 
 ### Expiry Analysis
 ```http
