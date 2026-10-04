@@ -37,10 +37,11 @@ backend/
 │   │   ├── ingredients.py
 │   │   └── nutrition.py
 │   └── services/            # AI service providers
-│       ├── base.py                    # Abstract base class
-│       ├── gemini_service.py          # Native Gemini implementation
+│       ├── base.py                      # Abstract base class
+│       ├── gemini_service.py            # Native Gemini implementation
 │       └── openai_compatible_service.py # OpenAI-compatible providers
-├── requirements.txt
+├── pyproject.toml
+├── uv.lock
 ├── .env.example
 └── README.md
 ```
@@ -51,9 +52,7 @@ backend/
 
 ```bash
 cd backend
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
+uv sync --group dev
 ```
 
 ### 2. Configure Environment
@@ -92,7 +91,7 @@ AI_API_KEY=your_gemini_api_key
 ### 3. Run the Server
 
 ```bash
-uvicorn app.main:app --reload
+uv run uvicorn app.main:app --reload
 ```
 
 The API will be available at `http://localhost:8000`
@@ -198,13 +197,13 @@ class OpenAIService(AIServiceProvider):
 
 ```bash
 # Run with auto-reload
-uvicorn app.main:app --reload
+uv run uvicorn app.main:app --reload
 
 # Run on specific port
-uvicorn app.main:app --reload --port 8080
+uv run uvicorn app.main:app --reload --port 8080
 
 # Run with specific host
-uvicorn app.main:app --reload --host 0.0.0.0
+uv run uvicorn app.main:app --reload --host 0.0.0.0
 ```
 
 ## License
