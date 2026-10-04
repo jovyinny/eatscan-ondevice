@@ -148,7 +148,7 @@ const ExpiryScanner: React.FC<ExpiryScannerProps> = ({ onBack }) => {
       )}
 
       {status === "analyzing" && (
-        <div className="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-sm border border-green-100 dark:border-green-900/20 flex flex-col items-center justify-center text-center space-y-6 max-w-2xl mx-auto w-full">
+        <div className="bg-white dark:bg-slate-800 p-8 rounded-xl shadow-sm border border-green-100 dark:border-green-900/20 flex flex-col items-center justify-center text-center space-y-6 max-w-2xl mx-auto w-full">
           {/* Spinner and Status */}
           <div className="flex flex-col items-center">
             <div className="relative w-16 h-16 mb-4">
@@ -177,7 +177,7 @@ const ExpiryScanner: React.FC<ExpiryScannerProps> = ({ onBack }) => {
           {/* Annotated Image Column */}
           <div className="flex flex-col gap-6">
             {imagePreview && (
-              <div className="relative rounded-3xl overflow-hidden shadow-lg border border-slate-200 dark:border-slate-700 bg-black aspect-[3/4] lg:aspect-auto lg:h-[600px]">
+              <div className="relative rounded-xl overflow-hidden shadow-lg border border-slate-200 dark:border-slate-700 bg-black aspect-[4/3] sm:aspect-[3/4] lg:aspect-auto lg:h-[600px] max-h-[60vh] lg:max-h-none w-full">
                 <img
                   src={imagePreview}
                   alt="Analyzed"
@@ -192,7 +192,7 @@ const ExpiryScanner: React.FC<ExpiryScannerProps> = ({ onBack }) => {
             <div className="lg:hidden flex flex-col gap-3">
               <button
                 onClick={reset}
-                className="w-full py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition-all shadow-sm"
+                className="w-full py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors duration-150 shadow-sm"
               >
                 Scan Another
               </button>
@@ -216,40 +216,40 @@ const ExpiryScanner: React.FC<ExpiryScannerProps> = ({ onBack }) => {
               const statusStyles = !hasValidAnalysis
                 ? {
                     cardBg:
-                      "bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-900/50",
-                    titleColor: "text-orange-900 dark:text-orange-300",
+                      "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700",
+                    titleColor: "text-slate-900 dark:text-slate-100",
                     iconColor:
-                      "bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-300",
+                      "bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300",
                   }
                 : isExpired
                   ? {
                       cardBg:
-                        "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-900/50",
-                      titleColor: "text-red-800 dark:text-red-300",
+                        "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700",
+                      titleColor: "text-slate-900 dark:text-slate-100",
                       iconColor:
-                        "bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-300",
+                        "bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300",
                     }
                   : {
                       cardBg:
-                        "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-900/50",
-                      titleColor: "text-green-800 dark:text-green-300",
+                        "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700",
+                      titleColor: "text-slate-900 dark:text-slate-100",
                       iconColor:
-                        "bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-300",
+                        "bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300",
                     };
               const { cardBg, titleColor, iconColor } = statusStyles;
 
               return (
                 <div
-                  className={`p-8 rounded-[2rem] border-2 ${cardBg} flex flex-col justify-center h-full`}
+                  className={`p-8 rounded-xl border-2 ${cardBg} flex flex-col justify-center h-full`}
                 >
                   {/* Warning Banner */}
                   {(result.confidence === "low" || !hasValidAnalysis) && (
-                    <div className="mb-8 bg-orange-100/80 dark:bg-orange-900/40 border border-orange-200 dark:border-orange-800 p-5 rounded-2xl flex gap-4 items-start animate-in fade-in slide-in-from-top-2">
+                    <div className="mb-8 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 p-5 rounded-xl flex gap-4 items-start animate-in fade-in slide-in-from-top-2">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         viewBox="0 0 24 24"
                         fill="currentColor"
-                        className="w-6 h-6 text-orange-600 dark:text-orange-400 shrink-0 mt-0.5"
+                        className="w-6 h-6 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5"
                       >
                         <path
                           fillRule="evenodd"
@@ -258,12 +258,12 @@ const ExpiryScanner: React.FC<ExpiryScannerProps> = ({ onBack }) => {
                         />
                       </svg>
                       <div>
-                        <h4 className="text-lg font-bold text-orange-900 dark:text-orange-200">
+                        <h4 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                           {!hasValidAnalysis
                             ? "Manual Check Required"
                             : "Double Check Required"}
                         </h4>
-                        <p className="text-base text-orange-800 dark:text-orange-300/80 mt-1 leading-relaxed">
+                        <p className="text-base text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
                           {!hasValidAnalysis
                             ? "We could not detect a valid expiration date. Please verify the packaging manually."
                             : "We found a date, but confidence is low. Please verify the text manually."}
@@ -342,10 +342,10 @@ const ExpiryScanner: React.FC<ExpiryScannerProps> = ({ onBack }) => {
                     </div>
                   </div>
 
-                  <div className="bg-white/60 dark:bg-slate-900/60 rounded-2xl p-8 backdrop-blur-sm space-y-6">
+                  <div className="bg-white/60 dark:bg-slate-900/60 rounded-xl p-8  space-y-6">
                     <div className="grid grid-cols-2 gap-8">
                       <div>
-                        <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-2">
+                        <p className="text-sm font-medium text-slate-500 dark:text-slate-400 normal-case tracking-normal mb-1">
                           Detected Text
                         </p>
                         <p className="font-mono text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 inline-block px-3 py-1.5 rounded-lg text-lg break-all">
@@ -355,7 +355,7 @@ const ExpiryScanner: React.FC<ExpiryScannerProps> = ({ onBack }) => {
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-2">
+                        <p className="text-sm font-medium text-slate-500 dark:text-slate-400 normal-case tracking-normal mb-1">
                           Expiry / Best Before
                         </p>
                         <p
@@ -368,7 +368,7 @@ const ExpiryScanner: React.FC<ExpiryScannerProps> = ({ onBack }) => {
 
                     {result.manufacture_date && (
                       <div className="pt-4 border-t border-slate-200/50 dark:border-slate-700/50">
-                        <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-2">
+                        <p className="text-sm font-medium text-slate-500 dark:text-slate-400 normal-case tracking-normal mb-1">
                           Manufacture Date (MFG)
                         </p>
                         <p className="font-semibold text-lg text-slate-800 dark:text-slate-200">
@@ -400,7 +400,7 @@ const ExpiryScanner: React.FC<ExpiryScannerProps> = ({ onBack }) => {
             <div className="hidden lg:flex gap-4">
               <button
                 onClick={reset}
-                className="flex-1 py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition-all shadow-sm"
+                className="flex-1 py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors duration-150 shadow-sm"
               >
                 Scan Another
               </button>
@@ -416,14 +416,14 @@ const ExpiryScanner: React.FC<ExpiryScannerProps> = ({ onBack }) => {
       )}
 
       {status === "error" && (
-        <div className="p-8 bg-red-50 dark:bg-red-900/20 rounded-2xl border border-red-100 dark:border-red-900/50 text-center max-w-lg mx-auto">
-          <p className="text-red-600 dark:text-red-400 font-medium mb-4">
-            Could not analyze image. Please try again with better lighting.
+        <div className="p-8 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-center max-w-lg mx-auto">
+          <p className="text-slate-700 dark:text-slate-300 font-medium mb-4">
+            <b>Error</b> — could not analyze image. Please try again with better lighting.
           </p>
           <div className="flex justify-center gap-3">
             <button
               onClick={reset}
-              className="px-6 py-2 bg-white dark:bg-slate-800 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-lg font-semibold shadow-sm"
+              className="px-6 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg font-semibold shadow-sm"
             >
               Retry
             </button>

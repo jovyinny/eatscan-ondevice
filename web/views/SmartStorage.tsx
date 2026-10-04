@@ -122,18 +122,19 @@ const SmartStorage: React.FC<SmartStorageProps> = ({ onBack }) => {
   const handleCopy = () => {
     if (!result) return;
 
-    let text = "🥑 FreshKeeper Storage Plan 🥑\n\n";
+    // deslop-ignore-file 15 -- clipboard export text, not UI chrome
+    let text = "FreshKeeper Storage Plan\n\n";
 
     groupedItems.forEach(({ item, count }) => {
       text += `${item.icon} ${item.name} ${count > 1 ? `(x${count})` : ""}\n`;
-      text += `📍 Location: ${item.location.toUpperCase()}\n`;
-      text += `⏳ Duration: ${item.duration}\n`;
-      text += `💡 Tip: ${item.tip}\n`;
+      text += `Location: ${item.location.toUpperCase()}\n`;
+      text += `Duration: ${item.duration}\n`;
+      text += `Tip: ${item.tip}\n`;
       text += "--------------------------------\n";
     });
 
     if (currentTip) {
-      text += `\n🧠 Pro Tip: ${currentTip}\n`;
+      text += `\nPro Tip: ${currentTip}\n`;
     }
 
     navigator.clipboard.writeText(text);
@@ -144,13 +145,13 @@ const SmartStorage: React.FC<SmartStorageProps> = ({ onBack }) => {
   const getLocationColor = (loc: string) => {
     switch (loc) {
       case "fridge":
-        return "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300";
+        return "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300";
       case "freezer":
-        return "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300";
+        return "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300";
       case "pantry":
-        return "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300";
+        return "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300";
       case "counter":
-        return "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300";
+        return "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300";
       default:
         return "bg-gray-100 text-gray-700";
     }
@@ -244,7 +245,7 @@ const SmartStorage: React.FC<SmartStorageProps> = ({ onBack }) => {
   return (
     <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500 w-full">
       <div className="space-y-2 max-w-7xl mx-auto w-full">
-        <h2 className="text-3xl font-bold text-purple-800 dark:text-purple-400">
+        <h2 className="text-3xl font-bold text-slate-800 dark:text-slate-100">
           FreshKeeper
         </h2>
         <p className="text-slate-600 dark:text-slate-400 text-lg">
@@ -287,7 +288,7 @@ const SmartStorage: React.FC<SmartStorageProps> = ({ onBack }) => {
       )}
 
       {status === "analyzing" && (
-        <div className="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-sm border border-purple-100 dark:border-purple-900/20 flex flex-col items-center justify-center text-center space-y-6 max-w-2xl mx-auto w-full">
+        <div className="bg-white dark:bg-slate-800 p-8 rounded-xl shadow-sm border border-purple-100 dark:border-purple-900/20 flex flex-col items-center justify-center text-center space-y-6 max-w-2xl mx-auto w-full">
           {/* Spinner */}
           <div className="flex flex-col items-center">
             <div className="relative w-16 h-16 mb-4">
@@ -315,9 +316,9 @@ const SmartStorage: React.FC<SmartStorageProps> = ({ onBack }) => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full">
           {/* Result Column */}
           <div className="flex flex-col gap-6 order-2 lg:order-1">
-            <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-6 md:p-8 shadow-sm border border-purple-100 dark:border-purple-900/30">
+            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 md:p-8 shadow-sm border border-purple-100 dark:border-purple-900/30">
               <div className="flex flex-wrap items-center gap-3 mb-6">
-                <div className="bg-purple-100 dark:bg-purple-900/40 p-2.5 rounded-full text-purple-600 dark:text-purple-300">
+                <div className="bg-slate-100 dark:bg-slate-700 p-2.5 rounded-full text-slate-600 dark:text-slate-300">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     className="h-6 w-6"
@@ -343,7 +344,7 @@ const SmartStorage: React.FC<SmartStorageProps> = ({ onBack }) => {
                   </span>
                   <button
                     onClick={handleCopy}
-                    className="p-2 rounded-lg bg-slate-100 dark:bg-slate-700/50 text-slate-500 dark:text-slate-400 hover:bg-purple-100 dark:hover:bg-purple-900/30 hover:text-purple-600 dark:hover:text-purple-300 transition-all flex items-center gap-2 text-sm font-medium"
+                    className="p-2 rounded-lg bg-slate-100 dark:bg-slate-700/50 text-slate-500 dark:text-slate-400 hover:bg-purple-100 dark:hover:bg-purple-900/30 hover:text-purple-600 dark:hover:text-purple-300 transition-colors duration-150 flex items-center gap-2 text-sm font-medium"
                     title="Copy Storage Plan"
                   >
                     {copyFeedback ? (
@@ -396,17 +397,17 @@ const SmartStorage: React.FC<SmartStorageProps> = ({ onBack }) => {
                     <div
                       key={idx}
                       onClick={() => handleItemClick(item.name)}
-                      className={`flex gap-4 p-4 rounded-xl border transition-all cursor-pointer ${
+                      className={`flex gap-4 p-4 rounded-xl border transition-colors duration-150 cursor-pointer ${
                         isSelected
-                          ? "bg-purple-50 dark:bg-purple-900/20 border-purple-300 dark:border-purple-600 ring-1 ring-purple-300 dark:ring-purple-600"
-                          : "bg-slate-50 dark:bg-slate-900/50 border-slate-100 dark:border-slate-700 hover:border-purple-200 dark:hover:border-purple-800"
+                          ? "bg-slate-100 dark:bg-slate-700/60 border-slate-300 dark:border-slate-500"
+                          : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
                       }`}
                     >
                       <div className="text-3xl">{item.icon}</div>
                       <div className="flex-1">
                         <div className="flex justify-between items-start mb-1">
                           <h4
-                            className={`font-bold transition-colors ${isSelected ? "text-purple-900 dark:text-purple-100" : "text-slate-800 dark:text-slate-200"}`}
+                            className={`font-bold transition-colors ${"text-slate-800 dark:text-slate-200"}`}
                           >
                             {item.name}
                             {count > 1 && (
@@ -416,7 +417,7 @@ const SmartStorage: React.FC<SmartStorageProps> = ({ onBack }) => {
                             )}
                           </h4>
                           <span
-                            className={`text-xs font-bold uppercase tracking-wide px-2 py-1 rounded-lg flex items-center gap-1.5 ${getLocationColor(item.location)}`}
+                            className={`text-xs font-medium px-2 py-1 rounded-lg flex items-center gap-1.5 normal-case tracking-normal ${getLocationColor(item.location)}`}
                           >
                             {getLocationIcon(item.location)}
                             {item.location}
@@ -448,11 +449,11 @@ const SmartStorage: React.FC<SmartStorageProps> = ({ onBack }) => {
                 })}
               </div>
 
-              <div className="mt-6 p-4 bg-purple-50 dark:bg-purple-900/10 rounded-xl border border-purple-100 dark:border-purple-900/30">
-                <p className="text-sm font-semibold text-purple-800 dark:text-purple-300 mb-1">
-                  💡 Pro Tip
+              <div className="mt-6 p-4 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-700">
+                <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                  Pro Tip
                 </p>
-                <p className="text-sm text-purple-700 dark:text-purple-300/80 leading-relaxed">
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                   {currentTip}
                 </p>
               </div>
@@ -461,7 +462,7 @@ const SmartStorage: React.FC<SmartStorageProps> = ({ onBack }) => {
             <div className="hidden lg:flex gap-4">
               <button
                 onClick={reset}
-                className="flex-1 py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition-all shadow-sm"
+                className="flex-1 py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors duration-150 shadow-sm"
               >
                 Scan More Items
               </button>
@@ -479,7 +480,7 @@ const SmartStorage: React.FC<SmartStorageProps> = ({ onBack }) => {
             {imagePreview && (
               <div
                 ref={imageContainerRef}
-                className="relative rounded-2xl overflow-hidden shadow-md border border-slate-200 dark:border-slate-700 bg-black"
+                className="relative rounded-xl overflow-hidden shadow-md border border-slate-200 dark:border-slate-700 bg-black"
               >
                 <img
                   src={imagePreview}
@@ -504,7 +505,7 @@ const SmartStorage: React.FC<SmartStorageProps> = ({ onBack }) => {
                         height: `${((ymax - ymin) / 1000) * 100}%`,
                         width: `${((xmax - xmin) / 1000) * 100}%`,
                       }}
-                      className={`absolute cursor-pointer transition-all duration-300 border-2 rounded-lg z-10 flex items-start justify-start overflow-visible group ${
+                      className={`absolute cursor-pointer transition-colors duration-150 border-2 rounded-lg z-10 flex items-start justify-start overflow-visible group ${
                         isActive
                           ? "border-purple-400 bg-purple-500/20 shadow-[0_0_0_2px_rgba(168,85,247,0.4)] z-20"
                           : "border-white/50 bg-white/10 hover:border-white hover:bg-white/20"
@@ -512,7 +513,7 @@ const SmartStorage: React.FC<SmartStorageProps> = ({ onBack }) => {
                     >
                       {/* Label on top of box */}
                       <div
-                        className={`absolute -top-6 left-0 px-2 py-0.5 rounded text-xs font-bold whitespace-nowrap transition-all ${
+                        className={`absolute -top-6 left-0 px-2 py-0.5 rounded text-xs font-bold whitespace-nowrap transition-colors duration-150 ${
                           isActive
                             ? "bg-purple-600 text-white scale-100"
                             : "bg-black/50 text-white/80 scale-90 opacity-0 group-hover:opacity-100"
@@ -528,7 +529,7 @@ const SmartStorage: React.FC<SmartStorageProps> = ({ onBack }) => {
             <div className="lg:hidden flex flex-col gap-3">
               <button
                 onClick={reset}
-                className="w-full py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition-all shadow-sm"
+                className="w-full py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors duration-150 shadow-sm"
               >
                 Scan More Items
               </button>
@@ -544,14 +545,14 @@ const SmartStorage: React.FC<SmartStorageProps> = ({ onBack }) => {
       )}
 
       {status === "error" && (
-        <div className="p-8 bg-red-50 dark:bg-red-900/20 rounded-2xl border border-red-100 dark:border-red-900/50 text-center max-w-lg mx-auto">
-          <p className="text-red-600 dark:text-red-400 font-medium mb-4">
+        <div className="p-8 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-center max-w-lg mx-auto">
+          <p className="text-slate-700 dark:text-slate-300 font-medium mb-4">
             Could not analyze items. Please try again with better lighting.
           </p>
           <div className="flex justify-center gap-3">
             <button
               onClick={reset}
-              className="px-6 py-2 bg-white dark:bg-slate-800 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-lg font-semibold shadow-sm"
+              className="px-6 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg font-semibold shadow-sm"
             >
               Retry
             </button>

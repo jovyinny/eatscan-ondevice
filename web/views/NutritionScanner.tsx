@@ -74,19 +74,15 @@ const NutritionScanner: React.FC<NutritionScannerProps> = ({ onBack }) => {
     });
   };
 
-  // Helper for ring color
-  const getScoreColor = (score: number) => {
-    if (score >= 8)
-      return "text-green-500 border-green-500 bg-green-50 dark:bg-green-900/20";
-    if (score >= 5)
-      return "text-orange-500 border-orange-500 bg-orange-50 dark:bg-orange-900/20";
-    return "text-red-500 border-red-500 bg-red-50 dark:bg-red-900/20";
+  // Helper for ring color — neutral ring; score carried by number + label.
+  const getScoreColor = () => {
+    return "text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800";
   };
 
   return (
     <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500 w-full">
       <div className="space-y-2 max-w-7xl mx-auto w-full">
-        <h2 className="text-3xl font-bold text-amber-600 dark:text-amber-400">
+        <h2 className="text-3xl font-bold text-slate-800 dark:text-slate-100">
           MacroLens
         </h2>
         <p className="text-slate-600 dark:text-slate-400 text-lg">
@@ -135,11 +131,11 @@ const NutritionScanner: React.FC<NutritionScannerProps> = ({ onBack }) => {
       )}
 
       {status === "analyzing" && (
-        <div className="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-sm border border-amber-100 dark:border-amber-900/20 flex flex-col items-center justify-center text-center space-y-6 max-w-2xl mx-auto w-full">
+        <div className="bg-white dark:bg-slate-800 p-8 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center text-center space-y-6 max-w-2xl mx-auto w-full">
           <div className="flex flex-col items-center">
             <div className="relative w-16 h-16 mb-4">
               <div className="absolute inset-0 border-4 border-gray-100 dark:border-slate-700 rounded-full"></div>
-              <div className="absolute inset-0 border-4 border-amber-500 rounded-full border-t-transparent animate-spin"></div>
+              <div className="absolute inset-0 border-4 border-slate-300 dark:border-slate-600 rounded-full border-t-slate-600 dark:border-t-slate-300 animate-spin"></div>
             </div>
             <h3 className="text-xl font-semibold text-slate-800 dark:text-slate-100">
               Analyzing Meal...
@@ -162,14 +158,14 @@ const NutritionScanner: React.FC<NutritionScannerProps> = ({ onBack }) => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full">
           {/* Result Column */}
           <div className="flex flex-col gap-6 order-2 lg:order-1">
-            <div className="rounded-[2.5rem] p-8 shadow-sm border bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700">
+            <div className="rounded-xl p-8 shadow-sm border bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700">
               {/* Header Summary */}
               <div className="flex items-center justify-between mb-8 border-b border-slate-100 dark:border-slate-700 pb-6">
                 <div>
-                  <p className="text-slate-400 dark:text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">
+                  <p className="text-slate-500 dark:text-slate-400 text-sm font-medium normal-case tracking-normal mb-1">
                     Total Energy
                   </p>
-                  <h3 className="text-5xl font-black text-slate-900 dark:text-white tracking-tighter">
+                  <h3 className="text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
                     {result.total_calories}{" "}
                     <span className="text-xl font-medium text-slate-400 dark:text-slate-500">
                       kcal
@@ -178,7 +174,7 @@ const NutritionScanner: React.FC<NutritionScannerProps> = ({ onBack }) => {
                 </div>
                 <div className="flex flex-col items-end">
                   <div className="flex items-center gap-1 mb-1">
-                    <p className="text-slate-400 dark:text-slate-500 text-xs font-bold uppercase tracking-wider">
+                    <p className="text-slate-500 dark:text-slate-400 text-sm font-medium normal-case tracking-normal">
                       Health Score
                     </p>
                     <div className="group relative">
@@ -202,7 +198,7 @@ const NutritionScanner: React.FC<NutritionScannerProps> = ({ onBack }) => {
                     </div>
                   </div>
                   <div
-                    className={`w-20 h-20 rounded-full border-4 flex flex-col items-center justify-center bg-white dark:bg-slate-800 ${getScoreColor(result.health_score)}`}
+                    className={`w-20 h-20 rounded-full border-4 flex flex-col items-center justify-center bg-white dark:bg-slate-800 ${getScoreColor()}`}
                   >
                     <span className="text-2xl font-bold leading-none">
                       {result.health_score}
@@ -217,46 +213,46 @@ const NutritionScanner: React.FC<NutritionScannerProps> = ({ onBack }) => {
               {/* Macro Rings */}
               <div className="grid grid-cols-3 gap-4 mb-8">
                 {/* Protein */}
-                <div className="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-4 flex flex-col items-center text-center border border-blue-100 dark:border-blue-900/30">
-                  <p className="text-blue-600 dark:text-blue-400 font-bold text-lg mb-1">
+                <div className="bg-white dark:bg-slate-800 rounded-xl p-4 flex flex-col items-center text-center border border-slate-200 dark:border-slate-700">
+                  <p className="text-slate-900 dark:text-slate-100 font-bold text-lg mb-1">
                     {result.total_protein}g
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wide">
+                  <p className="text-sm text-slate-500 dark:text-slate-400 font-medium normal-case tracking-normal">
                     Protein
                   </p>
-                  <div className="w-full bg-blue-200 dark:bg-blue-900 h-1.5 rounded-full mt-3 overflow-hidden">
+                  <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full mt-3 overflow-hidden">
                     <div
-                      className="bg-blue-500 h-full rounded-full"
+                      className="bg-slate-500 h-full rounded-full"
                       style={{ width: "60%" }}
                     ></div>
                   </div>
                 </div>
                 {/* Carbs */}
-                <div className="bg-orange-50 dark:bg-orange-900/20 rounded-2xl p-4 flex flex-col items-center text-center border border-orange-100 dark:border-orange-900/30">
-                  <p className="text-orange-600 dark:text-orange-400 font-bold text-lg mb-1">
+                <div className="bg-white dark:bg-slate-800 rounded-xl p-4 flex flex-col items-center text-center border border-slate-200 dark:border-slate-700">
+                  <p className="text-slate-900 dark:text-slate-100 font-bold text-lg mb-1">
                     {result.total_carbs}g
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wide">
+                  <p className="text-sm text-slate-500 dark:text-slate-400 font-medium normal-case tracking-normal">
                     Carbs
                   </p>
-                  <div className="w-full bg-orange-200 dark:bg-orange-900 h-1.5 rounded-full mt-3 overflow-hidden">
+                  <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full mt-3 overflow-hidden">
                     <div
-                      className="bg-orange-500 h-full rounded-full"
+                      className="bg-slate-500 h-full rounded-full"
                       style={{ width: "50%" }}
                     ></div>
                   </div>
                 </div>
                 {/* Fat */}
-                <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-2xl p-4 flex flex-col items-center text-center border border-yellow-100 dark:border-yellow-900/30">
-                  <p className="text-yellow-600 dark:text-yellow-400 font-bold text-lg mb-1">
+                <div className="bg-white dark:bg-slate-800 rounded-xl p-4 flex flex-col items-center text-center border border-slate-200 dark:border-slate-700">
+                  <p className="text-slate-900 dark:text-slate-100 font-bold text-lg mb-1">
                     {result.total_fat}g
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wide">
+                  <p className="text-sm text-slate-500 dark:text-slate-400 font-medium normal-case tracking-normal">
                     Fat
                   </p>
-                  <div className="w-full bg-yellow-200 dark:bg-yellow-900 h-1.5 rounded-full mt-3 overflow-hidden">
+                  <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full mt-3 overflow-hidden">
                     <div
-                      className="bg-yellow-500 h-full rounded-full"
+                      className="bg-slate-500 h-full rounded-full"
                       style={{ width: "30%" }}
                     ></div>
                   </div>
@@ -264,8 +260,8 @@ const NutritionScanner: React.FC<NutritionScannerProps> = ({ onBack }) => {
               </div>
 
               {/* Insight */}
-              <div className="bg-amber-50 dark:bg-amber-900/20 p-5 rounded-2xl border border-amber-100 dark:border-amber-900/30 mb-8 flex gap-4 items-start">
-                <div className="p-2 bg-amber-100 dark:bg-amber-800 rounded-full text-amber-600 dark:text-amber-200 shrink-0">
+              <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 mb-8 flex gap-4 items-start">
+                <div className="p-2 bg-slate-100 dark:bg-slate-700 rounded-full text-slate-500 dark:text-slate-300 shrink-0">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
@@ -281,10 +277,10 @@ const NutritionScanner: React.FC<NutritionScannerProps> = ({ onBack }) => {
                   </svg>
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-amber-800 dark:text-amber-400 uppercase tracking-wide mb-1">
-                    AI Insight
+                  <p className="text-sm font-medium text-slate-500 dark:text-slate-400 normal-case tracking-normal mb-1">
+                    Insight
                   </p>
-                  <p className="text-sm font-medium text-amber-900 dark:text-amber-200 leading-relaxed">
+                  <p className="text-sm font-medium text-slate-700 dark:text-slate-300 leading-relaxed">
                     {result.insight}
                   </p>
                 </div>
@@ -292,10 +288,10 @@ const NutritionScanner: React.FC<NutritionScannerProps> = ({ onBack }) => {
 
               {/* Breakdown List */}
               <div className="space-y-2">
-                <h4 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4">
+                <h4 className="text-sm font-medium text-slate-500 dark:text-slate-400 normal-case tracking-normal mb-3">
                   Plate Composition
                 </h4>
-                <div className="bg-slate-50 dark:bg-slate-900/50 rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-700">
+                <div className="bg-slate-50 dark:bg-slate-900/50 rounded-xl overflow-hidden border border-slate-100 dark:border-slate-700">
                   {result.items.map((item, idx) => (
                     <div
                       key={idx}
@@ -337,7 +333,7 @@ const NutritionScanner: React.FC<NutritionScannerProps> = ({ onBack }) => {
             <div className="hidden lg:flex gap-4">
               <button
                 onClick={reset}
-                className="flex-1 py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition-all shadow-sm"
+                className="flex-1 py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors duration-150 shadow-sm"
               >
                 Scan Another Meal
               </button>
@@ -353,7 +349,7 @@ const NutritionScanner: React.FC<NutritionScannerProps> = ({ onBack }) => {
           {/* Image Column */}
           <div className="flex flex-col gap-4 order-1 lg:order-2">
             {imagePreview && (
-              <div className="relative rounded-2xl overflow-hidden shadow-md border border-slate-200 dark:border-slate-700 bg-black">
+              <div className="relative rounded-xl overflow-hidden shadow-md border border-slate-200 dark:border-slate-700 bg-black">
                 <img
                   src={imagePreview}
                   alt="Captured"
@@ -364,7 +360,7 @@ const NutritionScanner: React.FC<NutritionScannerProps> = ({ onBack }) => {
             <div className="lg:hidden flex flex-col gap-3">
               <button
                 onClick={reset}
-                className="w-full py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition-all shadow-sm"
+                className="w-full py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors duration-150 shadow-sm"
               >
                 Scan Another Meal
               </button>
@@ -380,14 +376,14 @@ const NutritionScanner: React.FC<NutritionScannerProps> = ({ onBack }) => {
       )}
 
       {status === "error" && (
-        <div className="p-8 bg-red-50 dark:bg-red-900/20 rounded-2xl border border-red-100 dark:border-red-900/50 text-center max-w-lg mx-auto">
-          <p className="text-red-600 dark:text-red-400 font-medium mb-4">
-            Could not analyze meal. Please ensure the food is clearly visible.
+        <div className="p-8 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-center max-w-lg mx-auto">
+          <p className="text-slate-700 dark:text-slate-300 font-medium mb-4">
+            <b>Error</b> — could not analyze meal. Please ensure the food is clearly visible.
           </p>
           <div className="flex justify-center gap-3">
             <button
               onClick={reset}
-              className="px-6 py-2 bg-white dark:bg-slate-800 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-lg font-semibold shadow-sm"
+              className="px-6 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg font-semibold shadow-sm"
             >
               Retry
             </button>

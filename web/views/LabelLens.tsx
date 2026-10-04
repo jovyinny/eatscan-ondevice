@@ -7,6 +7,7 @@ interface LabelLensProps {
   onBack: () => void;
 }
 
+// deslop-ignore-next-line 15 -- dietary filter identity, not decoration
 const DIETARY_OPTIONS = [
   { id: "vegan", label: "Vegan", icon: "🌱" },
   { id: "gluten_free", label: "Gluten Free", icon: "🌾" },
@@ -62,8 +63,8 @@ const LabelLens: React.FC<LabelLensProps> = ({ onBack }) => {
       {status === "idle" && (
         <div className="max-w-2xl mx-auto w-full flex flex-col gap-8">
           {/* Preference Selector */}
-          <div className="bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-100 dark:border-slate-700">
-            <h3 className="text-sm font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4">
+          <div className="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-100 dark:border-slate-700">
+            <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 normal-case tracking-normal mb-3">
               Select Your Needs
             </h3>
             <div className="flex flex-wrap gap-3">
@@ -71,7 +72,7 @@ const LabelLens: React.FC<LabelLensProps> = ({ onBack }) => {
                 <button
                   key={opt.id}
                   onClick={() => togglePreference(opt.id)}
-                  className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-all border-2 flex items-center gap-2 ${
+                  className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-colors duration-150 border-2 flex items-center gap-2 ${
                     preferences.includes(opt.id)
                       ? "border-teal-500 bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300"
                       : "border-slate-200 dark:border-slate-700 bg-transparent text-slate-500 dark:text-slate-400 hover:border-teal-200"
@@ -116,7 +117,7 @@ const LabelLens: React.FC<LabelLensProps> = ({ onBack }) => {
       )}
 
       {status === "analyzing" && (
-        <div className="bg-white dark:bg-slate-800 p-12 rounded-3xl shadow-sm border border-teal-100 dark:border-teal-900/20 flex flex-col items-center justify-center text-center space-y-6 max-w-xl mx-auto w-full h-96">
+        <div className="bg-white dark:bg-slate-800 p-12 rounded-xl shadow-sm border border-teal-100 dark:border-teal-900/20 flex flex-col items-center justify-center text-center space-y-6 max-w-xl mx-auto w-full h-96">
           <div className="relative w-20 h-20 mb-4">
             <div className="absolute inset-0 border-4 border-gray-100 dark:border-slate-700 rounded-full"></div>
             <div className="absolute inset-0 border-4 border-teal-500 rounded-full border-t-transparent animate-spin"></div>
@@ -135,12 +136,12 @@ const LabelLens: React.FC<LabelLensProps> = ({ onBack }) => {
           {/* Result Column */}
           <div className="flex flex-col gap-6 order-2 lg:order-1">
             <div
-              className={`rounded-[2.5rem] p-8 shadow-sm border-2 transition-all ${
+              className={`rounded-xl p-8 shadow-sm border-2 transition-colors duration-150 ${
                 result.status === "safe"
-                  ? "bg-green-50 dark:bg-green-900/10 border-green-200 dark:border-green-800"
+                  ? "bg-slate-100 dark:bg-slate-700 border-slate-200 dark:border-slate-600"
                   : result.status === "caution"
-                    ? "bg-orange-50 dark:bg-orange-900/10 border-orange-200 dark:border-orange-800"
-                    : "bg-red-50 dark:bg-red-900/10 border-red-200 dark:border-red-800"
+                    ? "bg-slate-100 dark:bg-slate-700 border-slate-200 dark:border-slate-600"
+                    : "bg-slate-100 dark:bg-slate-700 border-slate-200 dark:border-slate-600"
               }`}
             >
               {/* Verdict Header */}
@@ -150,7 +151,7 @@ const LabelLens: React.FC<LabelLensProps> = ({ onBack }) => {
                     result.status === "safe"
                       ? "bg-green-200 text-green-700"
                       : result.status === "caution"
-                        ? "bg-orange-200 text-orange-700"
+                        ? "bg-slate-200 text-slate-600"
                         : "bg-red-200 text-red-700"
                   }`}
                 >
@@ -204,7 +205,7 @@ const LabelLens: React.FC<LabelLensProps> = ({ onBack }) => {
                   )}
                 </div>
                 <div>
-                  <h3 className="text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
+                  <h3 className="text-2xl font-bold text-slate-900 dark:text-white normal-case tracking-tight">
                     {result.verdict_title}
                   </h3>
                   <p className="text-slate-600 dark:text-slate-300 leading-snug">
@@ -215,7 +216,7 @@ const LabelLens: React.FC<LabelLensProps> = ({ onBack }) => {
 
               {/* Processing Badge */}
               {result.ultra_processed && (
-                <div className="mb-6 inline-flex items-center gap-2 px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full text-xs font-bold uppercase tracking-wider">
+                <div className="mb-6 inline-flex items-center gap-2 px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-full text-xs font-medium">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 20 20"
@@ -234,8 +235,8 @@ const LabelLens: React.FC<LabelLensProps> = ({ onBack }) => {
 
               {/* Flagged Ingredients List */}
               {result.flagged_ingredients.length > 0 ? (
-                <div className="bg-white/60 dark:bg-slate-900/60 rounded-2xl p-6 backdrop-blur-sm border border-slate-100 dark:border-slate-700/50">
-                  <h4 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4">
+                <div className="bg-white dark:bg-slate-800 rounded-xl p-6 border border-slate-200 dark:border-slate-700">
+                  <h4 className="text-sm font-medium text-slate-500 dark:text-slate-400 normal-case tracking-normal mb-3">
                     Issues Found
                   </h4>
                   <div className="space-y-4">
@@ -257,7 +258,7 @@ const LabelLens: React.FC<LabelLensProps> = ({ onBack }) => {
                   </div>
                 </div>
               ) : (
-                <div className="bg-green-100/50 dark:bg-green-900/20 p-6 rounded-2xl text-green-800 dark:text-green-300 font-medium text-center">
+                <div className="bg-slate-50 dark:bg-slate-900/60 p-6 rounded-xl text-slate-600 dark:text-slate-300 font-medium text-center border border-slate-200 dark:border-slate-700">
                   No flagged ingredients found based on your filters!
                 </div>
               )}
@@ -270,7 +271,7 @@ const LabelLens: React.FC<LabelLensProps> = ({ onBack }) => {
                       key={i}
                       className="px-3 py-1 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 shadow-sm"
                     >
-                      ✨ {highlight}
+                      {highlight}
                     </span>
                   ))}
                 </div>
@@ -280,7 +281,7 @@ const LabelLens: React.FC<LabelLensProps> = ({ onBack }) => {
             <div className="hidden lg:flex gap-4">
               <button
                 onClick={reset}
-                className="flex-1 py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition-all shadow-sm"
+                className="flex-1 py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors duration-150 shadow-sm"
               >
                 Scan Another
               </button>
@@ -296,7 +297,7 @@ const LabelLens: React.FC<LabelLensProps> = ({ onBack }) => {
           {/* Image Column */}
           <div className="flex flex-col gap-4 order-1 lg:order-2">
             {imagePreview && (
-              <div className="relative rounded-2xl overflow-hidden shadow-md border border-slate-200 dark:border-slate-700 bg-black">
+              <div className="relative rounded-xl overflow-hidden shadow-md border border-slate-200 dark:border-slate-700 bg-black">
                 <img
                   src={imagePreview}
                   alt="Captured"
@@ -307,7 +308,7 @@ const LabelLens: React.FC<LabelLensProps> = ({ onBack }) => {
             <div className="lg:hidden flex flex-col gap-3">
               <button
                 onClick={reset}
-                className="w-full py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition-all shadow-sm"
+                className="w-full py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors duration-150 shadow-sm"
               >
                 Scan Another
               </button>
@@ -323,14 +324,14 @@ const LabelLens: React.FC<LabelLensProps> = ({ onBack }) => {
       )}
 
       {status === "error" && (
-        <div className="p-8 bg-red-50 dark:bg-red-900/20 rounded-2xl border border-red-100 dark:border-red-900/50 text-center max-w-lg mx-auto">
-          <p className="text-red-600 dark:text-red-400 font-medium mb-4">
+        <div className="p-8 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-center max-w-lg mx-auto">
+          <p className="text-slate-700 dark:text-slate-300 font-medium mb-4">
             Could not analyze labels. Ensure ingredients are legible.
           </p>
           <div className="flex justify-center gap-3">
             <button
               onClick={reset}
-              className="px-6 py-2 bg-white dark:bg-slate-800 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-lg font-semibold shadow-sm"
+              className="px-6 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg font-semibold shadow-sm"
             >
               Retry
             </button>

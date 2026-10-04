@@ -141,7 +141,7 @@ const WaterAnalyzer: React.FC<WaterAnalyzerProps> = ({ onBack }) => {
       )}
 
       {status === "analyzing" && (
-        <div className="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-sm border border-blue-100 dark:border-blue-900/30 flex flex-col items-center justify-center text-center space-y-6 max-w-2xl mx-auto w-full">
+        <div className="bg-white dark:bg-slate-800 p-8 rounded-xl shadow-sm border border-blue-100 dark:border-blue-900/30 flex flex-col items-center justify-center text-center space-y-6 max-w-2xl mx-auto w-full">
           {/* Spinner */}
           <div className="flex flex-col items-center">
             <div className="relative w-16 h-16 mb-4">
@@ -169,15 +169,15 @@ const WaterAnalyzer: React.FC<WaterAnalyzerProps> = ({ onBack }) => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full">
           {/* Left Column: Result Details & Graph */}
           <div className="flex flex-col gap-6 order-2 lg:order-1">
-            <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-8 shadow-sm border border-blue-100 dark:border-blue-900/30">
+            <div className="bg-white dark:bg-slate-800 rounded-xl p-8 shadow-sm border border-blue-100 dark:border-blue-900/30">
               {/* pH Meter Graphic - Enhanced with Claim Priority */}
               <div className="mb-8">
                 <div className="flex flex-col gap-3 mb-6">
-                  <h3 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest text-center">
+                  <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 normal-case tracking-normal text-center">
                     pH VERIFICATION
                   </h3>
 
-                  <div className="flex justify-between items-center bg-slate-50 dark:bg-slate-900/50 p-5 rounded-2xl border border-slate-100 dark:border-slate-700">
+                  <div className="flex justify-between items-center bg-slate-50 dark:bg-slate-900/50 p-5 rounded-xl border border-slate-100 dark:border-slate-700">
                     {/* Left: Claimed */}
                     <div className="flex-1 text-center border-r border-slate-200 dark:border-slate-700 pr-2">
                       <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase mb-2">
@@ -225,7 +225,7 @@ const WaterAnalyzer: React.FC<WaterAnalyzerProps> = ({ onBack }) => {
 
                   {/* Computed Marker (Bottom) */}
                   <div
-                    className="absolute top-1/2 -translate-y-1/2 w-1.5 h-12 bg-white border-2 border-slate-800 rounded shadow-lg z-20 transition-all duration-1000"
+                    className="absolute top-1/2 -translate-y-1/2 w-1.5 h-12 bg-white border-2 border-slate-800 rounded shadow-lg z-20 transition-colors duration-150 duration-1000"
                     style={{ left: `${(result.computed_ph / 14) * 100}%` }}
                   >
                     <div className="absolute -bottom-9 left-1/2 -translate-x-1/2 text-xs font-bold bg-slate-800 text-white px-2 py-1 rounded whitespace-nowrap shadow-sm z-30">
@@ -236,7 +236,7 @@ const WaterAnalyzer: React.FC<WaterAnalyzerProps> = ({ onBack }) => {
                   {/* Claimed Marker (Top) */}
                   {result.claimed_ph !== null && (
                     <div
-                      className="absolute top-1/2 -translate-y-1/2 w-1.5 h-12 bg-white border-2 border-blue-600 rounded z-20 transition-all duration-1000"
+                      className="absolute top-1/2 -translate-y-1/2 w-1.5 h-12 bg-white border-2 border-blue-600 rounded z-20 transition-colors duration-150 duration-1000"
                       style={{ left: `${(result.claimed_ph / 14) * 100}%` }}
                     >
                       <div className="absolute -top-9 left-1/2 -translate-x-1/2 text-xs font-bold bg-blue-600 text-white px-2 py-1 rounded whitespace-nowrap shadow-sm z-30">
@@ -255,10 +255,10 @@ const WaterAnalyzer: React.FC<WaterAnalyzerProps> = ({ onBack }) => {
 
               {/* Verdict */}
               <div
-                className={`p-5 rounded-2xl mb-6 flex items-start gap-4 ${result.is_claim_accurate ? "bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300" : "bg-orange-50 dark:bg-orange-900/20 text-orange-800 dark:text-orange-300"}`}
+                className="p-5 rounded-xl mb-6 flex items-start gap-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
               >
                 <div
-                  className={`mt-0.5 p-1.5 rounded-full ${result.is_claim_accurate ? "bg-green-200 dark:bg-green-800 text-green-700 dark:text-green-200" : "bg-orange-200 dark:bg-orange-800 text-orange-700 dark:text-orange-200"}`}
+                  className="mt-0.5 p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300"
                 >
                   {result.is_claim_accurate ? (
                     <svg
@@ -308,7 +308,7 @@ const WaterAnalyzer: React.FC<WaterAnalyzerProps> = ({ onBack }) => {
 
               <div className="space-y-6 border-t border-slate-100 dark:border-slate-700 pt-6">
                 <div>
-                  <h4 className="text-xs uppercase text-slate-500 dark:text-slate-400 font-bold tracking-wider mb-3">
+                  <h4 className="text-sm font-medium text-slate-700 dark:text-slate-300 normal-case tracking-normal mb-2">
                     Analysis Logic
                   </h4>
                   <p className="text-base text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700">
@@ -317,11 +317,11 @@ const WaterAnalyzer: React.FC<WaterAnalyzerProps> = ({ onBack }) => {
                 </div>
 
                 <div>
-                  <h4 className="text-xs uppercase text-slate-500 dark:text-slate-400 font-bold tracking-wider mb-3">
+                  <h4 className="text-sm font-medium text-slate-700 dark:text-slate-300 normal-case tracking-normal mb-2">
                     Detailed Composition
                   </h4>
-                  <div className="bg-slate-50 dark:bg-slate-900/50 rounded-xl overflow-hidden border border-slate-100 dark:border-slate-700">
-                    <table className="w-full text-sm text-left">
+                  <div className="bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-700 overflow-x-auto">
+                    <table className="w-full min-w-[420px] text-sm text-left">
                       <thead className="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold text-xs uppercase">
                         <tr>
                           <th className="px-5 py-3">Ingredient</th>
@@ -364,13 +364,13 @@ const WaterAnalyzer: React.FC<WaterAnalyzerProps> = ({ onBack }) => {
 
                 {result.risk_factors && result.risk_factors.length > 0 && (
                   <div>
-                    <h4 className="text-xs uppercase text-red-500 font-bold tracking-wider mb-3">
+                    <h4 className="text-sm font-medium text-slate-700 dark:text-slate-300 normal-case tracking-normal mb-2">
                       Risk Factors
                     </h4>
-                    <ul className="text-sm text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/20 p-4 rounded-xl space-y-2">
+                    <ul className="text-sm text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-xl space-y-2">
                       {result.risk_factors.map((risk, i) => (
                         <li key={i} className="flex items-start gap-2">
-                          <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-red-400 block flex-shrink-0"></span>
+                          <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-slate-400 block flex-shrink-0"></span>
                           {risk}
                         </li>
                       ))}
@@ -385,7 +385,7 @@ const WaterAnalyzer: React.FC<WaterAnalyzerProps> = ({ onBack }) => {
             <div className="hidden lg:flex gap-4">
               <button
                 onClick={reset}
-                className="flex-1 py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition-all shadow-sm"
+                className="flex-1 py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors duration-150 shadow-sm"
               >
                 Analyze Another
               </button>
@@ -401,7 +401,7 @@ const WaterAnalyzer: React.FC<WaterAnalyzerProps> = ({ onBack }) => {
           {/* Right Column (or Bottom on Mobile): Captured Image */}
           <div className="flex flex-col gap-4 order-1 lg:order-2">
             {imagePreview && (
-              <div className="rounded-2xl overflow-hidden shadow-md border border-slate-200 opacity-90 h-full max-h-[600px] aspect-[3/4] lg:aspect-auto">
+              <div className="rounded-xl overflow-hidden shadow-md border border-slate-200 opacity-90 h-full max-h-[600px] aspect-[3/4] lg:aspect-auto">
                 <img
                   src={imagePreview}
                   alt="Captured"
@@ -412,7 +412,7 @@ const WaterAnalyzer: React.FC<WaterAnalyzerProps> = ({ onBack }) => {
             <div className="lg:hidden flex flex-col gap-3">
               <button
                 onClick={reset}
-                className="w-full py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition-all shadow-sm"
+                className="w-full py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors duration-150 shadow-sm"
               >
                 Analyze Another
               </button>
@@ -428,14 +428,14 @@ const WaterAnalyzer: React.FC<WaterAnalyzerProps> = ({ onBack }) => {
       )}
 
       {status === "error" && (
-        <div className="p-8 bg-red-50 dark:bg-red-900/20 rounded-2xl border border-red-100 dark:border-red-900/50 text-center max-w-lg mx-auto">
-          <p className="text-red-600 dark:text-red-400 font-medium mb-4">
+        <div className="p-8 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-center max-w-lg mx-auto">
+          <p className="text-slate-700 dark:text-slate-300 font-medium mb-4">
             Could not analyze water label. Ensure text is readable.
           </p>
           <div className="flex justify-center gap-3">
             <button
               onClick={reset}
-              className="px-6 py-2 bg-white dark:bg-slate-800 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-lg font-semibold shadow-sm"
+              className="px-6 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg font-semibold shadow-sm"
             >
               Retry
             </button>
