@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import CameraInput from "../components/CameraInput";
 import FactsCarousel, { FactData } from "../components/FactsCarousel";
 import FeedbackSection from "../components/FeedbackSection";
-import { analyzeNutritionImage } from "../services/geminiService";
+import { analyzeNutritionImage } from "../services/analysisService";
 import { AnalysisStatus, NutritionAnalysis } from "../types";
 
 interface NutritionScannerProps {

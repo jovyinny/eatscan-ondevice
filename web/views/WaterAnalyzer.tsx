@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import CameraInput, { cropImageToBox } from "../components/CameraInput";
 import FactsCarousel, { FactData } from "../components/FactsCarousel";
 import FeedbackSection from "../components/FeedbackSection";
-import { analyzeWaterLabel } from "../services/geminiService";
+import { analyzeWaterLabel } from "../services/analysisService";
 import { AnalysisStatus, WaterAnalysis } from "../types";
 
 interface WaterAnalyzerProps {

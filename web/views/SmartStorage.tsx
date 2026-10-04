@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef } from "react";
 import CameraInput from "../components/CameraInput";
 import FactsCarousel, { FactData } from "../components/FactsCarousel";
-import { analyzeStorageImage } from "../services/geminiService";
+import { analyzeStorageImage } from "../services/analysisService";
 import { AnalysisStatus, StorageAnalysis, StorageItem } from "../types";
 
 interface SmartStorageProps {

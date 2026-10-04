@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import CameraInput from "../components/CameraInput";
-import { analyzeIngredientLabel } from "../services/geminiService";
+import { analyzeIngredientLabel } from "../services/analysisService";
 import { AnalysisStatus, IngredientAnalysis } from "../types";
 
 interface LabelLensProps {

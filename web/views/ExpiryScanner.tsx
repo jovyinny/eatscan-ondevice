@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import CameraInput, { cropImageToBox } from "../components/CameraInput";
 import FactsCarousel, { FactData } from "../components/FactsCarousel";
 import FeedbackSection from "../components/FeedbackSection";
-import { analyzeExpiryImage, formatDuration } from "../services/geminiService";
+import { analyzeExpiryImage, formatDuration } from "../services/analysisService";
 import { AnalysisStatus, ExpiryAnalysis } from "../types";
 
 interface ExpiryScannerProps {
