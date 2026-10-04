@@ -325,7 +325,7 @@ const CameraInput: React.FC<CameraInputProps> = ({
     const deltaY = (deltaYPx / containerRect.height) * 100;
 
     const { type, startRect } = isDraggingRef.current;
-    let newRect = { ...startRect };
+    const newRect = { ...startRect };
 
     if (type === "move") {
       newRect.x = Math.max(0, Math.min(100 - newRect.w, startRect.x + deltaX));

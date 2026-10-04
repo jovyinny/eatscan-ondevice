@@ -213,34 +213,30 @@ const ExpiryScanner: React.FC<ExpiryScannerProps> = ({ onBack }) => {
                 hasDateString && result.is_expired !== null;
               const isExpired = result.is_expired === true;
 
-              // Determine styling based on state
-              let cardBg =
-                "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700";
-              let titleColor = "text-slate-800 dark:text-slate-100";
-              let iconColor =
-                "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300";
-
-              if (hasValidAnalysis) {
-                if (isExpired) {
-                  cardBg =
-                    "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-900/50";
-                  titleColor = "text-red-800 dark:text-red-300";
-                  iconColor =
-                    "bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-300";
-                } else {
-                  cardBg =
-                    "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-900/50";
-                  titleColor = "text-green-800 dark:text-green-300";
-                  iconColor =
-                    "bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-300";
-                }
-              } else {
-                cardBg =
-                  "bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-900/50";
-                titleColor = "text-orange-900 dark:text-orange-300";
-                iconColor =
-                  "bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-300";
-              }
+              const statusStyles = !hasValidAnalysis
+                ? {
+                    cardBg:
+                      "bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-900/50",
+                    titleColor: "text-orange-900 dark:text-orange-300",
+                    iconColor:
+                      "bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-300",
+                  }
+                : isExpired
+                  ? {
+                      cardBg:
+                        "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-900/50",
+                      titleColor: "text-red-800 dark:text-red-300",
+                      iconColor:
+                        "bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-300",
+                    }
+                  : {
+                      cardBg:
+                        "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-900/50",
+                      titleColor: "text-green-800 dark:text-green-300",
+                      iconColor:
+                        "bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-300",
+                    };
+              const { cardBg, titleColor, iconColor } = statusStyles;
 
               return (
                 <div
