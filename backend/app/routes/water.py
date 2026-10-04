@@ -13,7 +13,9 @@ router = APIRouter()
 async def analyze_water(
     request: ImageAnalysisRequest,
     api_key: str = Depends(validate_api_key),
-    provider: str = Query(None, description="AI provider: 'gemini' or 'openrouter'"),
+    provider: str = Query(
+        None, description="AI provider: 'gemini' or the configured AI_PROVIDER"
+    ),
 ):
     """Analyze water bottle label for composition and pH.
 
@@ -31,5 +33,7 @@ async def analyze_water(
         ai_service = get_ai_service(provider)
         result = await ai_service.analyze_water(request.image)
         return result
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Analysis failed: {e!s}")

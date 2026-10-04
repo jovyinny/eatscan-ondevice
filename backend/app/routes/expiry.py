@@ -13,7 +13,9 @@ router = APIRouter()
 async def analyze_expiry(
     request: ImageAnalysisRequest,
     api_key: str = Depends(validate_api_key),
-    provider: str = Query(None, description="AI provider: 'gemini' or 'openrouter'"),
+    provider: str = Query(
+        None, description="AI provider: 'gemini' or the configured AI_PROVIDER"
+    ),
 ):
     """
     Analyze product image for expiry date detection.
@@ -31,5 +33,7 @@ async def analyze_expiry(
         ai_service = get_ai_service(provider)
         result = await ai_service.analyze_expiry(request.image)
         return result
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")

@@ -35,28 +35,41 @@ async def validate_api_key(x_api_key: Annotated[str, Header()]) -> str:
     return x_api_key
 
 
-def get_ai_service(provider: str = None) -> AIServiceProvider:
+def get_ai_service(provider: str | None = None) -> AIServiceProvider:
     """
     Factory function to get the AI service provider.
 
     Args:
-        provider: Optional provider name ("gemini" or "openrouter").
+        provider: Optional provider name ("gemini" or the configured compatible provider).
                  If not specified, uses default from settings.
 
     Returns:
         AIServiceProvider instance
     """
-    if provider is None:
-        provider = settings.default_provider
+    selected_provider = (provider or settings.default_provider).strip().lower()
 
-    if provider == "openrouter":
-        from app.services.openrouter_service import OpenRouterService
-
-        return OpenRouterService()
-    else:
+    if selected_provider == "gemini":
         from app.services.gemini_service import GeminiService
 
         return GeminiService()
+
+    compatible_names = {
+        "openai-compatible",
+        "openai_compatible",
+        settings.ai_provider.strip().lower(),
+    }
+    if selected_provider in compatible_names:
+        from app.services.openai_compatible_service import OpenAICompatibleService
+
+        return OpenAICompatibleService()
+
+    raise HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail=(
+            f"Unsupported provider '{provider}'. Choose 'gemini' or "
+            f"'{settings.ai_provider}'."
+        ),
+    )
 
 
 # Type aliases for dependency injection

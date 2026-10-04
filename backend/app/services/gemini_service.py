@@ -20,15 +20,15 @@ from app.schemas import (
 )
 
 
-# Configure Gemini
-genai.configure(api_key=settings.gemini_api_key)
-
-
 class GeminiService(AIServiceProvider):
     """Gemini AI service implementation."""
 
     def __init__(self):
-        self.model = genai.GenerativeModel("gemini-2.0-flash-exp")
+        if not settings.gemini_api_key.strip():
+            raise ValueError("GEMINI_API_KEY is required to use the Gemini provider.")
+
+        genai.configure(api_key=settings.gemini_api_key)
+        self.model = genai.GenerativeModel(settings.gemini_model)
 
     # ========================================================================
     # AI Analysis Methods

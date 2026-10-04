@@ -1,7 +1,4 @@
-"""
-OpenRouter AI service implementation using PydanticAI.
-Implements water analysis and expiry detection using OpenRouter models.
-"""
+"""OpenAI-compatible AI service implementation using PydanticAI."""
 
 from pydantic_ai import Agent
 from pydantic_ai.models.openai import OpenAIModel
@@ -19,29 +16,23 @@ from app.schemas import (
 )
 
 
-class OpenRouterService(AIServiceProvider):
-    """
-    OpenRouter AI service implementation.
-    Uses Nova 2 Lite for expiry analysis and Nemotron 70B for water analysis.
-    Falls back to Gemini for other analyses.
-    """
+class OpenAICompatibleService(AIServiceProvider):
+    """Use a configured OpenAI-compatible provider for image analysis."""
 
     def __init__(self):
-        # OpenRouter uses OpenAI-compatible API
+        if not settings.ai_api_key.strip():
+            raise ValueError(
+                f"AI_API_KEY is required for the configured provider "
+                f"'{settings.ai_provider}'."
+            )
+
         self.expiry_model = OpenAIModel(
-            settings.openrouter_expiry_model,
-            base_url="https://openrouter.ai/api/v1",
-            api_key=settings.openrouter_api_key,
+            settings.ai_model,
+            base_url=settings.ai_base_url,
+            api_key=settings.ai_api_key,
         )
-
-        self.water_model = OpenAIModel(
-            settings.openrouter_water_model,
-            base_url="https://openrouter.ai/api/v1",
-            api_key=settings.openrouter_api_key,
-        )
-
-        # Fallback to Gemini for other analyses
-        self.gemini_service = GeminiService()
+        self.water_model = self.expiry_model
+        self._gemini_service: GeminiService | None = None
 
         # Create agents for each analysis type
         self.expiry_agent = Agent(
@@ -56,9 +47,16 @@ class OpenRouterService(AIServiceProvider):
             system_prompt="You are an expert at analyzing water bottle labels for composition and pH.",
         )
 
+    @property
+    def gemini_service(self) -> GeminiService:
+        """Create Gemini only when an analysis uses the existing Gemini fallback."""
+        if self._gemini_service is None:
+            self._gemini_service = GeminiService()
+        return self._gemini_service
+
     async def analyze_expiry(self, base64_image: str) -> ExpiryAnalysisResponse:
         """
-        Analyze product image for expiry date detection using Nova 2 Lite.
+        Analyze product image for expiry date detection.
         """
         current_date = self.get_current_local_date()
 
@@ -142,7 +140,7 @@ confidence (high/medium/low), bounding_box (array of 4 numbers).
 
     async def analyze_water(self, base64_image: str) -> WaterAnalysisResponse:
         """
-        Analyze water bottle label using Nemotron 70B.
+        Analyze water bottle label using the configured compatible model.
         """
         prompt = """
 Analyze this image of a water bottle label.
