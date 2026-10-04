@@ -176,11 +176,9 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
 
       {/* Hero */}
       <section className="text-center py-10 md:py-16 space-y-6">
-        <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white tracking-tight">
           Demystifying <br className="md:hidden" />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-secondary-600 dark:from-primary-400 dark:to-secondary-400">
-            Consumption
-          </span>
+          Consumption
         </h1>
         <p className="text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
           We use advanced Computer Vision + LLM to bridge the gap between
@@ -191,8 +189,8 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
       {/* Problems Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-24 px-4">
         {/* Food Problem */}
-        <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow">
-          <div className="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-2xl flex items-center justify-center mb-6 text-red-600 dark:text-red-400">
+        <div className="bg-white dark:bg-slate-800 rounded-xl p-8 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow">
+          <div className="w-12 h-12 bg-slate-100 dark:bg-slate-700 rounded-xl flex items-center justify-center mb-6 text-slate-600 dark:text-slate-300">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -218,13 +216,13 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
           </p>
           <ul className="space-y-3 text-sm text-slate-500 dark:text-slate-400">
             <li className="flex items-start gap-2">
-              <span className="text-red-500 font-bold">•</span>
+              <span className="text-slate-400 font-bold">•</span>
               <span>
                 <strong>1.05 Billion Tonnes</strong> of food wasted annually.
               </span>
             </li>
             <li className="flex items-start gap-2">
-              <span className="text-red-500 font-bold">•</span>
+              <span className="text-slate-400 font-bold">•</span>
               <span>
                 <strong>20%</strong> of consumer waste is due purely to label
                 confusion.
@@ -234,8 +232,8 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
         </div>
 
         {/* Water Problem */}
-        <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow">
-          <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center mb-6 text-blue-600 dark:text-blue-400">
+        <div className="bg-white dark:bg-slate-800 rounded-xl p-8 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow">
+          <div className="w-12 h-12 bg-slate-100 dark:bg-slate-700 rounded-xl flex items-center justify-center mb-6 text-slate-600 dark:text-slate-300">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -261,7 +259,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
           </p>
           <ul className="space-y-3 text-sm text-slate-500 dark:text-slate-400">
             <li className="flex items-start gap-2">
-              <span className="text-blue-500 font-bold">•</span>
+              <span className="text-slate-400 font-bold">•</span>
               <span>
                 <strong>Marketing vs Science</strong>: A label might claim pH
                 9.5, but without bicarbonates, it's basically tap water.
@@ -271,8 +269,8 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
         </div>
 
         {/* Storage Problem */}
-        <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow">
-          <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-2xl flex items-center justify-center mb-6 text-purple-600 dark:text-purple-400">
+        <div className="bg-white dark:bg-slate-800 rounded-xl p-8 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow">
+          <div className="w-12 h-12 bg-slate-100 dark:bg-slate-700 rounded-xl flex items-center justify-center mb-6 text-slate-600 dark:text-slate-300">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -298,7 +296,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
           </p>
           <ul className="space-y-3 text-sm text-slate-500 dark:text-slate-400">
             <li className="flex items-start gap-2">
-              <span className="text-purple-500 font-bold">•</span>
+              <span className="text-slate-400 font-bold">•</span>
               <span>
                 <strong>Cross-Contamination</strong>: Storing certain fruits
                 together accelerates rotting.
@@ -308,8 +306,8 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
         </div>
 
         {/* Ingredient Problem (Label Lens) */}
-        <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow">
-          <div className="w-12 h-12 bg-teal-100 dark:bg-teal-900/30 rounded-2xl flex items-center justify-center mb-6 text-teal-600 dark:text-teal-400">
+        <div className="bg-white dark:bg-slate-800 rounded-xl p-8 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow">
+          <div className="w-12 h-12 bg-slate-100 dark:bg-slate-700 rounded-xl flex items-center justify-center mb-6 text-slate-600 dark:text-slate-300">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -335,7 +333,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
           </p>
           <ul className="space-y-3 text-sm text-slate-500 dark:text-slate-400">
             <li className="flex items-start gap-2">
-              <span className="text-teal-500 font-bold">•</span>
+              <span className="text-slate-400 font-bold">•</span>
               <span>
                 <strong>60%</strong> of calories in the average diet now come
                 from ultra-processed foods.
@@ -345,8 +343,8 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
         </div>
 
         {/* Nutrition Problem (MacroLens) */}
-        <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow">
-          <div className="w-12 h-12 bg-amber-100 dark:bg-amber-900/30 rounded-2xl flex items-center justify-center mb-6 text-amber-600 dark:text-amber-400">
+        <div className="bg-white dark:bg-slate-800 rounded-xl p-8 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow">
+          <div className="w-12 h-12 bg-slate-100 dark:bg-slate-700 rounded-xl flex items-center justify-center mb-6 text-slate-600 dark:text-slate-300">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -372,7 +370,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
           </p>
           <ul className="space-y-3 text-sm text-slate-500 dark:text-slate-400">
             <li className="flex items-start gap-2">
-              <span className="text-amber-500 font-bold">•</span>
+              <span className="text-slate-400 font-bold">•</span>
               <span>
                 People underestimate calorie intake by <strong>30-50%</strong>{" "}
                 when tracking manually.
@@ -413,7 +411,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
               </div>
 
               {/* 2. Data Icon (Processing) */}
-              <div className="absolute inset-0 bg-slate-900 dark:bg-slate-600 rounded-lg border-2 border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.5)] flex items-center justify-center travel-icon-2 opacity-0">
+              <div className="absolute inset-0 bg-slate-900 dark:bg-slate-600 rounded-lg border border-slate-300 dark:border-slate-600 shadow-[0_0_15px_rgba(59,130,246,0.5)] flex items-center justify-center travel-icon-2 opacity-0">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 20 20"
@@ -429,7 +427,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
               </div>
 
               {/* 3. Result Icon (Done) */}
-              <div className="absolute inset-0 bg-green-500 rounded-full shadow-[0_0_15px_rgba(34,197,94,0.8)] flex items-center justify-center travel-icon-3 opacity-0">
+              <div className="absolute inset-0 bg-green-500 rounded-full flex items-center justify-center travel-icon-3 opacity-0">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 20 20"
@@ -465,7 +463,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
                 </svg>
               </div>
               {/* 2. Data Icon */}
-              <div className="absolute inset-0 bg-slate-900 dark:bg-slate-600 rounded-lg border-2 border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.5)] flex items-center justify-center travel-icon-2 opacity-0">
+              <div className="absolute inset-0 bg-slate-900 dark:bg-slate-600 rounded-lg border border-slate-300 dark:border-slate-600 shadow-[0_0_15px_rgba(59,130,246,0.5)] flex items-center justify-center travel-icon-2 opacity-0">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 20 20"
@@ -480,7 +478,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
                 </svg>
               </div>
               {/* 3. Result Icon */}
-              <div className="absolute inset-0 bg-green-500 rounded-full shadow-[0_0_15px_rgba(34,197,94,0.8)] flex items-center justify-center travel-icon-3 opacity-0">
+              <div className="absolute inset-0 bg-green-500 rounded-full flex items-center justify-center travel-icon-3 opacity-0">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 20 20"
@@ -502,7 +500,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-4 relative z-10 py-8 md:py-0">
             {/* Step 1: Capture */}
             <div className="flex flex-col items-center text-center relative group">
-              <div className="w-32 h-32 bg-white dark:bg-slate-800 border-4 border-slate-50 dark:border-slate-700 rounded-full flex items-center justify-center shadow-lg z-20 relative overflow-hidden anim-step-1 step-circle transition-all">
+              <div className="w-32 h-32 bg-white dark:bg-slate-800 border-4 border-slate-50 dark:border-slate-700 rounded-full flex items-center justify-center shadow-lg z-20 relative overflow-hidden anim-step-1 step-circle transition-colors duration-150">
                 <div className="absolute inset-0 rounded-full bg-slate-50 dark:bg-slate-900 -z-10 m-1"></div>
 
                 {/* ICON: Camera */}
@@ -524,7 +522,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
                 <div className="absolute inset-0 rounded-full anim-overlay-shutter pointer-events-none z-30"></div>
               </div>
 
-              <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm p-4 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm md:absolute md:top-40 md:w-56">
+              <div className="bg-white/80 dark:bg-slate-800/80  p-4 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm md:absolute md:top-40 md:w-56">
                 <h3 className="font-bold text-lg mb-2 dark:text-white">
                   1. Smart Capture
                 </h3>
@@ -538,7 +536,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
 
             {/* Step 2: Vision */}
             <div className="flex flex-col items-center text-center relative group">
-              <div className="w-32 h-32 bg-white dark:bg-slate-800 border-4 border-slate-50 dark:border-slate-700 rounded-full flex items-center justify-center shadow-lg z-20 relative overflow-hidden anim-step-2 step-circle transition-all">
+              <div className="w-32 h-32 bg-white dark:bg-slate-800 border-4 border-slate-50 dark:border-slate-700 rounded-full flex items-center justify-center shadow-lg z-20 relative overflow-hidden anim-step-2 step-circle transition-colors duration-150">
                 <div className="absolute inset-0 rounded-full bg-slate-50 dark:bg-slate-900 -z-10 m-1"></div>
 
                 {/* ICON: Document / Image */}
@@ -562,7 +560,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
                 </div>
               </div>
 
-              <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm p-4 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm md:absolute md:top-40 md:w-56">
+              <div className="bg-white/80 dark:bg-slate-800/80  p-4 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm md:absolute md:top-40 md:w-56">
                 <h3 className="font-bold text-lg mb-2 dark:text-white">
                   2. Vision Analysis
                 </h3>
@@ -576,7 +574,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
 
             {/* Step 3: Logic */}
             <div className="flex flex-col items-center text-center relative group">
-              <div className="w-32 h-32 bg-white dark:bg-slate-800 border-4 border-slate-50 dark:border-slate-700 rounded-full flex items-center justify-center shadow-lg z-20 relative overflow-hidden anim-step-3 step-circle transition-all">
+              <div className="w-32 h-32 bg-white dark:bg-slate-800 border-4 border-slate-50 dark:border-slate-700 rounded-full flex items-center justify-center shadow-lg z-20 relative overflow-hidden anim-step-3 step-circle transition-colors duration-150">
                 <div className="absolute inset-0 rounded-full bg-slate-50 dark:bg-slate-900 -z-10 m-1"></div>
 
                 {/* ICON: Data/Server */}
@@ -608,7 +606,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
                 </div>
               </div>
 
-              <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm p-4 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm md:absolute md:top-40 md:w-56">
+              <div className="bg-white/80 dark:bg-slate-800/80  p-4 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm md:absolute md:top-40 md:w-56">
                 <h3 className="font-bold text-lg mb-2 dark:text-white">
                   3. Science & Logic
                 </h3>
@@ -622,7 +620,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
 
             {/* Step 4: Result */}
             <div className="flex flex-col items-center text-center relative group">
-              <div className="w-32 h-32 bg-white dark:bg-slate-800 border-4 border-slate-50 dark:border-slate-700 rounded-full flex items-center justify-center shadow-lg z-20 relative overflow-hidden anim-step-4 step-circle transition-all">
+              <div className="w-32 h-32 bg-white dark:bg-slate-800 border-4 border-slate-50 dark:border-slate-700 rounded-full flex items-center justify-center shadow-lg z-20 relative overflow-hidden anim-step-4 step-circle transition-colors duration-150">
                 <div className="absolute inset-0 rounded-full bg-slate-50 dark:bg-slate-900 -z-10 m-1"></div>
 
                 {/* ICON: Shield */}
@@ -660,7 +658,7 @@ const About: React.FC<AboutProps> = ({ onBack }) => {
                 </div>
               </div>
 
-              <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm p-4 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm md:absolute md:top-40 md:w-56">
+              <div className="bg-white/80 dark:bg-slate-800/80  p-4 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm md:absolute md:top-40 md:w-56">
                 <h3 className="font-bold text-lg mb-2 dark:text-white">
                   4. Verified Result
                 </h3>
