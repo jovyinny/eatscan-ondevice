@@ -17,7 +17,7 @@ const NavBar: React.FC<NavBarProps> = ({
   const isHome = currentView === AppView.HOME;
 
   return (
-    <nav className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-gray-100 dark:border-slate-800 shadow-sm transition-colors duration-300">
+    <nav className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80  border-b border-gray-100 dark:border-slate-800 shadow-sm transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 py-3 md:px-6 lg:px-8 flex items-center justify-between h-16">
         <div className="flex items-center">
           {!isHome && (
@@ -47,7 +47,7 @@ const NavBar: React.FC<NavBarProps> = ({
             className="flex items-center gap-2 cursor-pointer select-none"
             onClick={() => onChangeView(AppView.HOME)}
           >
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-green-400 to-blue-500 flex items-center justify-center text-white font-bold shadow-sm">
+            <div className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center text-white font-bold shadow-sm">
               P
             </div>
             <span className="font-bold text-xl tracking-tight text-slate-800 dark:text-white">

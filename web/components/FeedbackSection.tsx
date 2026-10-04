@@ -17,7 +17,7 @@ const FeedbackSection: React.FC<FeedbackSectionProps> = ({ onReport }) => {
   };
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-8 border border-slate-100 dark:border-slate-700 shadow-sm transition-all">
+    <div className="bg-white dark:bg-slate-800 rounded-xl p-8 border border-slate-100 dark:border-slate-700 shadow-sm transition-colors duration-150">
       <h4 className="text-base font-semibold text-slate-800 dark:text-slate-200 mb-6 text-center">
         {feedbackState === "idle" && "Is this result accurate?"}
         {feedbackState === "reporting" && "Help us improve"}
@@ -97,7 +97,7 @@ const FeedbackSection: React.FC<FeedbackSectionProps> = ({ onReport }) => {
       )}
 
       {(feedbackState === "positive" || feedbackState === "submitted") && (
-        <div className="text-center text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 py-3 rounded-xl font-medium text-base animate-in fade-in duration-300 flex items-center justify-center gap-3">
+        <div className="text-center text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-700/50 py-3 rounded-xl font-medium text-base animate-in fade-in duration-300 flex items-center justify-center gap-3">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 20 20"

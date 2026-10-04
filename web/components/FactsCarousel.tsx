@@ -42,18 +42,19 @@ const FactsCarousel: React.FC<FactsCarouselProps> = ({
   }, [isScanning]);
 
   const getStyles = (category: FactCategory) => {
+    // Single neutral surface; state carried by label + icon, not rainbow boxes.
     switch (category) {
       case "warning":
         return {
-          card: "bg-red-50 dark:bg-red-900/20 border-red-100 dark:border-red-900/30",
-          title: "text-red-800 dark:text-red-300",
-          text: "text-red-600 dark:text-red-200/70",
+          card: "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700",
+          title: "text-slate-900 dark:text-slate-100",
+          text: "text-slate-600 dark:text-slate-400",
           icon: (
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
               fill="currentColor"
-              className="w-5 h-5 text-red-500 dark:text-red-400"
+              className="w-5 h-5 text-slate-500 dark:text-slate-400"
             >
               <path
                 fillRule="evenodd"
@@ -65,15 +66,15 @@ const FactsCarousel: React.FC<FactsCarouselProps> = ({
         };
       case "fun-fact":
         return {
-          card: "bg-indigo-50 dark:bg-indigo-900/20 border-indigo-100 dark:border-indigo-900/30",
-          title: "text-indigo-800 dark:text-indigo-300",
-          text: "text-indigo-600 dark:text-indigo-200/70",
+          card: "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700",
+          title: "text-slate-900 dark:text-slate-100",
+          text: "text-slate-600 dark:text-slate-400",
           icon: (
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
               fill="currentColor"
-              className="w-5 h-5 text-indigo-500 dark:text-indigo-400"
+              className="w-5 h-5 text-slate-500 dark:text-slate-400"
             >
               <path
                 fillRule="evenodd"
@@ -85,15 +86,15 @@ const FactsCarousel: React.FC<FactsCarouselProps> = ({
         };
       case "tip":
         return {
-          card: "bg-teal-50 dark:bg-teal-900/20 border-teal-100 dark:border-teal-900/30",
-          title: "text-teal-800 dark:text-teal-300",
-          text: "text-teal-600 dark:text-teal-200/70",
+          card: "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700",
+          title: "text-slate-900 dark:text-slate-100",
+          text: "text-slate-600 dark:text-slate-400",
           icon: (
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
               fill="currentColor"
-              className="w-5 h-5 text-teal-500 dark:text-teal-400"
+              className="w-5 h-5 text-slate-500 dark:text-slate-400"
             >
               <path d="M3.53 2.47a.75.75 0 00-1.06 1.06l18 18a.75.75 0 101.06-1.06l-18-18zM22.676 12.553a11.249 11.249 0 01-2.631 4.31l-3.099-3.099a5.25 5.25 0 00-6.71-6.71L7.759 4.577a11.217 11.217 0 014.242-.827c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113z" />
               <path d="M15.75 12c0 .18-.013.357-.037.53l-4.244-4.243A3.75 3.75 0 0115.75 12zM12.53 15.713l-4.243-4.244a3.75 3.75 0 004.243 4.243z" />
@@ -121,7 +122,7 @@ const FactsCarousel: React.FC<FactsCarouselProps> = ({
             d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18"
           />
         </svg>
-        <p className="text-sm font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+        <p className="text-sm font-medium text-slate-500 dark:text-slate-400 normal-case tracking-normal">
           {title}
         </p>
       </div>
@@ -135,7 +136,7 @@ const FactsCarousel: React.FC<FactsCarouselProps> = ({
           return (
             <div
               key={i}
-              className={`snap-center shrink-0 w-72 p-6 rounded-2xl border shadow-sm flex flex-col ${styles.card}`}
+              className={`snap-center shrink-0 w-72 p-6 rounded-xl border shadow-sm flex flex-col ${styles.card}`}
             >
               <div className="flex items-center gap-2 mb-3">
                 {styles.icon}

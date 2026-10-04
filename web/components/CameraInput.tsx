@@ -546,7 +546,7 @@ const CameraInput: React.FC<CameraInputProps> = ({
   // 2. EDIT MODE
   if (mode === "edit") {
     return (
-      <div className="w-full bg-slate-900 rounded-2xl overflow-hidden shadow-xl animate-in fade-in zoom-in-95 duration-300">
+      <div className="w-full bg-slate-900 rounded-xl overflow-hidden shadow-xl animate-in fade-in zoom-in-95 duration-300">
         <div className="relative aspect-[3/4] bg-black">
           <img
             src={`data:image/jpeg;base64,${getCurrentSearchImage()}`}
@@ -677,7 +677,7 @@ const CameraInput: React.FC<CameraInputProps> = ({
   // 3. CAMERA MODE
   if (mode === "camera") {
     return (
-      <div className="relative w-full bg-black rounded-2xl overflow-hidden shadow-xl aspect-[3/4] flex flex-col animate-in fade-in duration-300">
+      <div className="relative w-full max-w-md mx-auto bg-black rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 aspect-[3/4] max-h-[70vh] flex flex-col animate-in fade-in duration-300">
         <video
           ref={videoRef}
           autoPlay
@@ -692,7 +692,7 @@ const CameraInput: React.FC<CameraInputProps> = ({
               stopCamera();
               setMode("initial");
             }}
-            className="px-4 py-2 text-white font-medium bg-white/20 backdrop-blur-md rounded-full hover:bg-white/30 transition-all"
+            className="px-4 py-2 text-white font-medium bg-white/20 rounded-full hover:bg-white/30 transition-colors duration-150"
           >
             Cancel
           </button>
@@ -700,7 +700,7 @@ const CameraInput: React.FC<CameraInputProps> = ({
           <button
             onClick={handleCapturePhoto}
             disabled={isLoading}
-            className="p-1 rounded-full border-4 border-white transition-transform active:scale-95 hover:scale-105"
+            className="p-1 rounded-full border-4 border-white transition-transform  "
           >
             {isLoading && autoSubmit ? (
               <div className="w-16 h-16 bg-white/50 rounded-full flex items-center justify-center">
@@ -729,8 +729,8 @@ const CameraInput: React.FC<CameraInputProps> = ({
       />
 
       {cameraError && (
-        <div className="p-3 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-sm rounded-lg border border-red-100 dark:border-red-800 mb-2">
-          {cameraError}
+        <div className="p-3 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm rounded-xl border border-slate-200 dark:border-slate-700 mb-2">
+          <b>Error</b> — {cameraError}
         </div>
       )}
 
@@ -739,11 +739,11 @@ const CameraInput: React.FC<CameraInputProps> = ({
         disabled={isLoading}
         className={`
           w-full flex flex-col items-center justify-center p-8
-          border-2 border-dashed rounded-2xl transition-all duration-300
+          border-2 border-dashed rounded-xl transition-colors duration-150
           ${
             isLoading
               ? "border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 cursor-wait"
-              : "border-primary-500 bg-primary-50 dark:bg-primary-900/10 dark:hover:bg-primary-900/20 active:bg-primary-100 dark:active:bg-primary-900/30 hover:bg-primary-100 active:scale-95"
+              : "border-primary-500 bg-primary-50 dark:bg-primary-900/10 dark:hover:bg-primary-900/20 active:bg-primary-100 dark:active:bg-primary-900/30 hover:bg-primary-100 "
           }
         `}
       >

@@ -4,7 +4,7 @@
         <meta charset="UTF-8" />
         <meta
             name="viewport"
-            content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+            content="width=device-width, initial-scale=1.0"
         />
         <title>EatScan - Food Security</title>
         <script src="https://cdn.tailwindcss.com"></script>
@@ -30,7 +30,13 @@
                             },
                         },
                         fontFamily: {
-                            sans: ["Inter", "sans-serif"],
+                            // Chosen: Inter for legible UI + tabular numerals on a scanning tool.
+                            // Compared against system stack; kept Inter deliberately for
+                            // small-label legibility at 10-12px. Revisit only with brand reason.
+                            sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+                        },
+                        borderRadius: {
+                            card: "0.875rem",
                         },
                     },
                 },
@@ -49,6 +55,15 @@
             }
         </script>
         <style>
+            :root {
+                --ink: #0f172a;
+                --surface: #ffffff;
+                --card: #ffffff;
+                --rule: #e2e8f0;
+                --ok: #15803d;
+                --danger: #b91c1c;
+                --radius: 0.875rem;
+            }
             /* Hide scrollbar for Chrome, Safari and Opera */
             .no-scrollbar::-webkit-scrollbar {
                 display: none;
