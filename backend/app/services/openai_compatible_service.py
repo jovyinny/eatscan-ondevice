@@ -4,7 +4,6 @@ from pydantic_ai import Agent
 from pydantic_ai.models.openai import OpenAIModel
 from app.config import settings
 from app.services.base import AIServiceProvider
-from app.services.gemini_service import GeminiService
 from app.schemas import (
     ExpiryAnalysisResponse,
     WaterAnalysisResponse,
@@ -13,6 +12,7 @@ from app.schemas import (
     NutritionAnalysisResponse,
     Composition,
     Ingredient,
+    StorageItem,
 )
 
 
@@ -32,7 +32,6 @@ class OpenAICompatibleService(AIServiceProvider):
             api_key=settings.ai_api_key,
         )
         self.water_model = self.expiry_model
-        self._gemini_service: GeminiService | None = None
 
         # Create agents for each analysis type
         self.expiry_agent = Agent(
@@ -46,13 +45,39 @@ class OpenAICompatibleService(AIServiceProvider):
             result_type=dict,
             system_prompt="You are an expert at analyzing water bottle labels for composition and pH.",
         )
+        self.storage_agent = Agent(
+            self.expiry_model,
+            result_type=dict,
+            system_prompt="You are an expert at recommending safe food storage.",
+        )
+        self.ingredients_agent = Agent(
+            self.expiry_model,
+            result_type=dict,
+            system_prompt="You are an expert at analyzing food ingredients and dietary safety.",
+        )
+        self.nutrition_agent = Agent(
+            self.expiry_model,
+            result_type=dict,
+            system_prompt="You are an expert at estimating meal nutrition.",
+        )
 
-    @property
-    def gemini_service(self) -> GeminiService:
-        """Create Gemini only when an analysis uses the existing Gemini fallback."""
-        if self._gemini_service is None:
-            self._gemini_service = GeminiService()
-        return self._gemini_service
+    async def _run_image_agent(self, agent: Agent, prompt: str, image: str) -> dict:
+        result = await agent.run(
+            prompt,
+            message_history=[
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {
+                            "type": "image_url",
+                            "image_url": {"url": f"data:image/jpeg;base64,{image}"},
+                        },
+                    ],
+                }
+            ],
+        )
+        return result.data
 
     async def analyze_expiry(self, base64_image: str) -> ExpiryAnalysisResponse:
         """
@@ -245,15 +270,78 @@ risk_factors (array), bounding_box (array).
             raise
 
     async def analyze_storage(self, base64_image: str) -> StorageAnalysisResponse:
-        """Fallback to Gemini for storage analysis."""
-        return await self.gemini_service.analyze_storage(base64_image)
+        """Analyze food items for storage recommendations."""
+        prompt = """
+Analyze this image of food items (produce, dairy, pantry items, etc.).
+Identify specific food items present.
+For each item, determine the best scientific storage method to extend its shelf life.
+
+Rules:
+1. Location must be one of: 'fridge', 'freezer', 'pantry', 'counter'.
+2. Provide a specific, actionable tip.
+3. Estimate shelf life duration if stored correctly.
+4. Return the bounding box [ymin, xmin, ymax, xmax] (0-1000) for each item.
+
+Return JSON with: items (array of objects with name, location, duration, tip, bounding_box).
+"""
+        raw_result = await self._run_image_agent(
+            self.storage_agent, prompt, base64_image
+        )
+        items = []
+        for item_data in raw_result.get("items", []):
+            item = StorageItem(**item_data)
+            item.icon = self.get_emoji_for_food(item.name)
+            items.append(item)
+        return StorageAnalysisResponse(items=items)
 
     async def analyze_ingredients(
         self, base64_image: str, preferences: list
     ) -> IngredientAnalysisResponse:
-        """Fallback to Gemini for ingredient analysis."""
-        return await self.gemini_service.analyze_ingredients(base64_image, preferences)
+        """Analyze ingredient label for dietary compliance."""
+        prefs_str = (
+            ", ".join(preferences) if preferences else "None (General Health Check)"
+        )
+        prompt = f"""
+Analyze this image of a food ingredient label.
+
+User Dietary Constraints: {prefs_str}.
+
+Tasks:
+1. OCR all ingredients.
+2. Identify ANY ingredients that violate the User Dietary Constraints.
+   - Be smart: "Whey" = Milk, "Carmine" = Insect (Not Vegan), "Barley" = Gluten.
+3. Identify hidden sugars (HFCS, Dextrose, Maltodextrin) and artificial additives.
+4. Determine if the product is "Ultra-Processed" based on NOVA classification.
+5. Provide a Verdict: 'safe', 'caution', or 'unsafe'.
+
+Return JSON with: status, verdict_title, verdict_description, additives_count,
+ultra_processed, flagged_ingredients (array), positive_highlights (array).
+"""
+        raw_result = await self._run_image_agent(
+            self.ingredients_agent, prompt, base64_image
+        )
+        return IngredientAnalysisResponse(**raw_result)
 
     async def analyze_nutrition(self, base64_image: str) -> NutritionAnalysisResponse:
-        """Fallback to Gemini for nutrition analysis."""
-        return await self.gemini_service.analyze_nutrition(base64_image)
+        """Analyze meal image for nutritional breakdown."""
+        prompt = """
+Analyze this image of a meal or food item.
+
+Tasks:
+1. Identify individual food components.
+2. Estimate portion size of each component.
+3. Estimate nutritional content (Calories, Protein, Carbs, Fat) for that specific portion.
+4. Classify each item into a category (vegetable, protein_lean, carb_refined, etc.).
+5. Tag each item with quality attributes (fried, processed, added_sugar, etc.).
+6. Calculate totals for the entire meal.
+7. Provide a brief health insight.
+
+Return JSON with: items, total_calories, total_protein, total_carbs,
+total_fat, health_score, insight.
+"""
+        raw_result = await self._run_image_agent(
+            self.nutrition_agent, prompt, base64_image
+        )
+        analysis = NutritionAnalysisResponse(**raw_result)
+        analysis.health_score = self.calculate_health_score(analysis)
+        return analysis
