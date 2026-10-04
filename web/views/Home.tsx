@@ -142,16 +142,14 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
       <style>{demoStyles}</style>
 
       {/* Hero Section */}
-      <section className="text-center pt-8 px-2 max-w-4xl mx-auto">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold tracking-widest text-slate-600 dark:text-slate-300 uppercase mb-6 transition-colors">
-          <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+      <section className="text-center pt-6 sm:pt-8 px-4 max-w-4xl mx-auto">
+        <div className="inline-flex max-w-full items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 mb-6 transition-colors">
+          <span className="w-2 h-2 shrink-0 rounded-full bg-green-600"></span>
           Computer Vision Powered Food Security
         </div>
-        <h1 className="text-4xl md:text-5xl lg:text-7xl font-black text-slate-900 dark:text-white mb-6 leading-tight tracking-tight transition-colors">
+        <h1 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-6 leading-tight tracking-tight text-balance transition-colors">
           Know What You <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600 dark:from-green-400 dark:to-blue-400">
-            Consume
-          </span>
+          Consume
         </h1>
         <p className="text-slate-500 dark:text-slate-400 text-lg md:text-xl leading-relaxed max-w-xl mx-auto transition-colors">
           Instantly decode cryptic expiration dates, verify water quality, check
@@ -160,25 +158,24 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
       </section>
 
       {/* Main Actions - Flexible Grid */}
-      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 w-full max-w-7xl mx-auto">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 w-full max-w-7xl mx-auto">
         {/* Expiry Card */}
         <button
           onClick={() => onChangeView(AppView.EXPIRY)}
-          className="group relative overflow-hidden p-8 rounded-[2rem] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white shadow-sm dark:shadow-md active:scale-95 hover:scale-[1.01] transition-all duration-300 text-left h-full"
+          className="group relative overflow-hidden p-8 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white shadow-sm dark:shadow-md transition-colors duration-150 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-left h-full"
         >
-          <div className="absolute top-0 right-0 -mr-8 -mt-8 w-48 h-48 bg-green-500 rounded-full blur-3xl opacity-10 group-hover:opacity-20 transition-opacity"></div>
 
           <div className="relative z-10 flex flex-col h-full justify-between gap-6">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <div className="p-2 bg-green-50 dark:bg-green-500/10 rounded-lg backdrop-blur-md">
+                <div className="p-2 bg-slate-100 dark:bg-slate-700 rounded-lg">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
                     strokeWidth={2}
                     stroke="currentColor"
-                    className="w-6 h-6 text-green-600 dark:text-green-400"
+                    className="w-6 h-6 text-slate-600 dark:text-slate-300"
                   >
                     <path
                       strokeLinecap="round"
@@ -187,7 +184,7 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                     />
                   </svg>
                 </div>
-                <span className="font-bold text-green-600 dark:text-green-400 tracking-wider text-xs uppercase">
+                <span className="font-medium text-sm text-slate-500 dark:text-slate-400">
                   Food Safety
                 </span>
               </div>
@@ -221,21 +218,20 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
         {/* Water Card */}
         <button
           onClick={() => onChangeView(AppView.WATER)}
-          className="group relative overflow-hidden p-8 rounded-[2rem] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white shadow-sm dark:shadow-md active:scale-95 hover:scale-[1.01] transition-all duration-300 text-left h-full"
+          className="group relative overflow-hidden p-8 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white shadow-sm dark:shadow-md transition-colors duration-150 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-left h-full"
         >
-          <div className="absolute top-0 right-0 -mr-8 -mt-8 w-48 h-48 bg-blue-500 rounded-full blur-3xl opacity-10 group-hover:opacity-20 transition-opacity"></div>
 
           <div className="relative z-10 flex flex-col h-full justify-between gap-6">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <div className="p-2 bg-blue-50 dark:bg-blue-500/10 rounded-lg">
+                <div className="p-2 bg-slate-100 dark:bg-slate-700 rounded-lg">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
                     strokeWidth={2}
                     stroke="currentColor"
-                    className="w-6 h-6 text-blue-500 dark:text-blue-400"
+                    className="w-6 h-6 text-slate-600 dark:text-slate-300"
                   >
                     <path
                       strokeLinecap="round"
@@ -244,7 +240,7 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                     />
                   </svg>
                 </div>
-                <span className="font-bold text-blue-500 dark:text-blue-400 tracking-wider text-xs uppercase">
+                <span className="font-medium text-sm text-slate-500 dark:text-slate-400">
                   Hydration
                 </span>
               </div>
@@ -277,21 +273,20 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
         {/* FreshKeeper (Storage) Card */}
         <button
           onClick={() => onChangeView(AppView.STORAGE)}
-          className="group relative overflow-hidden p-8 rounded-[2rem] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white shadow-sm dark:shadow-md active:scale-95 hover:scale-[1.01] transition-all duration-300 text-left h-full"
+          className="group relative overflow-hidden p-8 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white shadow-sm dark:shadow-md transition-colors duration-150 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-left h-full"
         >
-          <div className="absolute top-0 right-0 -mr-8 -mt-8 w-48 h-48 bg-purple-500 rounded-full blur-3xl opacity-10 group-hover:opacity-20 transition-opacity"></div>
 
           <div className="relative z-10 flex flex-col h-full justify-between gap-6">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <div className="p-2 bg-purple-50 dark:bg-purple-500/10 rounded-lg">
+                <div className="p-2 bg-slate-100 dark:bg-slate-700 rounded-lg">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
                     strokeWidth={2}
                     stroke="currentColor"
-                    className="w-6 h-6 text-purple-600 dark:text-purple-400"
+                    className="w-6 h-6 text-slate-600 dark:text-slate-300"
                   >
                     <path
                       strokeLinecap="round"
@@ -300,7 +295,7 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                     />
                   </svg>
                 </div>
-                <span className="font-bold text-purple-600 dark:text-purple-400 tracking-wider text-xs uppercase">
+                <span className="font-medium text-sm text-slate-500 dark:text-slate-400">
                   Waste
                 </span>
               </div>
@@ -333,21 +328,20 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
         {/* Label Lens (Ingredients) Card */}
         <button
           onClick={() => onChangeView(AppView.INGREDIENTS)}
-          className="group relative overflow-hidden p-8 rounded-[2rem] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white shadow-sm dark:shadow-md active:scale-95 hover:scale-[1.01] transition-all duration-300 text-left h-full"
+          className="group relative overflow-hidden p-8 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white shadow-sm dark:shadow-md transition-colors duration-150 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-left h-full"
         >
-          <div className="absolute top-0 right-0 -mr-8 -mt-8 w-48 h-48 bg-teal-500 rounded-full blur-3xl opacity-10 group-hover:opacity-20 transition-opacity"></div>
 
           <div className="relative z-10 flex flex-col h-full justify-between gap-6">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <div className="p-2 bg-teal-50 dark:bg-teal-500/10 rounded-lg">
+                <div className="p-2 bg-slate-100 dark:bg-slate-700 rounded-lg">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
                     strokeWidth={2}
                     stroke="currentColor"
-                    className="w-6 h-6 text-teal-600 dark:text-teal-400"
+                    className="w-6 h-6 text-slate-600 dark:text-slate-300"
                   >
                     <path
                       strokeLinecap="round"
@@ -356,7 +350,7 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                     />
                   </svg>
                 </div>
-                <span className="font-bold text-teal-600 dark:text-teal-400 tracking-wider text-xs uppercase">
+                <span className="font-medium text-sm text-slate-500 dark:text-slate-400">
                   Diet Check
                 </span>
               </div>
@@ -389,21 +383,20 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
         {/* MacroLens (Nutrition) Card */}
         <button
           onClick={() => onChangeView(AppView.NUTRITION)}
-          className="group relative overflow-hidden p-8 rounded-[2rem] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white shadow-sm dark:shadow-md active:scale-95 hover:scale-[1.01] transition-all duration-300 text-left h-full md:col-span-2 xl:col-span-1"
+          className="group relative overflow-hidden p-8 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white shadow-sm dark:shadow-md transition-colors duration-150 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-left h-full sm:col-span-2 lg:col-span-1"
         >
-          <div className="absolute top-0 right-0 -mr-8 -mt-8 w-48 h-48 bg-amber-500 rounded-full blur-3xl opacity-10 group-hover:opacity-20 transition-opacity"></div>
 
           <div className="relative z-10 flex flex-col h-full justify-between gap-6">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <div className="p-2 bg-amber-50 dark:bg-amber-500/10 rounded-lg">
+                <div className="p-2 bg-slate-100 dark:bg-slate-700 rounded-lg">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
                     strokeWidth={2}
                     stroke="currentColor"
-                    className="w-6 h-6 text-amber-600 dark:text-amber-400"
+                    className="w-6 h-6 text-slate-600 dark:text-slate-300"
                   >
                     <path
                       strokeLinecap="round"
@@ -417,7 +410,7 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                     />
                   </svg>
                 </div>
-                <span className="font-bold text-amber-600 dark:text-amber-400 tracking-wider text-xs uppercase">
+                <span className="font-medium text-sm text-slate-500 dark:text-slate-400">
                   Health
                 </span>
               </div>
@@ -449,7 +442,7 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
       </section>
 
       {/* Demo Section - Full Width */}
-      <section className="space-y-4 w-full">
+      <section className="space-y-4 sm:space-y-6 w-full">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between px-2 gap-4">
           <h3 className="font-bold text-slate-800 dark:text-slate-200 text-xl shrink-0">
             See It In Action
@@ -457,9 +450,9 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
           <div className="flex gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 no-scrollbar snap-x">
             <button
               onClick={() => setActiveDemo("expiry")}
-              className={`snap-start shrink-0 px-4 py-2 text-sm font-bold rounded-full border transition-all ${
+              className={`snap-start shrink-0 px-4 py-2 text-sm font-bold rounded-full border transition-colors duration-150 ${
                 activeDemo === "expiry"
-                  ? "bg-green-100 dark:bg-green-900/30 border-green-200 dark:border-green-800 text-green-700 dark:text-green-400 shadow-sm ring-1 ring-green-500/20"
+                  ? "bg-slate-900 dark:bg-slate-100 border-slate-900 dark:border-slate-100 text-white dark:text-slate-900"
                   : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700"
               }`}
             >
@@ -467,9 +460,9 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
             </button>
             <button
               onClick={() => setActiveDemo("water")}
-              className={`snap-start shrink-0 px-4 py-2 text-sm font-bold rounded-full border transition-all ${
+              className={`snap-start shrink-0 px-4 py-2 text-sm font-bold rounded-full border transition-colors duration-150 ${
                 activeDemo === "water"
-                  ? "bg-blue-100 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-400 shadow-sm ring-1 ring-blue-500/20"
+                  ? "bg-slate-900 dark:bg-slate-100 border-slate-900 dark:border-slate-100 text-white dark:text-slate-900"
                   : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700"
               }`}
             >
@@ -477,9 +470,9 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
             </button>
             <button
               onClick={() => setActiveDemo("storage")}
-              className={`snap-start shrink-0 px-4 py-2 text-sm font-bold rounded-full border transition-all ${
+              className={`snap-start shrink-0 px-4 py-2 text-sm font-bold rounded-full border transition-colors duration-150 ${
                 activeDemo === "storage"
-                  ? "bg-purple-100 dark:bg-purple-900/30 border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-400 shadow-sm ring-1 ring-purple-500/20"
+                  ? "bg-slate-900 dark:bg-slate-100 border-slate-900 dark:border-slate-100 text-white dark:text-slate-900"
                   : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700"
               }`}
             >
@@ -487,9 +480,9 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
             </button>
             <button
               onClick={() => setActiveDemo("ingredients")}
-              className={`snap-start shrink-0 px-4 py-2 text-sm font-bold rounded-full border transition-all ${
+              className={`snap-start shrink-0 px-4 py-2 text-sm font-bold rounded-full border transition-colors duration-150 ${
                 activeDemo === "ingredients"
-                  ? "bg-teal-100 dark:bg-teal-900/30 border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-400 shadow-sm ring-1 ring-teal-500/20"
+                  ? "bg-slate-900 dark:bg-slate-100 border-slate-900 dark:border-slate-100 text-white dark:text-slate-900"
                   : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700"
               }`}
             >
@@ -497,9 +490,9 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
             </button>
             <button
               onClick={() => setActiveDemo("nutrition")}
-              className={`snap-start shrink-0 px-4 py-2 text-sm font-bold rounded-full border transition-all ${
+              className={`snap-start shrink-0 px-4 py-2 text-sm font-bold rounded-full border transition-colors duration-150 ${
                 activeDemo === "nutrition"
-                  ? "bg-amber-100 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400 shadow-sm ring-1 ring-amber-500/20"
+                  ? "bg-slate-900 dark:bg-slate-100 border-slate-900 dark:border-slate-100 text-white dark:text-slate-900"
                   : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700"
               }`}
             >
@@ -508,11 +501,11 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm overflow-hidden relative transition-colors min-h-[520px] md:min-h-0 md:h-auto">
+        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm overflow-hidden relative transition-colors min-h-0">
           {activeDemo === "expiry" && (
-            <div className="p-8 md:p-12 flex flex-col md:flex-row items-center gap-12 justify-center">
-              <div className="relative w-64 h-80 bg-slate-100 dark:bg-slate-900 rounded-2xl border-2 border-slate-200 dark:border-slate-700 overflow-hidden shadow-inner flex items-center justify-center">
-                <div className="absolute inset-x-0 top-0 h-1 bg-green-500 shadow-[0_0_15px_rgba(34,197,94,0.6)] z-10 animate-scan"></div>
+            <div className="p-5 sm:p-8 lg:p-12 flex flex-col md:flex-row items-center gap-8 lg:gap-12 justify-center">
+              <div className="relative w-full max-w-[16rem] h-80 mx-auto shrink-0 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden flex items-center justify-center">
+                <div className="absolute inset-x-0 top-0 h-1 bg-slate-500 z-10 animate-scan"></div>
 
                 <div className="text-center opacity-40">
                   <svg
@@ -543,10 +536,10 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                 </div>
               </div>
 
-              <div className="flex-1 max-w-sm space-y-6">
+              <div className="flex-1 w-full max-w-sm space-y-6">
                 <div className="flex items-start gap-4">
                   <div
-                    className={`p-3 rounded-xl transition-all duration-500 ${expiryPhase === "scanning" ? "bg-green-500 text-white scale-110 shadow-lg shadow-green-500/30" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}
+                    className={`p-3 rounded-xl transition-colors duration-150 ${expiryPhase === "scanning" ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -578,7 +571,7 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
 
                 <div className="flex items-start gap-4">
                   <div
-                    className={`p-3 rounded-xl transition-all duration-500 ${expiryPhase === "transfer" ? "bg-green-500 text-white scale-110 shadow-lg shadow-green-500/30" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}
+                    className={`p-3 rounded-xl transition-colors duration-150 ${expiryPhase === "transfer" ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -610,7 +603,7 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
 
                 <div className="flex items-start gap-4">
                   <div
-                    className={`p-3 rounded-xl transition-all duration-500 ${expiryPhase === "result" ? "bg-green-500 text-white scale-110 shadow-lg shadow-green-500/30" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}
+                    className={`p-3 rounded-xl transition-colors duration-150 ${expiryPhase === "result" ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -635,15 +628,11 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                     </h4>
                     {expiryPhase === "result" && (
                       <div
-                        className={`mt-2 p-3 rounded-xl border animate-in zoom-in ${
-                          expiryScenario === "safe"
-                            ? "bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-800"
-                            : "bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-800"
-                        }`}
+                        className="mt-2 p-3 rounded-xl border animate-in zoom-in bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
                       >
                         <div className="flex justify-between items-center mb-1">
                           <span
-                            className={`font-black uppercase text-sm ${expiryScenario === "safe" ? "text-green-700 dark:text-green-300" : "text-red-700 dark:text-red-300"}`}
+                            className="font-bold text-sm text-slate-900 dark:text-slate-100"
                           >
                             {expiryScenario === "safe"
                               ? "Safe to Eat"
@@ -667,15 +656,15 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
           )}
 
           {activeDemo === "water" && (
-            <div className="p-8 md:p-12 flex flex-col md:flex-row items-center gap-12 justify-center">
-              <div className="relative w-40 h-80 bg-blue-50 dark:bg-slate-900 rounded-full border-4 border-blue-100 dark:border-slate-700 overflow-hidden shadow-inner flex items-end justify-center group">
+            <div className="p-5 sm:p-8 lg:p-12 flex flex-col md:flex-row items-center gap-8 lg:gap-12 justify-center">
+              <div className="relative w-40 h-80 bg-slate-100 dark:bg-slate-900 rounded-full border border-slate-200 dark:border-slate-700 overflow-hidden flex items-end justify-center group">
                 {/* Water Level */}
-                <div className="absolute inset-x-0 bottom-0 bg-blue-500/50 h-[70%] w-full animate-pulse"></div>
-                <div className="absolute inset-x-0 bottom-0 bg-blue-400/30 h-[75%] w-full animate-bounce duration-[3000ms]"></div>
+                <div className="absolute inset-x-0 bottom-0 bg-slate-300 dark:bg-slate-600 h-[70%] w-full"></div>
+                <div className="absolute inset-x-0 bottom-0 bg-slate-200 dark:bg-slate-700 h-[75%] w-full"></div>
 
                 {/* Label on Bottle */}
                 <div className="absolute top-1/3 inset-x-4 bg-white/90 dark:bg-slate-800/90 p-2 text-center rounded shadow-sm rotate-1">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                  <p className="text-xs font-medium text-slate-500 normal-case tracking-normal">
                     Brand X
                   </p>
                   <p className="text-xl font-black text-blue-600">pH 9.5</p>
@@ -683,42 +672,40 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                 </div>
 
                 {/* Bubbles */}
-                <div className="absolute bottom-4 left-4 w-2 h-2 bg-white/50 rounded-full animate-ping"></div>
-                <div className="absolute bottom-10 right-6 w-1 h-1 bg-white/50 rounded-full animate-ping delay-700"></div>
+                <div className="absolute bottom-4 left-4 w-2 h-2 bg-white/50 rounded-full"></div>
+                <div className="absolute bottom-10 right-6 w-1 h-1 bg-white/50 rounded-full delay-700"></div>
               </div>
 
-              <div className="flex-1 max-w-sm space-y-4">
-                <h3 className="text-2xl font-bold text-blue-900 dark:text-blue-100">
+              <div className="flex-1 w-full max-w-sm space-y-4">
+                <h3 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
                   pH Verification Engine
                 </h3>
                 <p className="text-slate-600 dark:text-slate-400">
-                  We extract the{" "}
-                  <span className="font-bold text-blue-600">ingredients</span>{" "}
-                  (Bicarbonates, Magnesium, Citric Acid) and run a chemical
+                  We extract the ingredients (Bicarbonates, Magnesium, Citric Acid) and run a chemical
                   simulation to verify the claimed pH.
                 </p>
 
-                <div className="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-100 dark:border-slate-800 space-y-3">
-                  <div className="flex justify-between items-center text-sm">
-                    <span className="text-slate-500">Label Claim:</span>
-                    <span className="font-bold text-blue-600">
-                      9.5 (Alkaline)
-                    </span>
-                  </div>
-                  <div className="h-px bg-slate-200 dark:bg-slate-700"></div>
-                  <div className="flex justify-between items-center text-sm">
-                    <span className="text-slate-500">
-                      Ingredients Analysis:
-                    </span>
-                    <span className="font-mono text-slate-700 dark:text-slate-300">
-                      No Bicarbonates found
-                    </span>
-                  </div>
-                  <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-100 dark:border-red-900/30">
-                    <p className="text-xs font-bold text-red-600 dark:text-red-400 uppercase mb-1">
-                      Discrepancy Detected
-                    </p>
-                    <p className="text-xs text-red-700 dark:text-red-300">
+                  <div className="bg-slate-50 dark:bg-slate-900 p-4 rounded-lg border border-slate-100 dark:border-slate-800 space-y-3">
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-slate-500">Label Claim:</span>
+                      <span className="font-bold text-slate-800 dark:text-slate-200">
+                        9.5 (Alkaline)
+                      </span>
+                    </div>
+                    <div className="h-px bg-slate-200 dark:bg-slate-700"></div>
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-slate-500">
+                        Ingredients Analysis:
+                      </span>
+                      <span className="font-mono text-slate-700 dark:text-slate-300">
+                        No Bicarbonates found
+                      </span>
+                    </div>
+                    <div className="bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                      <p className="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase mb-1">
+                        Discrepancy Detected
+                      </p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400">
                       Calculated pH is ~7.0 (Neutral). The 9.5 claim is likely
                       marketing hype without mineral backing.
                     </p>
@@ -729,9 +716,10 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
           )}
 
           {activeDemo === "storage" && (
-            <div className="p-8 md:p-12 flex flex-col md:flex-row items-center gap-12 justify-center">
-              <div className="relative w-64 h-80 bg-slate-100 dark:bg-slate-900 rounded-2xl border-2 border-slate-200 dark:border-slate-700 overflow-hidden shadow-inner p-4 grid grid-cols-2 gap-2 content-start">
+            <div className="p-5 sm:p-8 lg:p-12 flex flex-col md:flex-row items-center gap-8 lg:gap-12 justify-center">
+              <div className="relative w-full max-w-[16rem] h-80 mx-auto shrink-0 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden p-4 grid grid-cols-2 gap-2 content-start">
                 {/* Items */}
+                {/* deslop-ignore-next-line 15 -- demo food identity, not decoration */}
                 {["🍎", "🍌", "🥔", "🧅"].map((icon, i) => (
                   <div
                     key={i}
@@ -740,9 +728,9 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                     {icon}
                     {/* Simulated AI Bounding Box & Tip */}
                     {storagePhase !== "scanning" && (
-                      <div className="absolute inset-0 border-2 border-purple-500/50 rounded-xl animate-pulse">
+                      <div className="absolute inset-0 border border-slate-300 dark:border-slate-600 rounded-xl">
                         {storagePhase === "result" && (
-                          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-purple-600 text-white text-[8px] px-2 py-0.5 rounded-full whitespace-nowrap z-10 animate-in zoom-in">
+                          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[8px] px-2 py-0.5 rounded-full whitespace-nowrap z-10 animate-in zoom-in">
                             {i === 0
                               ? "Keep Cool"
                               : i === 1
@@ -758,9 +746,9 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                 ))}
               </div>
 
-              <div className="flex-1 max-w-sm">
+              <div className="flex-1 w-full max-w-sm">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg text-purple-600 dark:text-purple-400">
+                  <div className="p-2 bg-slate-100 dark:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-300">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       className="h-6 w-6"
@@ -794,7 +782,7 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                         Bananas
                       </span>
                     </div>
-                    <span className="text-xs font-bold text-purple-600 bg-purple-50 dark:bg-purple-900/30 dark:text-purple-300 px-2 py-1 rounded">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded">
                       Counter (Alone)
                     </span>
                   </div>
@@ -805,7 +793,7 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                         Lettuce
                       </span>
                     </div>
-                    <span className="text-xs font-bold text-blue-600 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-300 px-2 py-1 rounded">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded">
                       Fridge (Crisper)
                     </span>
                   </div>
@@ -815,27 +803,27 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
           )}
 
           {activeDemo === "ingredients" && (
-            <div className="p-8 md:p-12 flex flex-col md:flex-row items-center gap-12 justify-center">
-              <div className="relative w-64 h-80 bg-white dark:bg-slate-900 rounded-2xl border-2 border-slate-200 dark:border-slate-700 shadow-sm p-6 overflow-hidden">
+            <div className="p-5 sm:p-8 lg:p-12 flex flex-col md:flex-row items-center gap-8 lg:gap-12 justify-center">
+              <div className="relative w-full max-w-[16rem] h-80 mx-auto shrink-0 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-6 overflow-hidden">
                 <h4 className="font-bold text-slate-800 dark:text-slate-200 mb-2 border-b border-slate-100 dark:border-slate-700 pb-2">
                   Ingredients:
                 </h4>
                 <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400 font-mono">
                   Water, Corn Syrup, Hydrogenated Vegetable Oil,{" "}
                   <span
-                    className={`transition-colors duration-500 ${ingredientsPhase !== "scanning" ? "bg-red-100 text-red-700 font-bold px-1 rounded" : ""}`}
+                    className={`transition-colors duration-500 ${ingredientsPhase !== "scanning" ? "bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold px-1 rounded" : ""}`}
                   >
                     Red 40
                   </span>
                   ,{" "}
                   <span
-                    className={`transition-colors duration-500 ${ingredientsPhase !== "scanning" ? "bg-orange-100 text-orange-700 font-bold px-1 rounded" : ""}`}
+                    className={`transition-colors duration-500 ${ingredientsPhase !== "scanning" ? "bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold px-1 rounded" : ""}`}
                   >
                     High Fructose Corn Syrup
                   </span>
                   , Natural Flavors,{" "}
                   <span
-                    className={`transition-colors duration-500 ${ingredientsPhase !== "scanning" ? "bg-red-100 text-red-700 font-bold px-1 rounded" : ""}`}
+                    className={`transition-colors duration-500 ${ingredientsPhase !== "scanning" ? "bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold px-1 rounded" : ""}`}
                   >
                     Potassium Bromate
                   </span>
@@ -848,8 +836,8 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                 ></div>
               </div>
 
-              <div className="flex-1 max-w-sm">
-                <h3 className="text-2xl font-bold text-teal-800 dark:text-teal-400 mb-4">
+              <div className="flex-1 w-full max-w-sm">
+                <h3 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-4">
                   Hidden Hazards
                 </h3>
                 <p className="text-slate-600 dark:text-slate-400 mb-6">
@@ -859,13 +847,13 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                 </p>
 
                 <div
-                  className={`transition-all duration-700 ${ingredientsPhase === "result" ? "opacity-100 translate-y-0" : "opacity-50 translate-y-4"}`}
+                  className={`transition-colors duration-150 duration-700 ${ingredientsPhase === "result" ? "opacity-100 translate-y-0" : "opacity-50 translate-y-4"}`}
                 >
-                  <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+                  <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
                     <div className="flex items-center gap-2 mb-2">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        className="h-5 w-5 text-red-600"
+                        className="h-5 w-5 text-slate-500"
                         viewBox="0 0 20 20"
                         fill="currentColor"
                       >
@@ -875,11 +863,11 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                           clipRule="evenodd"
                         />
                       </svg>
-                      <span className="font-bold text-red-700 dark:text-red-300 uppercase text-sm">
+                      <span className="font-bold text-slate-800 dark:text-slate-200 text-sm">
                         Verdict: Unsafe
                       </span>
                     </div>
-                    <ul className="text-xs space-y-1 text-red-600 dark:text-red-300/80 pl-7 list-disc">
+                    <ul className="text-xs space-y-1 text-slate-600 dark:text-slate-400 pl-7 list-disc">
                       <li>Red 40 (Artificial Dye)</li>
                       <li>Potassium Bromate (Banned Additive)</li>
                     </ul>
@@ -890,11 +878,11 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
           )}
 
           {activeDemo === "nutrition" && (
-            <div className="p-8 md:p-12 flex flex-col md:flex-row items-center gap-12 justify-center">
-              <div className="relative w-64 h-64">
+            <div className="p-5 sm:p-8 lg:p-12 flex flex-col md:flex-row items-center gap-8 lg:gap-12 justify-center">
+              <div className="relative w-full max-w-[16rem] h-64 mx-auto shrink-0">
                 {/* Central Calorie Count */}
                 <div className="absolute inset-0 flex items-center justify-center flex-col z-10">
-                  <span className="text-4xl font-black text-slate-800 dark:text-slate-100">
+                  <span className="text-4xl font-bold text-slate-800 dark:text-slate-100">
                     {nutritionPhase === "result" ? "640" : "---"}
                   </span>
                   <span className="text-xs uppercase font-bold text-slate-400">
@@ -931,26 +919,26 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                       nutritionPhase === "result" ? "60" : "251.2"
                     }
                     strokeLinecap="round"
-                    className="transition-all duration-[1500ms] ease-out"
+                    className="transition-colors duration-150 duration-[1500ms] ease-out"
                   />
                 </svg>
 
                 {/* Floating Labels */}
                 <div
-                  className={`absolute top-0 right-0 bg-blue-500 text-white text-[10px] font-bold px-2 py-1 rounded-full shadow-lg transition-all duration-700 delay-100 ${nutritionPhase === "result" ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
+                  className={`absolute top-0 right-0 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[10px] font-bold px-2 py-1 rounded-full transition-colors duration-150 duration-700 delay-100 ${nutritionPhase === "result" ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
                 >
                   32g Protein
                 </div>
                 <div
-                  className={`absolute bottom-4 left-0 bg-orange-500 text-white text-[10px] font-bold px-2 py-1 rounded-full shadow-lg transition-all duration-700 delay-300 ${nutritionPhase === "result" ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
+                  className={`absolute bottom-4 left-0 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[10px] font-bold px-2 py-1 rounded-full transition-colors duration-150 duration-700 delay-300 ${nutritionPhase === "result" ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
                 >
                   45g Carbs
                 </div>
               </div>
 
-              <div className="flex-1 max-w-sm space-y-6">
+              <div className="flex-1 w-full max-w-sm space-y-6">
                 <div>
-                  <h3 className="text-2xl font-bold text-amber-700 dark:text-amber-400 mb-2">
+                  <h3 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-2">
                     MacroLens
                   </h3>
                   <p className="text-slate-600 dark:text-slate-400">
@@ -960,12 +948,12 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
-                    <p className="text-xs text-slate-400 font-bold uppercase mb-1">
+                  <div className="bg-slate-50 dark:bg-slate-900 p-4 rounded-lg border border-slate-100 dark:border-slate-800">
+                    <p className="text-sm text-slate-500 font-medium normal-case tracking-normal mb-1">
                       Health Score
                     </p>
                     <div className="flex items-end gap-1">
-                      <span className="text-3xl font-black text-green-500">
+                      <span className="text-3xl font-bold text-slate-900 dark:text-slate-100">
                         {nutritionPhase === "result" ? "8.2" : "-"}
                       </span>
                       <span className="text-sm font-bold text-slate-400 mb-1">
@@ -973,11 +961,11 @@ const Home: React.FC<HomeProps> = ({ onChangeView }) => {
                       </span>
                     </div>
                   </div>
-                  <div className="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
-                    <p className="text-xs text-slate-400 font-bold uppercase mb-1">
+                  <div className="bg-slate-50 dark:bg-slate-900 p-4 rounded-lg border border-slate-100 dark:border-slate-800">
+                    <p className="text-sm text-slate-500 font-medium normal-case tracking-normal mb-1">
                       Est. Weight
                     </p>
-                    <span className="text-3xl font-black text-slate-700 dark:text-slate-300">
+                    <span className="text-3xl font-bold text-slate-700 dark:text-slate-300">
                       {nutritionPhase === "result" ? "450g" : "-"}
                     </span>
                   </div>
