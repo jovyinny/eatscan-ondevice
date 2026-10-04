@@ -1,7 +1,8 @@
 """OpenAI-compatible AI service implementation using PydanticAI."""
 
-from pydantic_ai import Agent
-from pydantic_ai.models.openai import OpenAIModel
+from pydantic_ai import Agent, ImageUrl
+from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.providers.openai import OpenAIProvider
 from app.config import settings
 from app.services.base import AIServiceProvider
 from app.schemas import (
@@ -25,58 +26,49 @@ class OpenAICompatibleService(AIServiceProvider):
         if not settings.ai_base_url.strip():
             raise ValueError("AI_BASE_URL is required for an OpenAI-compatible provider.")
 
-        self.expiry_model = OpenAIModel(
-            settings.ai_model,
+        provider = OpenAIProvider(
             base_url=settings.ai_base_url,
             api_key=settings.ai_api_key,
         )
+        self.expiry_model = OpenAIChatModel(settings.ai_model, provider=provider)
         self.water_model = self.expiry_model
 
         # Create agents for each analysis type
         self.expiry_agent = Agent(
             self.expiry_model,
-            result_type=dict,
-            system_prompt="You are an expert at analyzing product images to extract expiry dates.",
+            output_type=dict,
+            instructions="You are an expert at analyzing product images to extract expiry dates.",
         )
 
         self.water_agent = Agent(
             self.water_model,
-            result_type=dict,
-            system_prompt="You are an expert at analyzing water bottle labels for composition and pH.",
+            output_type=dict,
+            instructions="You are an expert at analyzing water bottle labels for composition and pH.",
         )
         self.storage_agent = Agent(
             self.expiry_model,
-            result_type=dict,
-            system_prompt="You are an expert at recommending safe food storage.",
+            output_type=dict,
+            instructions="You are an expert at recommending safe food storage.",
         )
         self.ingredients_agent = Agent(
             self.expiry_model,
-            result_type=dict,
-            system_prompt="You are an expert at analyzing food ingredients and dietary safety.",
+            output_type=dict,
+            instructions="You are an expert at analyzing food ingredients and dietary safety.",
         )
         self.nutrition_agent = Agent(
             self.expiry_model,
-            result_type=dict,
-            system_prompt="You are an expert at estimating meal nutrition.",
+            output_type=dict,
+            instructions="You are an expert at estimating meal nutrition.",
         )
 
     async def _run_image_agent(self, agent: Agent, prompt: str, image: str) -> dict:
         result = await agent.run(
-            prompt,
-            message_history=[
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "text", "text": prompt},
-                        {
-                            "type": "image_url",
-                            "image_url": {"url": f"data:image/jpeg;base64,{image}"},
-                        },
-                    ],
-                }
+            [
+                prompt,
+                ImageUrl(url=f"data:image/jpeg;base64,{image}"),
             ],
         )
-        return result.data
+        return result.output
 
     async def analyze_expiry(self, base64_image: str) -> ExpiryAnalysisResponse:
         """
@@ -113,26 +105,9 @@ confidence (high/medium/low), bounding_box (array of 4 numbers).
 """
 
         try:
-            # Create image message for PydanticAI
-            result = await self.expiry_agent.run(
-                prompt,
-                message_history=[
-                    {
-                        "role": "user",
-                        "content": [
-                            {"type": "text", "text": prompt},
-                            {
-                                "type": "image_url",
-                                "image_url": {
-                                    "url": f"data:image/jpeg;base64,{base64_image}"
-                                },
-                            },
-                        ],
-                    }
-                ],
+            raw_result = await self._run_image_agent(
+                self.expiry_agent, prompt, base64_image
             )
-
-            raw_result = result.data
 
             # Post-process: Calculate metrics
             metrics = self.calculate_expiry_metrics(raw_result.get("expiry_date"))
@@ -159,7 +134,7 @@ confidence (high/medium/low), bounding_box (array of 4 numbers).
                 bounding_box=raw_result.get("bounding_box"),
             )
         except Exception as e:
-            print(f"OpenRouter expiry analysis error: {e}")
+            print(f"Compatible provider expiry analysis error: {e}")
             raise
 
     async def analyze_water(self, base64_image: str) -> WaterAnalysisResponse:
@@ -189,25 +164,9 @@ risk_factors (array), bounding_box (array).
 """
 
         try:
-            result = await self.water_agent.run(
-                prompt,
-                message_history=[
-                    {
-                        "role": "user",
-                        "content": [
-                            {"type": "text", "text": prompt},
-                            {
-                                "type": "image_url",
-                                "image_url": {
-                                    "url": f"data:image/jpeg;base64,{base64_image}"
-                                },
-                            },
-                        ],
-                    }
-                ],
+            raw_result = await self._run_image_agent(
+                self.water_agent, prompt, base64_image
             )
-
-            raw_result = result.data
 
             composition_data = raw_result.get("composition", {})
             ingredients_list = composition_data.get("engridients", [])
@@ -265,7 +224,7 @@ risk_factors (array), bounding_box (array).
                 bounding_box=raw_result.get("bounding_box"),
             )
         except Exception as e:
-            print(f"OpenRouter water analysis error: {e}")
+            print(f"Compatible provider water analysis error: {e}")
             raise
 
     async def analyze_storage(self, base64_image: str) -> StorageAnalysisResponse:
