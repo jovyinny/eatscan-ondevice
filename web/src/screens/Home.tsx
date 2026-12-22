@@ -1,5 +1,5 @@
 import logo from "@design/svg/ic_logo.svg";
-import { catalog } from "../lib/catalog";
+import { families } from "../lib/catalog";
 import { useModels } from "../lib/models";
 import { navigate } from "../lib/router";
 import { TASKS } from "../lib/tasks";
@@ -9,8 +9,10 @@ import { IconBadge } from "../components/Ui";
 
 export function Home() {
   const states = useModels();
-  const ready = Object.values(states).filter((s) => s.kind === "INSTALLED").length;
-  const total = catalog.packs.length;
+  // A model counts as ready when any of its sizes is on the device.
+  const groups = families();
+  const ready = groups.filter((f) => f.some((p) => states[p.id]?.kind === "INSTALLED")).length;
+  const total = groups.length;
   const allReady = total > 0 && ready === total;
   const busy = Object.values(states).some((s) => s.kind === "DOWNLOADING");
   return (
