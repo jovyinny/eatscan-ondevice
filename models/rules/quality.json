@@ -1,0 +1,10 @@
+{
+  "analyzeSide": 256,
+  "fixLightBelowMean": 100,
+  "retakeDarkBelowRange": 12,
+  "glareLevel": 250,
+  "reduceGlareAbove": 0.15,
+  "retakeGlareAbove": 0.45,
+  "sharpenBelow": 2500,
+  "retakeBlurBelow": 150
+}

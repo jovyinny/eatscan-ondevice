@@ -27,6 +27,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     sourceSets["main"].assets.srcDir("../../models/catalog")
+    sourceSets["main"].assets.srcDir("../../models/rules")
 
     buildFeatures {
         compose = true
