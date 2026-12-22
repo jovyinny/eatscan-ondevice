@@ -5,7 +5,7 @@ import kotlinx.serialization.json.Json
 
 /** From models/rules/foods.json: which detector classes are food, with a typical portion and how to keep it. */
 @Serializable
-data class FoodRules(val minScore: Float, val iou: Float, val foods: List<Food>) {
+data class FoodRules(val minScore: Float, val iou: Float, val crossIou: Float, val maxArea: Float, val foods: List<Food>) {
     companion object {
         fun parse(text: String): FoodRules = Json.decodeFromString(serializer(), text)
     }
@@ -42,6 +42,21 @@ fun readFoods(found: List<Detection>, rules: FoodRules): FoodResult {
         fat = items.sumOf { it.food.fat * it.count },
         status = if (items.isEmpty()) FoodStatus.NOT_FOUND else FoodStatus.ESTIMATE,
     )
+}
+
+/**
+ * Cleans raw boxes: one name per item (the surest wins when boxes of different foods mostly overlap),
+ * and no box that covers most of the photo unless it is the only food found.
+ */
+fun cleanFoods(found: List<Detection>, photoW: Int, photoH: Int, rules: FoodRules): List<Detection> {
+    val known = rules.foods.map { it.cls }.toSet()
+    val kept = mutableListOf<Detection>()
+    for (d in found.filter { it.cls in known && it.score >= rules.minScore }.sortedByDescending { it.score }) {
+        if (kept.none { overlap(it.box, d.box) > rules.crossIou }) kept += d
+    }
+    val area = photoW.toFloat() * photoH
+    val small = kept.filter { (it.box[2] - it.box[0]).toFloat() * (it.box[3] - it.box[1]) <= rules.maxArea * area }
+    return small.ifEmpty { kept }
 }
 
 /** Keeps the strongest box among same-class boxes that overlap more than [iou]. */

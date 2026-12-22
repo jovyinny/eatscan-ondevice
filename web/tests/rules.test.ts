@@ -3,7 +3,7 @@ import allergenCases from "@models/rules/allergens_cases.json";
 import foodCases from "@models/rules/foods_cases.json";
 import waterCases from "@models/rules/water_cases.json";
 import { readAllergens } from "../src/lib/allergens";
-import { decodeYolo, fromHalf, nonMaxSuppress, readFoods, toHalf, type Detection } from "../src/lib/foods";
+import { cleanFoods, decodeYolo, fromHalf, nonMaxSuppress, readFoods, toHalf, type Detection } from "../src/lib/foods";
 import { readWater } from "../src/lib/water";
 
 // The same cases the app's unit tests run.
@@ -39,6 +39,15 @@ describe("food rules", () => {
     expect(Object.fromEntries(r.items.map((i) => [i.food.id, i.count]))).toEqual(c.items);
     expect(r.kcal).toBe(c.kcal);
     expect(r.status).toBe(c.status);
+  });
+
+  it("one name per item and no whole-photo boxes", () => {
+    const orange: Detection = { cls: 49, score: 0.8, box: [0, 0, 100, 100] };
+    const sameAsApple: Detection = { cls: 47, score: 0.5, box: [5, 5, 100, 100] };
+    const wholeBowl: Detection = { cls: 46, score: 0.6, box: [0, 0, 1000, 1000] };
+    const apple: Detection = { cls: 47, score: 0.7, box: [500, 500, 600, 600] };
+    expect(cleanFoods([sameAsApple, wholeBowl, orange, apple], 1000, 1000)).toEqual([orange, apple]);
+    expect(cleanFoods([wholeBowl], 1000, 1000)).toEqual([wholeBowl]);
   });
 
   it("overlapping boxes of one food count once", () => {

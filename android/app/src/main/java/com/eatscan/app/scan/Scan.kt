@@ -33,8 +33,8 @@ class Rules(
 data class ScanOutput(
     val lines: List<TextLine> = emptyList(),
     val found: List<Detection> = emptyList(),
-    /** Colour per food class, from the food rules. */
-    val colors: Map<Int, String> = emptyMap(),
+    /** The foods the rules know, by detector class: name and colour for the boxes. */
+    val foods: Map<Int, Food> = emptyMap(),
     val marks: List<Mark> = emptyList(),
     val verdict: Verdict = Verdict(Tone.NONE, "Nothing found", "Move closer", emptyList()),
 )
@@ -45,9 +45,9 @@ suspend fun runScan(task: ScanTask, packDir: File, photo: Bitmap, rules: Rules):
     withContext(Dispatchers.Default) {
         val start = System.nanoTime()
         val out = if (task.findsFood) {
-            val found = FoodFinder(packDir).use { it.find(photo, rules.foods.minScore, rules.foods.iou) }
-            val foods = rules.foods.foods.map { it.cls }.toSet()
-            ScanOutput(found = found.filter { it.cls in foods }, colors = rules.foods.foods.associate { it.cls to it.color }, verdict = verdictOf(readFoods(found, rules.foods), storage = task == ScanTask.STORAGE))
+            val raw = FoodFinder(packDir).use { it.find(photo, rules.foods.minScore, rules.foods.iou) }
+            val found = cleanFoods(raw, photo.width, photo.height, rules.foods)
+            ScanOutput(found = found, foods = rules.foods.foods.associateBy { it.cls }, verdict = verdictOf(readFoods(found, rules.foods), storage = task == ScanTask.STORAGE))
         } else {
             val lines = TextReader(packDir).use { it.read(photo) }
             val text = lines.map { it.text }

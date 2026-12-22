@@ -1,6 +1,8 @@
 {
   "minScore": 0.3,
   "iou": 0.45,
+  "crossIou": 0.6,
+  "maxArea": 0.5,
   "foods": [
     {
       "cls": 46,
