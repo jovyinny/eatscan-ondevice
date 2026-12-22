@@ -14,9 +14,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
-import com.eatscan.app.scan.ExpiryRules
+import com.eatscan.app.scan.Rules
 import com.eatscan.app.scan.ScanOutput
-import com.eatscan.app.scan.reads
 import com.eatscan.app.scan.runScan
 import com.eatscan.app.ui.components.ResultCard
 import com.eatscan.app.ui.components.STAGE_RESULT
@@ -94,7 +93,7 @@ fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = Ap
     val pack = remember(chosen, states) { models.packFor(task) }
     val packState = pack?.let { states[it.id] } ?: PackState.NotInstalled
     val ready = packState == PackState.Installed
-    val expiryRules = remember { ExpiryRules.parse(context.assets.open("expiry.json").bufferedReader().readText()) }
+    val rules = remember { Rules.load(context.assets) }
     var photo by remember { mutableStateOf<PhotoState>(PhotoState.Empty) }
     var output by remember { mutableStateOf<ScanOutput?>(null) }
     val good = (photo as? PhotoState.Checked)?.photo?.takeIf { it.quality.usable }
@@ -103,15 +102,15 @@ fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = Ap
     // The same photo is read again when the model size changes.
     LaunchedEffect(good, pack?.id) {
         output = null
-        if (good != null && pack != null && task.reads) {
-            output = runCatching { runScan(task, models.packDir(pack), good.bitmap, expiryRules) }
-                .getOrElse { ScanOutput(emptyList(), null) }
+        if (good != null && pack != null) {
+            output = runCatching { runScan(task, models.packDir(pack), good.bitmap, rules) }
+                .getOrElse { ScanOutput() }
         }
     }
 
     val live = when {
         good != null && output == null -> FlowLive(STAGE_CHECK, Mood.SCANNING)
-        output != null -> FlowLive(STAGE_RESULT, output?.expiry?.status?.mood ?: Mood.SUCCESS)
+        output != null -> FlowLive(STAGE_RESULT, output?.verdict?.tone?.mood ?: Mood.SUCCESS)
         else -> when (val p = photo) {
             PhotoState.Empty -> null
             PhotoState.Checking -> FlowLive(STAGE_CHECK, Mood.SCANNING)
@@ -120,7 +119,7 @@ fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = Ap
     }
 
     AnimatedContent(
-        targetState = good != null && task.reads,
+        targetState = good != null && pack != null,
         transitionSpec = { (fadeIn(tween(300)) + slideInVertically { it / 8 }) togetherWith fadeOut(tween(150)) },
         label = "result-mode",
     ) { resultMode ->

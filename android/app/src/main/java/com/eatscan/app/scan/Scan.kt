@@ -1,25 +1,62 @@
 package com.eatscan.app.scan
 
+import android.content.res.AssetManager
 import android.graphics.Bitmap
+import com.eatscan.app.BuildConfig
 import com.eatscan.app.ScanTask
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
 
-/** What a finished scan found: the text read, and the task's rule result when it has one. */
-data class ScanOutput(val lines: List<TextLine>, val expiry: ExpiryResult?)
+/** Every rule file from models/rules, read once from the app assets. */
+class Rules(
+    val expiry: ExpiryRules,
+    val allergens: AllergenRules,
+    val water: WaterRules,
+    val foods: FoodRules,
+) {
+    companion object {
+        fun load(assets: AssetManager): Rules {
+            fun text(name: String) = assets.open(name).bufferedReader().use { it.readText() }
+            return Rules(
+                ExpiryRules.parse(text("expiry.json")),
+                AllergenRules.parse(text("allergens.json")),
+                WaterRules.parse(text("water.json")),
+                FoodRules.parse(text("foods.json")),
+            )
+        }
+    }
+}
 
-/** Tasks whose reading runs on device today. */
-val ScanTask.reads get() = this == ScanTask.EXPIRY || this == ScanTask.INGREDIENTS || this == ScanTask.WATER
+/** What a finished scan found: read text or food boxes, the spans to light up, and the answer. */
+data class ScanOutput(
+    val lines: List<TextLine> = emptyList(),
+    val found: List<Detection> = emptyList(),
+    val marks: List<Mark> = emptyList(),
+    val verdict: Verdict = Verdict(Tone.NONE, "Nothing found", "Move closer", emptyList()),
+)
 
-suspend fun runScan(task: ScanTask, packDir: File, photo: Bitmap, expiryRules: ExpiryRules): ScanOutput =
+val ScanTask.findsFood get() = this == ScanTask.NUTRITION || this == ScanTask.STORAGE
+
+suspend fun runScan(task: ScanTask, packDir: File, photo: Bitmap, rules: Rules): ScanOutput =
     withContext(Dispatchers.Default) {
         val start = System.nanoTime()
-        val lines = TextReader(packDir).use { it.read(photo) }
-        if (com.eatscan.app.BuildConfig.DEBUG) {
-            android.util.Log.d("EatScan", "${packDir.name} read ${lines.size} lines in ${(System.nanoTime() - start) / 1_000_000} ms")
+        val out = if (task.findsFood) {
+            val found = FoodFinder(packDir).use { it.find(photo, rules.foods.minScore, rules.foods.iou) }
+            val foods = rules.foods.foods.map { it.cls }.toSet()
+            ScanOutput(found = found.filter { it.cls in foods }, verdict = verdictOf(readFoods(found, rules.foods), storage = task == ScanTask.STORAGE))
+        } else {
+            val lines = TextReader(packDir).use { it.read(photo) }
+            val text = lines.map { it.text }
+            when (task) {
+                ScanTask.INGREDIENTS -> readAllergens(text, rules.allergens).let { ScanOutput(lines, marks = it.marks, verdict = verdictOf(it)) }
+                ScanTask.WATER -> readWater(text, rules.water).let { ScanOutput(lines, marks = it.marks, verdict = verdictOf(it)) }
+                else -> readExpiry(text, LocalDate.now(), rules.expiry).let { ScanOutput(lines, marks = it.marks, verdict = verdictOf(it, lines)) }
+            }
         }
-        val expiry = if (task == ScanTask.EXPIRY) readExpiry(lines.map { it.text }, LocalDate.now(), expiryRules) else null
-        ScanOutput(lines, expiry)
+        if (BuildConfig.DEBUG) {
+            android.util.Log.d("EatScan", "${packDir.name} ${task.name} in ${(System.nanoTime() - start) / 1_000_000} ms")
+        }
+        out
     }

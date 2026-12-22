@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import allergenCases from "@models/rules/allergens_cases.json";
+import foodCases from "@models/rules/foods_cases.json";
+import waterCases from "@models/rules/water_cases.json";
+import { readAllergens } from "../src/lib/allergens";
+import { decodeYolo, fromHalf, nonMaxSuppress, readFoods, toHalf, type Detection } from "../src/lib/foods";
+import { readWater } from "../src/lib/water";
+
+// The same cases the app's unit tests run.
+describe("allergen rules", () => {
+  it.each(allergenCases)("$name", (c) => {
+    const r = readAllergens(c.lines);
+    expect(r.contains.map((a) => a.id).sort()).toEqual([...c.contains].sort());
+    expect(r.may.map((a) => a.id).sort()).toEqual([...c.may].sort());
+    expect(r.status).toBe(c.status);
+  });
+
+  it("marks point at the words", () => {
+    expect(readAllergens(["Contains: wheat.", "May contain sesame"]).marks).toEqual([
+      { line: 0, start: 10, end: 15, kind: "ALLERGEN" },
+      { line: 1, start: 12, end: 18, kind: "MAY" },
+    ]);
+  });
+});
+
+describe("water rules", () => {
+  it.each(waterCases)("$name", (c) => {
+    const r = readWater(c.lines);
+    expect(r.ph).toBe(c.ph);
+    expect(Object.fromEntries(r.values.map((v) => [v.mineral.id, v.value]))).toEqual(c.values);
+    expect(r.flags).toEqual(c.flags);
+    expect(r.status).toBe(c.status);
+  });
+});
+
+describe("food rules", () => {
+  it.each(foodCases)("$name", (c) => {
+    const r = readFoods(c.detections);
+    expect(Object.fromEntries(r.items.map((i) => [i.food.id, i.count]))).toEqual(c.items);
+    expect(r.kcal).toBe(c.kcal);
+    expect(r.status).toBe(c.status);
+  });
+
+  it("overlapping boxes of one food count once", () => {
+    const a: Detection = { cls: 47, score: 0.9, box: [0, 0, 100, 100] };
+    const b: Detection = { cls: 47, score: 0.6, box: [5, 5, 100, 100] };
+    const c: Detection = { cls: 49, score: 0.5, box: [5, 5, 100, 100] };
+    expect(nonMaxSuppress([b, c, a], 0.45)).toEqual([a, c]);
+  });
+
+  it("half floats round trip", () => {
+    for (const v of [0, 0.5, 1, 114 / 255, 0.1234, 640, -2]) expect(fromHalf(toHalf(v))).toBeCloseTo(v, 2);
+  });
+
+  it("decodes a box back into photo pixels", () => {
+    // One anchor, two classes; a 1280 x 640 photo is scaled by 0.5 and padded 160 px top and bottom.
+    const data = new Float32Array([320, 320, 100, 50, 0.1, 0.8]);
+    expect(decodeYolo(data, 6, 1, 1280, 640, 0.3, 0.45)).toEqual([{ cls: 1, score: expect.closeTo(0.8, 5), box: [540, 270, 740, 370] }]);
+  });
+});
+
+describe("water order", () => {
+  it("lists values in the rules order", () => {
+    expect(readWater(["Sodium 6 Magnesium 9 Calcium 32"]).values.map((v) => v.mineral.id)).toEqual(["CALCIUM", "MAGNESIUM", "SODIUM"]);
+  });
+});

@@ -53,59 +53,58 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.eatscan.app.models.CheckedPhoto
-import com.eatscan.app.scan.ExpiryStatus
 import com.eatscan.app.scan.Mark
 import com.eatscan.app.scan.MarkKind
 import com.eatscan.app.scan.ScanOutput
+import com.eatscan.app.scan.Row
 import com.eatscan.app.scan.TextLine
+import com.eatscan.app.scan.Tone as ResultTone
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.style.TextOverflow
 import com.eatscan.app.ui.theme.accentFor
-import java.time.format.DateTimeFormatter
 
-private val DATE = DateTimeFormatter.ofPattern("d MMM yyyy")
-
-val ExpiryStatus.mood get() = when (this) {
-    ExpiryStatus.GOOD -> Mood.SUCCESS
-    ExpiryStatus.SOON -> Mood.ESTIMATE
-    ExpiryStatus.EXPIRED -> Mood.ALERT
-    ExpiryStatus.NOT_FOUND -> Mood.NOT_FOUND
+val ResultTone.mood get() = when (this) {
+    ResultTone.GOOD -> Mood.SUCCESS
+    ResultTone.WARN, ResultTone.INFO -> Mood.ESTIMATE
+    ResultTone.BAD -> Mood.ALERT
+    ResultTone.NONE -> Mood.NOT_FOUND
 }
+
+/** Kinds that carry the answer; they take the result colour, every other mark stays neutral. */
+private val STRONG = setOf(MarkKind.EXPIRY, MarkKind.ALLERGEN, MarkKind.VALUE)
 
 private data class Tone(val fill: Color, val ink: Color)
 
+/** A box to draw on the photo: strong in the result colour, marked in neutral, else a faint outline. */
+private data class Outline(val box: IntArray, val strong: Boolean, val marked: Boolean)
+
 @OptIn(ExperimentalMaterial3Api::class)
-/** Photo with what we found boxed, then the answer, then the read text with the dates lit up. */
+/** Photo with what we found boxed, then the answer, then the found items; details open in a sheet. */
 @Composable
 fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    val expiry = output?.expiry
-    val mood = when {
-        output == null -> Mood.SCANNING
-        expiry != null -> expiry.status.mood
-        output.lines.isEmpty() -> Mood.NOT_FOUND
-        else -> Mood.SUCCESS
+    val verdict = output?.verdict
+    val tone = when (verdict?.tone) {
+        null -> Tone(colors.surfaceContainer, colors.onSurfaceVariant)
+        ResultTone.GOOD -> Tone(colors.primaryContainer, colors.onPrimaryContainer)
+        ResultTone.WARN -> accentFor(1).let { Tone(it.container, it.content) }
+        ResultTone.BAD -> Tone(colors.errorContainer, colors.onErrorContainer)
+        ResultTone.INFO -> Tone(colors.tertiaryContainer, colors.onTertiaryContainer)
+        ResultTone.NONE -> Tone(colors.surfaceContainer, colors.onSurface)
     }
-    val (headline, sub) = when {
-        output == null -> "Reading" to ""
-        expiry == null -> if (output.lines.isEmpty()) "Nothing found" to "Move closer" else "Text read" to "${output.lines.size} lines"
-        expiry.status == ExpiryStatus.NOT_FOUND -> "No date found" to "Move closer"
-        expiry.status == ExpiryStatus.EXPIRED -> "Expired" to "${-expiry.daysLeft!!} days ago"
-        expiry.daysLeft == 0L -> "Use today" to ""
-        expiry.daysLeft == 1L -> "1 day left" to ""
-        else -> "${expiry.daysLeft} days left" to ""
-    }
-    val tone = when {
-        output == null -> Tone(colors.surfaceContainer, colors.onSurfaceVariant)
-        expiry?.status == ExpiryStatus.EXPIRED -> Tone(colors.errorContainer, colors.onErrorContainer)
-        expiry?.status == ExpiryStatus.SOON -> accentFor(1).let { Tone(it.container, it.content) }
-        expiry?.status == ExpiryStatus.GOOD -> Tone(colors.primaryContainer, colors.onPrimaryContainer)
-        else -> Tone(colors.surfaceContainer, colors.onSurface)
-    }
-    val marks = expiry?.marks.orEmpty()
-    // Two colours only: the status colour for what we found, neutral for the rest.
+    // Two colours only: the result colour for what carries the answer, neutral for the rest.
     val neutral = Tone(colors.surfaceContainerHighest, colors.onSurface)
-    fun markTone(kind: MarkKind) = if (kind == MarkKind.EXPIRY) tone else neutral
-    var sheet by remember { mutableStateOf(false) }
+    // Food boxes sit on busy photos, so they are white; text boxes take the result colour.
+    val strokeStrong = if (verdict?.tone == ResultTone.INFO) Color.White else tone.ink
     val lines = output?.lines.orEmpty()
+    val marks = output?.marks.orEmpty()
+    val outlines = remember(output) {
+        lines.mapIndexed { i, l ->
+            val kinds = marks.filter { it.line == i }.map { it.kind }
+            Outline(l.box, kinds.any { it in STRONG }, kinds.isNotEmpty())
+        } + output?.found.orEmpty().map { Outline(it.box, strong = true, marked = true) }
+    }
+    var sheet by remember { mutableStateOf(false) }
 
     Card(
         shape = MaterialTheme.shapes.large,
@@ -115,15 +114,15 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(84.dp).clip(RoundedCornerShape(16.dp))) {
-                    AnnotatedPhoto(photo, lines, marks, { markTone(it).ink }, dim = output != null, crop = true)
+                    AnnotatedPhoto(photo, outlines, strokeStrong, neutral.ink, dim = output != null, crop = true)
                 }
                 Spacer(Modifier.weight(1f))
-                Mascot(mood, size = 76.dp)
+                Mascot(verdict?.tone?.mood ?: Mood.SCANNING, size = 76.dp)
             }
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(tone.fill).padding(horizontal = 18.dp, vertical = 12.dp),
             ) {
-                Text(headline, style = MaterialTheme.typography.headlineMedium, color = tone.ink)
+                Text(verdict?.headline ?: "Reading", style = MaterialTheme.typography.headlineMedium, color = tone.ink)
                 if (output == null) {
                     LinearProgressIndicator(
                         Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(2.dp)),
@@ -131,14 +130,12 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
                         trackColor = colors.primary.copy(alpha = 0.12f),
                     )
                 }
-                val detail = buildList {
-                    if (sub.isNotEmpty()) add(sub)
-                    expiry?.expiry?.let { add(DATE.format(it)) }
+                if (!verdict?.detail.isNullOrEmpty()) {
+                    Text(verdict!!.detail, style = MaterialTheme.typography.bodyMedium, color = tone.ink.copy(alpha = 0.8f))
                 }
-                if (detail.isNotEmpty()) Text(detail.joinToString("  ·  "), style = MaterialTheme.typography.bodyMedium, color = tone.ink.copy(alpha = 0.8f))
             }
-            FoundList(lines, marks, ::markTone)
-            if (lines.isNotEmpty()) {
+            FoundList(verdict?.rows.orEmpty().take(4), tone, neutral)
+            if (outlines.isNotEmpty()) {
                 FilledTonalButton(onClick = { sheet = true }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Rounded.CenterFocusWeak, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
@@ -155,15 +152,17 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))) {
-                    AnnotatedPhoto(photo, lines, marks, { markTone(it).ink }, dim = true, crop = false)
+                    AnnotatedPhoto(photo, outlines, strokeStrong, neutral.ink, dim = true, crop = false)
                 }
-                FoundList(lines, marks, ::markTone)
-                Text("Text", style = MaterialTheme.typography.titleSmall)
-                Column(
-                    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(colors.surfaceContainer).padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    lines.forEachIndexed { i, line -> MarkedLine(line, marks.filter { it.line == i }, ::markTone) }
+                FoundList(verdict?.rows.orEmpty(), tone, neutral)
+                if (lines.isNotEmpty()) {
+                    Text("Text", style = MaterialTheme.typography.titleSmall)
+                    Column(
+                        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(colors.surfaceContainer).padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        lines.forEachIndexed { i, line -> MarkedLine(line, marks.filter { it.line == i }) { if (it in STRONG) tone else neutral } }
+                    }
                 }
             }
         }
@@ -171,59 +170,71 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
 }
 
 @Composable
-private fun FoundList(lines: List<TextLine>, marks: List<Mark>, toneFor: (MarkKind) -> Tone) {
-    if (marks.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
-        // One row per kind; the strongest reading leads, repeats show as a count.
-        marks.groupBy { it.kind }.toSortedMap().forEach { (kind, ms) ->
-            val m = ms.maxBy { it.end - it.start }
-            FoundRow(lines[m.line].text.substring(m.start, m.end), kind, toneFor(kind), ms.size)
+private fun FoundList(rows: List<Row>, tone: Tone, neutral: Tone) {
+    if (rows.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(if (rows.any { it.sub.isNotEmpty() }) 14.dp else 8.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
+        rows.forEach { FoundRow(it, if (it.strong) tone else neutral) }
+    }
+}
+
+/** One found item: a small chip, the text, and a quiet note. */
+@Composable
+private fun FoundRow(row: Row, tone: Tone) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (row.chip.isNotEmpty()) Text(
+            row.chip,
+            style = MaterialTheme.typography.labelMedium,
+            color = tone.ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(min = 64.dp, max = 112.dp).clip(RoundedCornerShape(8.dp)).background(tone.fill)
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            textAlign = TextAlign.Center,
+        )
+        if (row.chip.isNotEmpty()) Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(row.text, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (row.sub.isNotEmpty()) {
+                Text(row.sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (row.note.isNotEmpty()) {
+            Spacer(Modifier.width(8.dp))
+            // A row with a second line gets its note as a small pill so it reads as a value, not as text.
+            if (row.sub.isNotEmpty()) {
+                Text(
+                    row.note, style = MaterialTheme.typography.labelLarge, color = tone.ink, maxLines = 1,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(tone.fill).padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+            } else {
+                Text(row.note, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            }
         }
     }
 }
 
-/** One detected item: a small kind chip, then the exact text it came from. */
+/** The photo with every outline drawn over it, mapped the same way the image is scaled. */
 @Composable
-private fun FoundRow(text: String, kind: MarkKind, tone: Tone, count: Int) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            when (kind) { MarkKind.EXPIRY -> "Expiry"; MarkKind.MADE -> "Made"; MarkKind.OTHER -> "Date" },
-            style = MaterialTheme.typography.labelMedium,
-            color = tone.ink,
-            modifier = Modifier.width(64.dp).clip(RoundedCornerShape(8.dp)).background(tone.fill).padding(vertical = 4.dp),
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.width(12.dp))
-        Text(text.trim(), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        if (count > 1) Text("×$count", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-/** The photo with a box on every read line; found dates get a bold coloured box. */
-@Composable
-private fun AnnotatedPhoto(photo: CheckedPhoto, lines: List<TextLine>, marks: List<Mark>, strokeFor: (MarkKind) -> Color, dim: Boolean, crop: Boolean) {
+private fun AnnotatedPhoto(photo: CheckedPhoto, outlines: List<Outline>, strong: Color, marked: Color, dim: Boolean, crop: Boolean) {
     val bmp = photo.bitmap
-    val kinds = marks.groupBy { it.line }.mapValues { (_, m) -> m.minOf { it.kind } }
-    val colorFor = MarkKind.entries.associateWith { strokeFor(it) }
     val faint = Color.White.copy(alpha = 0.7f)
     val fade by animateFloatAsState(if (dim) 1f else 0f, tween(400), label = "boxes")
     Box(if (crop) Modifier.fillMaxSize() else Modifier.fillMaxWidth().aspectRatio(bmp.width.toFloat() / bmp.height)) {
         Image(bmp.asImageBitmap(), null, contentScale = if (crop) ContentScale.Crop else ContentScale.Fit, modifier = Modifier.fillMaxSize())
         Canvas(Modifier.fillMaxSize()) {
-            // Same mapping as the image: fit fills width, crop fills the larger side and centres.
+            // Fit fills the width; crop fills the larger side and centres.
             val s = if (crop) maxOf(size.width / bmp.width, size.height / bmp.height) else size.width / bmp.width
             val dx = (size.width - bmp.width * s) / 2
             val dy = (size.height - bmp.height * s) / 2
             if (fade > 0f) drawRect(Color.Black.copy(alpha = 0.18f * fade))
-            lines.forEachIndexed { i, line ->
-                val (l, t, r, b) = line.box
-                val kind = kinds[i]
+            for (o in outlines) {
+                val (l, t, r, b) = o.box
                 val tl = Offset(dx + l * s, dy + t * s)
                 val sz = Size((r - l) * s, (b - t) * s)
-                if (kind == null) {
+                if (!o.marked) {
                     drawRoundRect(faint.copy(alpha = 0.6f * fade), tl, sz, CornerRadius(6f), style = Stroke(2f))
                 } else {
-                    val c = colorFor.getValue(kind)
+                    val c = if (o.strong) strong else marked
                     drawRoundRect(c.copy(alpha = 0.22f * fade), tl, sz, CornerRadius(8f))
                     drawRoundRect(c.copy(alpha = fade), tl, sz, CornerRadius(8f), style = Stroke(5f))
                 }
@@ -234,21 +245,16 @@ private fun AnnotatedPhoto(photo: CheckedPhoto, lines: List<TextLine>, marks: Li
 
 @Composable
 private fun MarkedLine(line: TextLine, marks: List<Mark>, toneFor: (MarkKind) -> Tone) {
-    val colors = MaterialTheme.colorScheme
-    val styles = marks.map { it to toneFor(it.kind) }
     val text = buildAnnotatedString {
         var at = 0
-        for ((m, t) in styles.sortedBy { it.first.start }) {
+        for (m in marks.sortedBy { it.start }) {
             if (m.start < at || m.end > line.text.length) continue
+            val t = toneFor(m.kind)
             append(line.text.substring(at, m.start))
             withStyle(SpanStyle(background = t.fill, color = t.ink, fontWeight = FontWeight.SemiBold)) { append(line.text.substring(m.start, m.end)) }
             at = m.end
         }
         append(line.text.substring(at))
     }
-    Text(
-        text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = colors.onSurfaceVariant,
-    )
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

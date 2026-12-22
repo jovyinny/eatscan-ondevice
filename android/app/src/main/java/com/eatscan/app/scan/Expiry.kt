@@ -33,7 +33,8 @@ data class ExpiryResult(
     val marks: List<Mark> = emptyList(),
 )
 
-enum class MarkKind { EXPIRY, MADE, OTHER }
+/** What a marked span is; the UI colours the strong kinds by the result. */
+enum class MarkKind { EXPIRY, MADE, OTHER, ALLERGEN, MAY, VALUE }
 
 /** A date span in one read line. */
 data class Mark(val line: Int, val start: Int, val end: Int, val kind: MarkKind)

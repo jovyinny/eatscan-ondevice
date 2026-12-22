@@ -247,17 +247,22 @@ h1, h3, p { margin: 0; }
 .answer-title { font-size: 28px; line-height: 36px; }
 [data-tone="reading"] .answer { color: var(--on-surface-variant); }
 [data-tone="good"] .answer { background: var(--primary-container); color: var(--on-primary-container); }
-[data-tone="soon"] .answer { background: var(--amber-container); color: var(--amber-content); }
-[data-tone="expired"] .answer { background: #FFDAD6; color: #410002; }
+[data-tone="warn"] .answer { background: var(--amber-container); color: var(--amber-content); }
+[data-tone="bad"] .answer { background: #FFDAD6; color: #410002; }
+[data-tone="info"] .answer { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+[data-tone="none"] .answer { color: var(--on-surface); }
 .progress.indeterminate { height: 4px; margin-top: 10px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--primary) 12%, transparent); }
 .progress.indeterminate span { display: block; width: 40%; height: 100%; border-radius: 2px; background: var(--primary); animation: indeterminate 1.4s var(--motion) infinite; }
 @keyframes indeterminate { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
-.found { display: flex; flex-direction: column; gap: 8px; padding: 0 4px; }
+.found-list { display: flex; flex-direction: column; gap: 8px; padding: 0 4px; }
 .found-row { display: flex; align-items: center; gap: 12px; }
-.chip { width: 64px; flex: none; text-align: center; padding: 4px 0; border-radius: 8px; font-size: 12px; font-weight: 500; background: var(--surface-container); color: var(--on-surface); }
+.chip { min-width: 64px; max-width: 112px; flex: none; text-align: center; padding: 4px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 8px; font-size: 12px; font-weight: 500; background: var(--surface-container); color: var(--on-surface); }
 .chip.lit, mark.lit { background: var(--answer-fill, var(--primary-container)); color: var(--answer-ink, var(--on-primary-container)); }
-[data-tone="soon"] { --answer-fill: var(--amber-container); --answer-ink: var(--amber-content); }
-[data-tone="expired"] { --answer-fill: #FFDAD6; --answer-ink: #410002; }
+[data-tone="warn"] { --answer-fill: var(--amber-container); --answer-ink: var(--amber-content); }
+[data-tone="bad"] { --answer-fill: #FFDAD6; --answer-ink: #410002; }
+/* Food boxes sit on busy photos, so they are white. */
+[data-tone="info"] { --answer-fill: var(--tertiary-container); --answer-ink: #FFFFFF; }
+[data-tone="info"] .chip.lit { color: var(--on-tertiary-container); }
 .label { font-size: 14px; font-weight: 500; }
 .annotated { position: relative; display: block; width: 100%; }
 .annotated img { display: block; width: 100%; border-radius: 16px; }
@@ -280,3 +285,8 @@ mark { background: var(--surface-container-high, var(--surface-container)); colo
 /* Compact top bar, as on the app: the title sits beside the back button. */
 .appbar-title { margin: 0; font-size: 24px; line-height: 32px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .appbar:not(:has(.icon-btn)) .appbar-title { padding-left: 4px; }
+.wrap { overflow-wrap: anywhere; }
+.found-list.roomy { gap: 14px; }
+.found-sub { display: block; font-size: 14px; line-height: 20px; margin-top: 2px; }
+/* A row with a second line gets its note as a small pill so it reads as a value. */
+.note-pill { flex: none; padding: 4px 10px; border-radius: 8px; font-size: 14px; font-weight: 500; background: var(--surface-container-highest, var(--surface-container)); color: var(--on-surface); }

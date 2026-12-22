@@ -1,0 +1,15 @@
+{
+  "ph": {"min": 6.5, "max": 8.5},
+  "minerals": [
+    {"id": "CALCIUM", "name": "Calcium", "words": ["CALCIUM", "CA", "CA2+", "CA++"]},
+    {"id": "MAGNESIUM", "name": "Magnesium", "words": ["MAGNESIUM", "MG", "MG2+", "MG++"]},
+    {"id": "SODIUM", "name": "Sodium", "words": ["SODIUM", "NA", "NA+"], "warnAbove": 200},
+    {"id": "POTASSIUM", "name": "Potassium", "words": ["POTASSIUM", "K", "K+"]},
+    {"id": "BICARBONATE", "name": "Bicarbonate", "words": ["BICARBONATE", "BICARBONATES", "HCO3", "HCO3-"]},
+    {"id": "CHLORIDE", "name": "Chloride", "words": ["CHLORIDE", "CHLORIDES", "CL", "CL-"], "warnAbove": 250},
+    {"id": "SULPHATE", "name": "Sulphate", "words": ["SULPHATE", "SULFATE", "SULPHATES", "SO4", "SO42-"], "warnAbove": 250},
+    {"id": "NITRATE", "name": "Nitrate", "words": ["NITRATE", "NITRATES", "NO3", "NO3-"], "badAbove": 50},
+    {"id": "FLUORIDE", "name": "Fluoride", "words": ["FLUORIDE", "FLUORIDES", "F", "F-"], "badAbove": 1.5},
+    {"id": "TDS", "name": "Dissolved solids", "words": ["TDS", "TOTAL DISSOLVED SOLIDS", "DRY RESIDUE", "RESIDUE"], "warnAbove": 1000}
+  ]
+}
