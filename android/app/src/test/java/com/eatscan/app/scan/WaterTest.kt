@@ -23,4 +23,8 @@ class WaterTest {
             assertEquals(c.name, c.status, r.status.name)
         }
     }
+
+    @Test fun `lists values in the rules order`() {
+        assertEquals(listOf("CALCIUM", "MAGNESIUM", "SODIUM"), readWater(listOf("Sodium 6 Magnesium 9 Calcium 32"), rules).values.map { it.mineral.id })
+    }
 }

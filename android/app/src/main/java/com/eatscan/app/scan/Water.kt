@@ -67,8 +67,10 @@ fun readWater(lines: List<String>, rules: WaterRules): WaterResult {
             }
         }
     }
-    val bad = values.values.filter { v -> v.mineral.badAbove?.let { v.value > it } == true }.map { it.mineral.id }
-    val warn = values.values.filter { v -> v.mineral.warnAbove?.let { v.value > it } == true }.map { it.mineral.id } +
+    // Listed in the rules order, whatever order the label was read in.
+    val all = rules.minerals.mapNotNull { values[it.id] }
+    val bad = all.filter { v -> v.mineral.badAbove?.let { v.value > it } == true }.map { it.mineral.id }
+    val warn = all.filter { v -> v.mineral.warnAbove?.let { v.value > it } == true }.map { it.mineral.id } +
         listOfNotNull("PH".takeIf { ph?.let { it < rules.ph.min || it > rules.ph.max } == true })
     val status = when {
         ph == null && values.isEmpty() -> WaterStatus.NOT_FOUND
@@ -77,6 +79,6 @@ fun readWater(lines: List<String>, rules: WaterRules): WaterResult {
         else -> WaterStatus.GOOD
     }
     val flagged = (bad + warn).toSet()
-    return WaterResult(ph, values.values.toList(), (listOf("PH") + rules.minerals.map { it.id }).filter { it in flagged }, status,
+    return WaterResult(ph, all, (listOf("PH") + rules.minerals.map { it.id }).filter { it in flagged }, status,
         marks)
 }

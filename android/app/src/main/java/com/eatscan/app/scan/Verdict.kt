@@ -92,12 +92,11 @@ fun verdictOf(r: WaterResult): Verdict {
 
 fun verdictOf(r: FoodResult, storage: Boolean): Verdict {
     if (r.status == FoodStatus.NOT_FOUND) return Verdict(Tone.NONE, "No food found", "Move closer", emptyList())
-    val count = r.items.sumOf { it.count }
     return if (storage) {
         val soonest = r.items.minOf { it.food.days }
         Verdict(
             Tone.INFO,
-            if (count == 1) r.items[0].food.name else "$count foods",
+            if (r.items.size == 1) r.items[0].food.name else "${r.items.size} foods",
             if (soonest == 1) "Use within a day" else "Use within $soonest days",
             r.items.sortedBy { it.food.days }.map { Row(it.food.name, it.food.keep, "${it.food.days} d", strong = false) },
         )
