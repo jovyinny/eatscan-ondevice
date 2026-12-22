@@ -2,6 +2,7 @@ import arrowBack from "@material-design-icons/svg/round/arrow_back.svg?raw";
 import check from "@material-design-icons/svg/round/check.svg?raw";
 import chevronRight from "@material-design-icons/svg/round/chevron_right.svg?raw";
 import close from "@material-design-icons/svg/round/close.svg?raw";
+import expand from "@material-design-icons/svg/round/expand_more.svg?raw";
 import cloudDownload from "@material-design-icons/svg/round/cloud_download.svg?raw";
 import deleteOutline from "@material-design-icons/svg/round/delete_outline.svg?raw";
 import documentScanner from "@material-design-icons/svg/round/document_scanner.svg?raw";
@@ -32,6 +33,7 @@ const ICONS = {
   check,
   chevron: chevronRight,
   close,
+  expand,
   cloudDownload,
   delete: deleteOutline,
   scan: documentScanner,

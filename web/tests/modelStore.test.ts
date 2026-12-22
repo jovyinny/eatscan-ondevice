@@ -30,7 +30,7 @@ async function pack(entries: Record<string, string>, override: Partial<Record<st
       size: body.length,
     })),
   );
-  return { id: "p", name: "P", summary: "", license: "MIT", kind: "TEXT", family: "p", tier: "SMALL", tasks: ["EXPIRY"], files };
+  return { id: "p", name: "P", summary: "", license: "MIT", kind: "TEXT", family: "p", tier: "SMALL", perk: "", tasks: ["EXPIRY"], files };
 }
 
 describe("ModelStore", () => {

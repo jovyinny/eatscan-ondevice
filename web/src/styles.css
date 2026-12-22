@@ -216,9 +216,20 @@ h1, h3, p { margin: 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* One card per model family, with its size picker under the row. */
+/* One card per model family: header, optional facts, then one row per size. */
 .model-card + .model-card { margin-top: 16px; }
-.segmented { display: flex; margin: 0 16px 16px; border: 1px solid color-mix(in srgb, var(--on-surface-variant) 45%, transparent); border-radius: 999px; overflow: hidden; }
-.segmented button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px; font: inherit; font-size: 14px; font-weight: 500; color: var(--on-surface); background: none; border: 0; cursor: pointer; transition: background .2s; }
-.segmented button + button { border-left: 1px solid color-mix(in srgb, var(--on-surface-variant) 45%, transparent); }
-.segmented button[aria-checked="true"] { background: var(--secondary-container); color: var(--on-secondary-container); }
+.model-head { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 12px 12px 16px; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.model-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.chevron { display: flex; color: var(--on-surface-variant); transition: transform .22s var(--motion); }
+.chevron.up { transform: rotate(180deg); }
+.facts { display: grid; grid-template-columns: 64px 1fr; gap: 6px; margin: 0 16px 12px; padding: 12px; border-radius: 14px; background: var(--surface-container); font-size: 12px; }
+.sizes { display: flex; flex-direction: column; gap: 4px; padding: 0 8px 8px; }
+.size-option { position: relative; display: flex; align-items: center; gap: 14px; padding: 8px 4px 8px 14px; border-radius: 18px; cursor: pointer; overflow: hidden; transition: background .25s; }
+.size-option.in-use { background: var(--secondary-container); }
+.size-option .grow { display: flex; flex-direction: column; min-width: 0; }
+.size-option .progress { position: absolute; left: 0; right: 0; bottom: 0; }
+.radio { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 2px solid var(--on-surface-variant); display: grid; place-items: center; }
+.in-use .radio { border-color: var(--primary); }
+.in-use .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+.title-small { font-size: 14px; font-weight: 500; }
+.tag.strong { background: var(--primary); color: var(--on-primary); }

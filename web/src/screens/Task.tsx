@@ -10,7 +10,7 @@ import { AppPage, Hero, IconBadge, Step } from "../components/Ui";
 
 export function Task({ task, index }: { task: ScanTask; index: number }) {
   const states = useModels();
-  const pack = packForTier(task.id, useTiers());
+  const pack = packForTier(task.id, useTiers(), (p) => states[p.id]?.kind === "INSTALLED");
   const state = pack ? states[pack.id] : undefined;
   const ready = state?.kind === "INSTALLED";
   const tone = index % 2 ? "amber" : "primary";
