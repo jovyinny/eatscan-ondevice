@@ -9,7 +9,7 @@
   "packs": [
     {
       "id": "text-reader-en",
-      "name": "Text reader (English)",
+      "name": "Text reader",
       "summary": "Reads printed text such as dates, ingredients and water labels.",
       "license": "Apache-2.0, PaddleOCR",
       "tasks": [
@@ -37,6 +37,42 @@
           "sha256": "5662df9d2d03f0e8ca0d3b0649d6acbab904b6a14b3d3521463c71c37c668ce3",
           "size": 190
         }
+      ],
+      "family": "text-reader",
+      "tier": "SMALL"
+    },
+    {
+      "id": "text-reader-latin-m",
+      "name": "Text reader",
+      "family": "text-reader",
+      "tier": "MEDIUM",
+      "summary": "Sharper reading, also French, Swahili, Portuguese and other Latin-script labels.",
+      "license": "Apache-2.0, PaddleOCR v4/v5",
+      "tasks": [
+        "EXPIRY",
+        "INGREDIENTS",
+        "WATER"
+      ],
+      "kind": "TEXT",
+      "files": [
+        {
+          "name": "det.onnx",
+          "url": "https://huggingface.co/SWHL/RapidOCR/resolve/1cfba2e90fc938db55889873735088de210cc173/PP-OCRv4/ch_PP-OCRv4_det_infer.onnx",
+          "sha256": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+          "size": 4745517
+        },
+        {
+          "name": "rec.onnx",
+          "url": "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/languages/latin/rec.onnx",
+          "sha256": "614ffc2d6d3902d360fad7f1b0dd455ee45e877069d14c4e51a99dc4ef144409",
+          "size": 7862832
+        },
+        {
+          "name": "dict.txt",
+          "url": "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/languages/latin/dict.txt",
+          "sha256": "3c0a8a79b612653c25f765271714f71281e4e955962c153e272b7b8c1d2b13ff",
+          "size": 1634
+        }
       ]
     },
     {
@@ -55,6 +91,29 @@
           "url": "https://huggingface.co/unity/inference-engine-yolo/resolve/1aea2ce54d688c056bc80ab94ffbc55f1e279b44/models/yolo11n.onnx",
           "sha256": "0690c675a942f4dc4f463b3e4e89520117aeea3fd767784df2934705c91ed11b",
           "size": 5384988
+        }
+      ],
+      "family": "food-finder",
+      "tier": "SMALL"
+    },
+    {
+      "id": "food-finder-m",
+      "name": "Food finder",
+      "family": "food-finder",
+      "tier": "MEDIUM",
+      "summary": "Finds more foods and smaller items, a little slower.",
+      "license": "AGPL-3.0, Ultralytics YOLO11s",
+      "tasks": [
+        "NUTRITION",
+        "STORAGE"
+      ],
+      "kind": "FOOD",
+      "files": [
+        {
+          "name": "yolo11s.onnx",
+          "url": "https://huggingface.co/unity/inference-engine-yolo/resolve/1aea2ce54d688c056bc80ab94ffbc55f1e279b44/models/yolo11s.onnx",
+          "sha256": "58744f876fbfe4c5beb52c2421b29028da824f8eb93932440cdd2ccbba2bdac2",
+          "size": 19040166
         }
       ]
     }
