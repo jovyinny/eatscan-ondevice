@@ -8,10 +8,12 @@ let depth = 0;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
-type Direction = "forward" | "back";
+type Direction = "forward" | "back" | "tab";
 
 function transition(direction: Direction, update: () => void) {
   document.documentElement.dataset.direction = direction;
+  // After the first move, entrance animations stop replaying on every page.
+  document.documentElement.dataset.navigated = "";
   if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
     update();
     return;
@@ -41,7 +43,7 @@ export function navigate(to: string, direction: Direction = "forward") {
   if (to === route) return;
   transition(direction, () => {
     history.pushState(null, "", `#${to}`);
-    if (direction === "forward") depth += 1;
+    if (direction !== "back") depth += 1;
     route = to;
     emit();
   });
