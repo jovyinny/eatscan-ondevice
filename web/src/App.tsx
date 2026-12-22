@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { BottomNav } from "./components/BottomNav";
-import { loadInstalled } from "./lib/models";
+import { startModels } from "./lib/models";
 import { useRoute } from "./lib/router";
 import { TASKS } from "./lib/tasks";
 import { Home } from "./screens/Home";
@@ -22,7 +22,7 @@ function Screen({ route }: { route: string }) {
 export default function App() {
   const route = useRoute();
   useEffect(() => {
-    void loadInstalled();
+    void startModels();
   }, []);
   return (
     <div className="app">

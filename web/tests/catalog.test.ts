@@ -16,3 +16,12 @@ describe("catalog", () => {
     expect(formatSize(190)).toBe("190 B");
   });
 });
+
+describe("defaults", () => {
+  it("names a pack for every task that supports it", () => {
+    for (const task of TASKS) {
+      const id = catalog.defaults[task.id];
+      expect(catalog.packs.find((p) => p.id === id)?.tasks).toContain(task.id);
+    }
+  });
+});

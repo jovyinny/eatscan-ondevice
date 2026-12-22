@@ -5,7 +5,7 @@ import { Icon } from "./Icon";
 import { Mascot } from "./Mascot";
 import { IconBadge } from "./Ui";
 
-const ERROR_TEXT: Record<DownloadError, string> = {
+export const ERROR_TEXT: Record<DownloadError, string> = {
   NETWORK: "No connection",
   CHECK_FAILED: "Bad file",
   NO_SPACE: "No space",

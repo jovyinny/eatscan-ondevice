@@ -47,6 +47,11 @@ h1, h3, p { margin: 0; }
 
 .card { background: var(--surface-container-low); border-radius: var(--radius-large); padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
 .card.row { flex-direction: row; padding: 16px; }
+.alert {
+  display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-medium);
+  background: color-mix(in srgb, var(--amber-container) 50%, var(--background));
+}
+.alert .progress { margin: 8px 0 0; }
 
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .tile {

@@ -1,9 +1,9 @@
 import { useRef } from "react";
 import { packFor } from "../lib/catalog";
-import { useModels } from "../lib/models";
+import { download, useModels } from "../lib/models";
 import type { ScanTask } from "../lib/tasks";
 import { Icon } from "../components/Icon";
-import { PackCard } from "../components/PackCard";
+import { ModelAlert } from "../components/ModelAlert";
 import { AppPage, Hero, IconBadge, Step } from "../components/Ui";
 
 export function Task({ task, index }: { task: ScanTask; index: number }) {
@@ -23,7 +23,7 @@ export function Task({ task, index }: { task: ScanTask; index: number }) {
       </div>
       <div>
         <Step n={1} title="Get model" state={ready ? "DONE" : "CURRENT"}>
-          {pack && state && !ready && <PackCard pack={pack} state={state} />}
+          {!ready && <ModelAlert state={state} onGet={() => pack && download(pack)} />}
         </Step>
         <Step n={2} title="Photo" state={ready ? "CURRENT" : "LOCKED"}>
           <input ref={camera} type="file" accept="image/*" capture="environment" hidden />

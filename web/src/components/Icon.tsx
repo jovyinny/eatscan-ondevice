@@ -12,6 +12,7 @@ import offlineBolt from "@material-design-icons/svg/round/offline_bolt.svg?raw";
 import camera from "@material-design-icons/svg/round/photo_camera.svg?raw";
 import receipt from "@material-design-icons/svg/round/receipt_long.svg?raw";
 import refresh from "@material-design-icons/svg/round/refresh.svg?raw";
+import warning from "@material-design-icons/svg/round/warning_amber.svg?raw";
 
 /** Material Rounded icons, the same set the Android app uses. */
 const ICONS = {
@@ -29,6 +30,7 @@ const ICONS = {
   camera,
   receipt,
   refresh,
+  warning,
 };
 
 export type IconName = keyof typeof ICONS;
