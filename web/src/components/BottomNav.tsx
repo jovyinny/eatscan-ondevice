@@ -1,7 +1,7 @@
 import { Icon, type IconName } from "./Icon";
 import { navigate } from "../lib/router";
 
-const TABS: { route: string; label: string; icon: IconName }[] = [
+export const TABS: { route: string; label: string; icon: IconName }[] = [
   { route: "/", label: "Scan", icon: "scan" },
   { route: "/models", label: "Models", icon: "memory" },
 ];
