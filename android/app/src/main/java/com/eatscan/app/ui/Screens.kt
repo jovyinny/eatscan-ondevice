@@ -158,7 +158,7 @@ private fun SetupList(
         item { FlowStrip(live = live) }
         item {
             Column {
-                StepItem(1, "Check AI", if (ready) StepState.DONE else StepState.CURRENT) {
+                StepItem(1, "AI checks", if (ready) StepState.DONE else StepState.CURRENT) {
                     AnimatedVisibility(
                         visible = !ready,
                         enter = fadeIn() + expandVertically(),

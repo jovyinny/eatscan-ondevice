@@ -5,7 +5,7 @@ import { Mascot, type Mood } from "./Mascot";
 /** Photo in, AI check (photo fixes, model, our rules), then the result with tips. */
 const STAGES: { icon: IconName; label: string; mood: Mood; linger: number }[] = [
   { icon: "photo", label: "Photo", mood: "HELLO", linger: 400 },
-  { icon: "factCheck", label: "AI check", mood: "SCANNING", linger: 1100 },
+  { icon: "factCheck", label: "AI checks", mood: "SCANNING", linger: 1100 },
   { icon: "lightbulb", label: "Result", mood: "SUCCESS", linger: 2000 },
 ];
 const CORE = 1;

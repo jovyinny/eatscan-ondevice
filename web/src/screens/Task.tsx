@@ -25,7 +25,7 @@ export function Task({ task, index }: { task: ScanTask; index: number }) {
       </div>
       <FlowStrip live={liveFor(photo)} />
       <div>
-        <Step n={1} title="Check AI" state={ready ? "DONE" : "CURRENT"}>
+        <Step n={1} title="AI checks" state={ready ? "DONE" : "CURRENT"}>
           {!ready && <ModelAlert state={state} onGet={() => pack && download(pack)} />}
         </Step>
         <Step n={2} title="Photo" state={!ready ? "LOCKED" : good ? "DONE" : "CURRENT"}>

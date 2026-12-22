@@ -55,7 +55,7 @@ private data class Stage(val icon: ImageVector, val label: String, val mood: Moo
 /** Photo in, AI check (photo fixes, model, our rules), then the result with tips. */
 private val STAGES = listOf(
     Stage(Icons.Rounded.PhotoCamera, "Photo", Mood.HELLO, 400),
-    Stage(Icons.Rounded.FactCheck, "AI check", Mood.SCANNING, 1100),
+    Stage(Icons.Rounded.FactCheck, "AI checks", Mood.SCANNING, 1100),
     Stage(Icons.Rounded.Lightbulb, "Result", Mood.SUCCESS, 2000),
 )
 private const val CORE = 1
