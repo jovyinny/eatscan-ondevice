@@ -206,6 +206,17 @@ h1, h3, p { margin: 0; }
 :root[data-direction="forward"]::view-transition-new(root) { animation-name: in-right; }
 :root[data-direction="back"]::view-transition-old(root) { animation-name: out-right; }
 :root[data-direction="back"]::view-transition-new(root) { animation-name: in-left; }
+/* Tabs, and every move on wide screens, cross-fade quickly like a web page. */
+:root[data-direction="tab"]::view-transition-old(root), :root[data-direction="tab"]::view-transition-new(root) { animation-duration: 150ms; }
+:root[data-direction="tab"]::view-transition-old(root) { animation-name: fade-out; }
+:root[data-direction="tab"]::view-transition-new(root) { animation-name: fade-in; }
+@media (min-width: 900px) {
+  ::view-transition-old(root) { animation: fade-out 150ms ease both !important; }
+  ::view-transition-new(root) { animation: fade-in 150ms ease both !important; }
+}
+@keyframes fade-out { to { opacity: 0; } }
+:root[data-navigated] .reveal { animation: none; }
+.site-header { view-transition-name: site-header; }
 @keyframes in-right { from { opacity: 0; transform: translateX(25%); } }
 @keyframes out-left { to { opacity: 0; transform: translateX(-12%); } }
 @keyframes in-left { from { opacity: 0; transform: translateX(-12%); } }

@@ -13,7 +13,7 @@ export function BottomNav({ route }: { route: string }) {
         <button
           key={tab.route}
           className={`nav-item${route === tab.route ? " active" : ""}`}
-          onClick={() => navigate(tab.route)}
+          onClick={() => navigate(tab.route, "tab")}
         >
           <span className="nav-pill">
             <Icon name={tab.icon} />
