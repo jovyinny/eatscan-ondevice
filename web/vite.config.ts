@@ -6,11 +6,14 @@ export default defineConfig({
   server: {
     port: 3000,
     host: "0.0.0.0",
+    fs: { allow: [".."] },
   },
   plugins: [react()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "."),
+      "@": path.resolve(__dirname, "src"),
+      "@design": path.resolve(__dirname, "../design"),
+      "@models": path.resolve(__dirname, "../models"),
     },
   },
 });

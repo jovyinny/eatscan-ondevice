@@ -1,0 +1,64 @@
+import logo from "@design/svg/ic_logo.svg";
+import { catalog } from "../lib/catalog";
+import { useModels } from "../lib/models";
+import { navigate } from "../lib/router";
+import { TASKS } from "../lib/tasks";
+import { Icon } from "../components/Icon";
+import { Mascot } from "../components/Mascot";
+import { IconBadge } from "../components/Ui";
+
+export function Home() {
+  const states = useModels();
+  const ready = Object.values(states).filter((s) => s.kind === "INSTALLED").length;
+  const total = catalog.packs.length;
+  const allReady = total > 0 && ready === total;
+  return (
+    <div className="page">
+      <header className="appbar">
+        <button
+          className="brand"
+          onClick={() => import.meta.env.DEV && navigate("/states")}
+          aria-label="EatScan"
+        >
+          <img src={logo} alt="" className="brand-logo" />
+          <span className="title-large">EatScan</span>
+        </button>
+      </header>
+      <div className="stack">
+        <div className="row reveal" style={{ "--i": 0 } as React.CSSProperties}>
+          <h1 className="headline-small grow">Scan</h1>
+          <Mascot mood="HELLO" size={84} />
+        </div>
+        <div className="tiles">
+          {TASKS.map((task, i) => (
+            <button
+              key={task.id}
+              className={`tile tile-${i % 2 ? "amber" : "primary"} reveal`}
+              style={{ "--i": i + 1 } as React.CSSProperties}
+              onClick={() => navigate(`/task/${task.id}`)}
+            >
+              <IconBadge icon={task.icon} tone={i % 2 ? "amber" : "primary"} size={44} sharedName={`icon-${task.id}`} />
+              <img src={task.illustration} alt="" className="tile-art" />
+              <span className="title-medium ellipsis">{task.title}</span>
+              <span className="body-small muted clamp-2">{task.oneLiner}</span>
+            </button>
+          ))}
+        </div>
+        <div className="card row reveal" style={{ "--i": 3 } as React.CSSProperties}>
+          <IconBadge icon={allReady ? "offline" : "cloudDownload"} tone="tertiary" size={44} />
+          <div className="grow">
+            <div className="title-small">{allReady ? "Offline ready" : "No model yet"}</div>
+            <div className="body-small muted">
+              {ready}/{total}
+            </div>
+          </div>
+          {!allReady && (
+            <button className="btn btn-tonal" onClick={() => navigate("/models")}>
+              Get <Icon name="chevron" size={18} />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
