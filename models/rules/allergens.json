@@ -1,0 +1,224 @@
+{
+  "listWords": [
+    "INGREDIENT",
+    "INGREDIENTS",
+    "INGRÉDIENTS",
+    "INGREDIENTES",
+    "CONTAINS",
+    "CONTIENT",
+    "VIUNGO",
+    "ZUTATEN"
+  ],
+  "mayWords": [
+    "MAY CONTAIN",
+    "TRACES OF",
+    "MAY HAVE TRACES",
+    "PRODUCED IN A FACTORY",
+    "MADE IN A FACTORY",
+    "FACILITY THAT",
+    "PEUT CONTENIR",
+    "TRACES DE",
+    "INAWEZA KUWA NA"
+  ],
+  "allergens": [
+    {
+      "id": "GLUTEN",
+      "name": "Gluten",
+      "words": [
+        "WHEAT",
+        "GLUTEN",
+        "BARLEY",
+        "RYE",
+        "OATS",
+        "SPELT",
+        "SEMOLINA",
+        "BLÉ",
+        "BLE",
+        "SEIGLE",
+        "ORGE",
+        "AVOINE",
+        "NGANO",
+        "SHAYIRI"
+      ]
+    },
+    {
+      "id": "MILK",
+      "name": "Milk",
+      "words": [
+        "MILK",
+        "LACTOSE",
+        "WHEY",
+        "CASEIN",
+        "BUTTER",
+        "CREAM",
+        "CHEESE",
+        "YOGHURT",
+        "YOGURT",
+        "LAIT",
+        "BEURRE",
+        "FROMAGE",
+        "CRÈME",
+        "MAZIWA",
+        "SIAGI"
+      ]
+    },
+    {
+      "id": "EGG",
+      "name": "Egg",
+      "words": [
+        "EGG",
+        "EGGS",
+        "ALBUMIN",
+        "OEUF",
+        "OEUFS",
+        "ŒUF",
+        "ŒUFS",
+        "YAI",
+        "MAYAI"
+      ]
+    },
+    {
+      "id": "PEANUT",
+      "name": "Peanut",
+      "words": [
+        "PEANUT",
+        "PEANUTS",
+        "GROUNDNUT",
+        "GROUNDNUTS",
+        "ARACHIDE",
+        "ARACHIDES",
+        "CACAHUÈTE",
+        "KARANGA"
+      ]
+    },
+    {
+      "id": "TREE_NUT",
+      "name": "Tree nuts",
+      "words": [
+        "ALMOND",
+        "ALMONDS",
+        "HAZELNUT",
+        "HAZELNUTS",
+        "CASHEW",
+        "CASHEWS",
+        "WALNUT",
+        "WALNUTS",
+        "PECAN",
+        "PISTACHIO",
+        "MACADAMIA",
+        "AMANDE",
+        "NOISETTE",
+        "NOIX",
+        "KOROSHO",
+        "LOZI"
+      ]
+    },
+    {
+      "id": "SOY",
+      "name": "Soy",
+      "words": [
+        "SOY",
+        "SOYA",
+        "SOYBEAN",
+        "SOJA",
+        "LECITHIN (SOY)"
+      ]
+    },
+    {
+      "id": "FISH",
+      "name": "Fish",
+      "words": [
+        "FISH",
+        "ANCHOVY",
+        "TUNA",
+        "SARDINE",
+        "SARDINES",
+        "POISSON",
+        "SAMAKI",
+        "DAGAA"
+      ]
+    },
+    {
+      "id": "SHELLFISH",
+      "name": "Shellfish",
+      "words": [
+        "SHRIMP",
+        "PRAWN",
+        "PRAWNS",
+        "CRAB",
+        "LOBSTER",
+        "CRUSTACEAN",
+        "CRUSTACEANS",
+        "CREVETTE",
+        "KAMBA"
+      ]
+    },
+    {
+      "id": "MOLLUSC",
+      "name": "Molluscs",
+      "words": [
+        "MOLLUSC",
+        "MOLLUSCS",
+        "MUSSEL",
+        "MUSSELS",
+        "OYSTER",
+        "SQUID",
+        "OCTOPUS",
+        "PWEZA"
+      ]
+    },
+    {
+      "id": "SESAME",
+      "name": "Sesame",
+      "words": [
+        "SESAME",
+        "TAHINI",
+        "SÉSAME",
+        "UFUTA"
+      ]
+    },
+    {
+      "id": "MUSTARD",
+      "name": "Mustard",
+      "words": [
+        "MUSTARD",
+        "MOUTARDE",
+        "HARADALI"
+      ]
+    },
+    {
+      "id": "CELERY",
+      "name": "Celery",
+      "words": [
+        "CELERY",
+        "CELERIAC",
+        "CÉLERI",
+        "CELERI"
+      ]
+    },
+    {
+      "id": "SULPHITE",
+      "name": "Sulphites",
+      "words": [
+        "SULPHITE",
+        "SULPHITES",
+        "SULFITE",
+        "SULFITES",
+        "SULPHUR DIOXIDE",
+        "E220",
+        "E221",
+        "E222",
+        "E223",
+        "E224"
+      ]
+    },
+    {
+      "id": "LUPIN",
+      "name": "Lupin",
+      "words": [
+        "LUPIN",
+        "LUPINE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+[
+  {"name": "typical label", "lines": ["TYPICAL ANALYSIS mg/L", "Calcium 12.5 Magnesium 4.2", "Sodium 8 Potassium 1.1", "pH at 25°C 7.2"],
+   "ph": 7.2, "values": {"CALCIUM": 12.5, "MAGNESIUM": 4.2, "SODIUM": 8, "POTASSIUM": 1.1}, "flags": [], "status": "GOOD"},
+  {"name": "symbols and comma decimals", "lines": ["Ca2+ 32,4 mg/l  Mg2+ 9,1 mg/l", "Na+ 6,2  HCO3- 120", "pH 7,8"],
+   "ph": 7.8, "values": {"CALCIUM": 32.4, "MAGNESIUM": 9.1, "SODIUM": 6.2, "BICARBONATE": 120}, "flags": [], "status": "GOOD"},
+  {"name": "acidic water is a warning", "lines": ["pH: 5.9", "TDS 45 mg/L"],
+   "ph": 5.9, "values": {"TDS": 45}, "flags": ["PH"], "status": "WARN"},
+  {"name": "nitrate over the WHO limit", "lines": ["Nitrate 62 mg/L", "pH 7.0"],
+   "ph": 7.0, "values": {"NITRATE": 62}, "flags": ["NITRATE"], "status": "BAD"},
+  {"name": "high sodium is a warning", "lines": ["Sodium 240 mg/L", "pH 7.4"],
+   "ph": 7.4, "values": {"SODIUM": 240}, "flags": ["SODIUM"], "status": "WARN"},
+  {"name": "a pH out of range is ignored as a misread", "lines": ["pH 72"],
+   "ph": null, "values": {}, "flags": [], "status": "NOT_FOUND"},
+  {"name": "no numbers", "lines": ["Natural mineral water"],
+   "ph": null, "values": {}, "flags": [], "status": "NOT_FOUND"}
+]

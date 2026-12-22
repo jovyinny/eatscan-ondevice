@@ -1,0 +1,9 @@
+[
+  {"name": "fruit bowl sums portions",
+   "detections": [{"cls": 49, "score": 0.91}, {"cls": 46, "score": 0.43}, {"cls": 47, "score": 0.42}, {"cls": 46, "score": 0.39}, {"cls": 45, "score": 0.38}, {"cls": 49, "score": 0.12}],
+   "items": {"ORANGE": 1, "BANANA": 2, "APPLE": 1}, "kcal": 367, "status": "ESTIMATE"},
+  {"name": "non-food classes are ignored", "detections": [{"cls": 0, "score": 0.9}, {"cls": 45, "score": 0.8}],
+   "items": {}, "kcal": 0, "status": "NOT_FOUND"},
+  {"name": "weak detections are dropped", "detections": [{"cls": 53, "score": 0.29}],
+   "items": {}, "kcal": 0, "status": "NOT_FOUND"}
+]

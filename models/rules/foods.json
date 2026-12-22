@@ -1,0 +1,16 @@
+{
+  "minScore": 0.3,
+  "iou": 0.45,
+  "foods": [
+    {"cls": 46, "id": "BANANA", "name": "Banana", "portion": "1 medium", "kcal": 105, "protein": 1.3, "carbs": 27, "fat": 0.4, "keep": "Room temperature, away from other fruit", "days": 5},
+    {"cls": 47, "id": "APPLE", "name": "Apple", "portion": "1 medium", "kcal": 95, "protein": 0.5, "carbs": 25, "fat": 0.3, "keep": "Fridge", "days": 30},
+    {"cls": 48, "id": "SANDWICH", "name": "Sandwich", "portion": "1", "kcal": 300, "protein": 15, "carbs": 35, "fat": 10, "keep": "Fridge, eat within a day", "days": 1},
+    {"cls": 49, "id": "ORANGE", "name": "Orange", "portion": "1 medium", "kcal": 62, "protein": 1.2, "carbs": 15, "fat": 0.2, "keep": "Cool place or fridge", "days": 14},
+    {"cls": 50, "id": "BROCCOLI", "name": "Broccoli", "portion": "1 cup", "kcal": 31, "protein": 2.5, "carbs": 6, "fat": 0.3, "keep": "Fridge, loosely wrapped", "days": 5},
+    {"cls": 51, "id": "CARROT", "name": "Carrot", "portion": "1 medium", "kcal": 25, "protein": 0.6, "carbs": 6, "fat": 0.1, "keep": "Fridge, in a bag", "days": 21},
+    {"cls": 52, "id": "HOT_DOG", "name": "Hot dog", "portion": "1 with bun", "kcal": 290, "protein": 10, "carbs": 24, "fat": 17, "keep": "Fridge", "days": 2},
+    {"cls": 53, "id": "PIZZA", "name": "Pizza", "portion": "1 slice", "kcal": 285, "protein": 12, "carbs": 36, "fat": 10, "keep": "Fridge, covered", "days": 3},
+    {"cls": 54, "id": "DONUT", "name": "Doughnut", "portion": "1", "kcal": 250, "protein": 3, "carbs": 30, "fat": 14, "keep": "Airtight, room temperature", "days": 2},
+    {"cls": 55, "id": "CAKE", "name": "Cake", "portion": "1 slice", "kcal": 350, "protein": 4, "carbs": 50, "fat": 15, "keep": "Covered, fridge if it has cream", "days": 3}
+  ]
+}

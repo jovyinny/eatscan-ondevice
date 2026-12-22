@@ -1,0 +1,98 @@
+[
+  {
+    "name": "contains line and ingredient list",
+    "lines": [
+      "Ingredients: maize flour, salt,",
+      "vitamin A, iron. Contains: wheat."
+    ],
+    "contains": [
+      "GLUTEN"
+    ],
+    "may": [],
+    "status": "BAD"
+  },
+  {
+    "name": "may contain is a warning, not a contains",
+    "lines": [
+      "Ingredients: sugar, cocoa butter, milk powder.",
+      "May contain traces of peanuts and hazelnuts."
+    ],
+    "contains": [
+      "MILK"
+    ],
+    "may": [
+      "PEANUT",
+      "TREE_NUT"
+    ],
+    "status": "BAD"
+  },
+  {
+    "name": "may contain runs on to the end of the sentence",
+    "lines": [
+      "Sugar, milk powder.",
+      "May contain traces of peanuts",
+      "and hazelnuts. Contains soya."
+    ],
+    "contains": [
+      "MILK",
+      "SOY"
+    ],
+    "may": [
+      "PEANUT",
+      "TREE_NUT"
+    ],
+    "status": "BAD"
+  },
+  {
+    "name": "only traces",
+    "lines": [
+      "Ingredients: rice, salt.",
+      "Made in a factory that handles sesame."
+    ],
+    "contains": [],
+    "may": [
+      "SESAME"
+    ],
+    "status": "WARN"
+  },
+  {
+    "name": "nothing found",
+    "lines": [
+      "Ingredients: maize, water, salt."
+    ],
+    "contains": [],
+    "may": [],
+    "status": "GOOD"
+  },
+  {
+    "name": "French and Swahili words",
+    "lines": [
+      "Ingrédients: farine de blé, lait, sel",
+      "Viungo: unga wa ngano, maziwa"
+    ],
+    "contains": [
+      "GLUTEN",
+      "MILK"
+    ],
+    "may": [],
+    "status": "BAD"
+  },
+  {
+    "name": "words inside other words do not count",
+    "lines": [
+      "Ingredients: buttermilk-free, eggplant, peanutty flavour"
+    ],
+    "contains": [],
+    "may": [],
+    "status": "GOOD"
+  },
+  {
+    "name": "no ingredient text",
+    "lines": [
+      "LOT 2318"
+    ],
+    "contains": [],
+    "may": [],
+    "status": "NOT_FOUND"
+  }
+]
