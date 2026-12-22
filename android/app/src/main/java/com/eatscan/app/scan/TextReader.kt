@@ -12,7 +12,8 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-data class TextLine(val text: String, val confidence: Float)
+/** One read line; box is left, top, right, bottom in photo pixels. */
+data class TextLine(val text: String, val confidence: Float, val box: IntArray = IntArray(4))
 
 /**
  * PaddleOCR on device: the detector finds text boxes, the recogniser reads each one.
@@ -27,7 +28,7 @@ class TextReader(dir: File) : AutoCloseable {
     fun read(photo: Bitmap): List<TextLine> = detect(photo).mapNotNull { box ->
         val (x1, y1, x2, y2) = box
         val crop = Bitmap.createBitmap(photo, x1, y1, x2 - x1, y2 - y1)
-        recognise(crop).takeIf { it.text.isNotBlank() }
+        recognise(crop).copy(box = box).takeIf { it.text.isNotBlank() }
     }
 
     private fun detect(img: Bitmap, maxSide: Int = 960, thresh: Float = 0.3f, boxThresh: Float = 0.5f, unclip: Float = 1.6f): List<IntArray> {

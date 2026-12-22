@@ -34,4 +34,9 @@ class ExpiryTest {
             assertEquals(c.name, c.agree, r.agree)
         }
     }
+
+    @Test fun `marks point at the dates in each line`() {
+        val r = readExpiry(listOf("BEST BEFORE", "12 MAR 2027", "LOT 2318 EXP 12/03/27"), LocalDate.parse("2026-12-22"), rules)
+        assertEquals(listOf(Mark(1, 0, 11, MarkKind.EXPIRY), Mark(2, 13, 21, MarkKind.EXPIRY)), r.marks.sortedBy { it.line })
+    }
 }
