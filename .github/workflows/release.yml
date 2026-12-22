@@ -43,4 +43,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/release/app-release.apk "eatscan-$VERSION_NAME.apk"
-          gh release create "$GITHUB_REF_NAME" "eatscan-$VERSION_NAME.apk" --title "EatScan $VERSION_NAME" --generate-notes
+          gh release create "$GITHUB_REF_NAME" "eatscan-$VERSION_NAME.apk" --title "EatScan $VERSION_NAME" --notes-file ../.github/release-notes.md --generate-notes
