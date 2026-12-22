@@ -15,8 +15,8 @@ private val Light = lightColorScheme(
     onPrimary = Color.White,
     primaryContainer = Color(0xFFA6F2C3),
     onPrimaryContainer = Color(0xFF002111),
-    secondaryContainer = Color(0xFFFFDDB3),
-    onSecondaryContainer = Color(0xFF2A1800),
+    secondaryContainer = Color(0xFFCFE9D8),
+    onSecondaryContainer = Color(0xFF0B2016),
     tertiaryContainer = Color(0xFFD6E3FF),
     onTertiaryContainer = Color(0xFF001B3E),
     background = Color(0xFFF7FAF5),
@@ -31,8 +31,8 @@ private val Dark = darkColorScheme(
     onPrimary = Color(0xFF003920),
     primaryContainer = Color(0xFF005232),
     onPrimaryContainer = Color(0xFFA6F2C3),
-    secondaryContainer = Color(0xFF5C4200),
-    onSecondaryContainer = Color(0xFFFFDDB3),
+    secondaryContainer = Color(0xFF2F4A3B),
+    onSecondaryContainer = Color(0xFFCFE9D8),
     tertiaryContainer = Color(0xFF2E4775),
     onTertiaryContainer = Color(0xFFD6E3FF),
     background = Color(0xFF0F1511),
@@ -54,4 +54,16 @@ fun EatScanTheme(content: @Composable () -> Unit) {
         shapes = AppShapes,
         content = content,
     )
+}
+
+/** Container and content colours for a task accent, so each scan keeps its own tint. */
+data class Accent(val container: Color, val content: Color)
+
+@Composable
+fun accentFor(index: Int): Accent {
+    val dark = isSystemInDarkTheme()
+    return when (index % 2) {
+        0 -> Accent(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
+        else -> if (dark) Accent(Color(0xFF5C4200), Color(0xFFFFDDB3)) else Accent(Color(0xFFFFDDB3), Color(0xFF2A1800))
+    }
 }

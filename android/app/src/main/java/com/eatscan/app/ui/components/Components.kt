@@ -68,8 +68,14 @@ fun AppPage(
 }
 
 @Composable
-fun IconBadge(icon: ImageVector, container: Color, content: Color, size: Int = 52) {
-    Surface(shape = CircleShape, color = container, modifier = Modifier.size(size.dp)) {
+fun IconBadge(
+    icon: ImageVector,
+    container: Color,
+    content: Color,
+    size: Int = 52,
+    modifier: Modifier = Modifier,
+) {
+    Surface(shape = CircleShape, color = container, modifier = modifier.size(size.dp)) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size((size / 2).dp))
         }
@@ -83,6 +89,7 @@ fun ActionCard(
     icon: ImageVector,
     container: Color,
     onContainer: Color,
+    sharedKey: String? = null,
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -96,7 +103,7 @@ fun ActionCard(
         modifier = Modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale },
     ) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconBadge(icon, container, onContainer)
+            IconBadge(icon, container, onContainer, modifier = if (sharedKey != null) Modifier.shared(sharedKey) else Modifier)
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
