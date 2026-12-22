@@ -9,6 +9,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -24,20 +25,24 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.eatscan.app.design.Tokens
 
 /** Sprout, the EatScan mascot. Each mood matches a state the app can be in. */
 enum class Mood { HELLO, SCANNING, SUCCESS, BLURRY, TOO_DARK, OFFLINE, NOT_FOUND }
 
-private val Body = Color(0xFF8AD5A8)
-private val BodyShade = Color(0xFF6FC193)
-private val Leaf = Color(0xFF1B6C46)
-private val Ink = Color(0xFF16261D)
-private val Cheek = Color(0xFFF7A9A0)
-private val Amber = Color(0xFFFFB547)
-private val Sky = Color(0xFF5B7FC7)
+private val Body = Tokens.Mascot.body
+private val BodyShade = Tokens.Mascot.bodyShade
+private val Leaf = Tokens.Mascot.leaf
+private val LeafLight = Tokens.Mascot.leafLight
+private val Ink = Tokens.Mascot.ink
+private val Cheek = Tokens.Mascot.cheek
+private val Amber = Tokens.Mascot.amber
+private val Sky = Tokens.Mascot.sky
+private val Alert = Tokens.Mascot.alert
 
 @Composable
 fun Mascot(mood: Mood, modifier: Modifier = Modifier, size: Dp = 120.dp) {
+    val backdrop = MaterialTheme.colorScheme.surfaceContainerLow
     val motion = rememberInfiniteTransition(label = "mascot")
     val bob by motion.animateFloat(
         -1.5f, 1.5f,
@@ -68,19 +73,19 @@ fun Mascot(mood: Mood, modifier: Modifier = Modifier, size: Dp = 120.dp) {
     )
     Canvas(modifier.size(size)) {
         scale(this.size.minDimension / 100f, pivot = Offset.Zero) {
-            translate(top = bob) { drawSprout(mood, blink, swing, spin) }
+            translate(top = bob) { drawSprout(mood, blink, swing, spin, backdrop) }
         }
     }
 }
 
-private fun DrawScope.drawSprout(mood: Mood, blink: Float, swing: Float, spin: Float) {
+private fun DrawScope.drawSprout(mood: Mood, blink: Float, swing: Float, spin: Float, backdrop: Color) {
     drawOval(Color.Black.copy(alpha = 0.08f), Offset(26f, 88f), Size(48f, 7f))
     drawLine(Leaf, Offset(50f, 34f), Offset(50f, 22f), 3f, StrokeCap.Round)
     rotate(-25f + swing * 4f, Offset(50f, 24f)) {
         drawOval(Leaf, Offset(50f, 14f), Size(16f, 9f))
     }
     rotate(25f - swing * 4f, Offset(50f, 24f)) {
-        drawOval(Color(0xFF2E8B5B), Offset(36f, 16f), Size(13f, 8f))
+        drawOval(LeafLight, Offset(36f, 16f), Size(13f, 8f))
     }
     drawOval(Body, Offset(20f, 30f), Size(60f, 58f))
     drawOval(BodyShade, Offset(30f, 66f), Size(40f, 18f))
@@ -144,7 +149,7 @@ private fun DrawScope.drawSprout(mood: Mood, blink: Float, swing: Float, spin: F
         }
         Mood.TOO_DARK -> {
             drawCircle(Amber, 9f, Offset(82f, 22f))
-            drawCircle(Color(0xFFF7FAF5), 8f, Offset(86f, 19f))
+            drawCircle(backdrop, 8f, Offset(86f, 19f))
             translate(top = swing * 2f) {
                 val z = Path().apply { moveTo(68f, 10f); lineTo(75f, 10f); lineTo(68f, 17f); lineTo(75f, 17f) }
                 drawPath(z, Sky, style = Stroke(2f, cap = StrokeCap.Round))
@@ -154,7 +159,7 @@ private fun DrawScope.drawSprout(mood: Mood, blink: Float, swing: Float, spin: F
             drawCircle(Sky.copy(alpha = 0.25f), 7f, Offset(78f, 20f))
             drawCircle(Sky.copy(alpha = 0.25f), 9f, Offset(86f, 22f))
             drawRoundRect(Sky.copy(alpha = 0.25f), Offset(72f, 21f), Size(22f, 8f))
-            drawLine(Color(0xFFE8574C), Offset(72f, 14f), Offset(94f, 32f), 2.6f, StrokeCap.Round)
+            drawLine(Alert, Offset(72f, 14f), Offset(94f, 32f), 2.6f, StrokeCap.Round)
         }
         Mood.NOT_FOUND -> translate(top = swing * 2f) {
             val q = Path().apply {
