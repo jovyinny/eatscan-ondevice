@@ -8,7 +8,8 @@ Only open weights. Permissive licenses (Apache-2.0, MIT, BSD) come first. Ultral
 
 | Pack | Task | License | Size |
 | --- | --- | --- | --- |
-| text-reader-en (PP-OCRv3 det + rec) | Text reading | Apache-2.0 | 11 MB |
+| text-reader-en (PP-OCRv3 det + rec) | Expiry, ingredients, water | Apache-2.0 | 11 MB |
+| food-finder (YOLO11n, COCO) | Nutrition estimate, storage | AGPL-3.0 | 5 MB |
 
 ## Candidates
 
@@ -16,7 +17,6 @@ Only open weights. Permissive licenses (Apache-2.0, MIT, BSD) come first. Ultral
 | --- | --- | --- | --- | --- |
 | PP-OCRv5 English rec | Text reading | Apache-2.0 | 7 MB | Upgrade for rec |
 | PP-OCRv4 mobile det | Text boxes | Apache-2.0 | 4 MB | Upgrade for det |
-| YOLO11n | Object detection | AGPL-3.0 | 6 MB | Ultralytics, easy fine-tune and ONNX export |
 | YOLOv8n | Object detection | AGPL-3.0 | 6 MB | Ultralytics, widest tooling |
 | YOLOX-nano | Object detection | Apache-2.0 | 3 MB | Fine-tune for food and date stamps |
 | NanoDet-Plus-m 416 | Object detection | Apache-2.0 | 4 MB | Alternative to YOLOX-nano |
