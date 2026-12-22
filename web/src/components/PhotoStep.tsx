@@ -1,4 +1,5 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { CameraDialog } from "./CameraDialog";
 import { checkPhoto, type CheckedPhoto, type Fix, type Problem } from "../lib/quality";
 import { Icon } from "./Icon";
 import { Mascot, type Mood } from "./Mascot";
@@ -19,10 +20,17 @@ export function PhotoStep({ enabled, state, onState, showCard = true }: {
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
 
-  const pick = async (input: HTMLInputElement) => {
+  const [live, setLive] = useState(false);
+  // Phones have a camera app behind the file input; other screens get a live view.
+  const openCamera = () => (matchMedia("(pointer: coarse)").matches ? camera.current?.click() : setLive(true));
+
+  const pick = (input: HTMLInputElement) => {
     const file = input.files?.[0];
     input.value = "";
-    if (!file) return;
+    if (file) void use(file);
+  };
+  const use = async (file: File) => {
+    setLive(false);
     onState({ kind: "CHECKING" });
     try {
       onState({ kind: "CHECKED", photo: await checkPhoto(file) });
@@ -48,8 +56,11 @@ export function PhotoStep({ enabled, state, onState, showCard = true }: {
       )}
       <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => pick(e.currentTarget)} />
       <input ref={gallery} type="file" accept="image/*" hidden onChange={(e) => pick(e.currentTarget)} data-testid="gallery" />
+      {live && (
+        <CameraDialog onPhoto={use} onGallery={() => { setLive(false); gallery.current?.click(); }} onClose={() => setLive(false)} />
+      )}
       <div className="row tight">
-        <button className="btn btn-filled grow" disabled={!enabled} onClick={() => camera.current?.click()}>
+        <button className="btn btn-filled grow" disabled={!enabled} onClick={openCamera}>
           <Icon name="camera" size={18} /> Camera
         </button>
         <button className="btn btn-tonal-full grow" disabled={!enabled} onClick={() => gallery.current?.click()}>
