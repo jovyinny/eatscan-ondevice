@@ -70,7 +70,7 @@ class ModelStoreTest {
 
     @Test
     fun bundledCatalogMapsEveryTaskToAPack() {
-        val catalog = Catalog.parse(File("src/main/assets/catalog.json").readText())
+        val catalog = Catalog.parse(File("../../models/catalog/catalog.json").readText())
         ScanTask.entries.forEach { assertTrue(catalog.packFor(it) != null) }
         catalog.packs.flatMap { it.files }.forEach {
             assertTrue(it.url.startsWith("https://"))
