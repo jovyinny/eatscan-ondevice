@@ -71,9 +71,18 @@ cd android
 
 **Tests**
 
+Web, from the repo root:
+
 ```sh
-(cd web && pnpm test)
-(cd android && ./gradlew testDebugUnitTest)
+cd web
+pnpm test
+```
+
+Android, from the repo root:
+
+```sh
+cd android
+./gradlew testDebugUnitTest
 ```
 
 ## Releases
