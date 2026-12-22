@@ -64,9 +64,18 @@ private val STAGES = listOf(
 )
 private const val RULES = 3
 
-/** Sprout hops through the scan flow: arcs between stages, squashes on landing, cheers at the end. */
+/** Where the real scan is: a stage index (0 Photo .. 4 Tips) and how Sprout feels there. */
+data class FlowLive(val stage: Int, val mood: Mood)
+
+const val STAGE_CHECK = 1
+const val STAGE_SCAN = 2
+
+/**
+ * Sprout hops through the scan flow: arcs between stages, squashes on landing.
+ * With no [live] state it plays the demo loop; with one it follows the real work.
+ */
 @Composable
-fun FlowStrip(modifier: Modifier = Modifier) {
+fun FlowStrip(modifier: Modifier = Modifier, live: FlowLive? = null) {
     val colors = MaterialTheme.colorScheme
     val amber = accentFor(1)
     val pos = remember { Animatable(0f) }
@@ -75,27 +84,35 @@ fun FlowStrip(modifier: Modifier = Modifier) {
     var reached by remember { mutableIntStateOf(0) }
     var mood by remember { mutableStateOf(Mood.HELLO) }
 
-    LaunchedEffect(Unit) {
+    suspend fun hopTo(target: Int) = coroutineScope {
+        // Anticipation: crouch before jumping.
+        squash.animateTo(0.86f, tween(90))
+        launch { squash.animateTo(1.08f, tween(140)) }
+        launch { pos.animateTo(target.toFloat(), tween(440, easing = LinearOutSlowInEasing)) }
+        lift.animateTo(1f, tween(220, easing = LinearOutSlowInEasing))
+        lift.animateTo(0f, tween(220, easing = FastOutLinearInEasing))
+        reached = target
+        squash.snapTo(0.8f)
+        launch { squash.animateTo(1f, spring(dampingRatio = 0.3f, stiffness = Spring.StiffnessMediumLow)) }
+    }
+
+    LaunchedEffect(live) {
+        if (live != null) {
+            // Follow the real scan: hop stage by stage to where the work is, then hold its mood.
+            while (reached != live.stage) {
+                hopTo(reached + if (live.stage > reached) 1 else -1)
+            }
+            mood = live.mood
+            return@LaunchedEffect
+        }
         while (true) {
             reached = 0
             mood = Mood.HELLO
             pos.snapTo(0f)
             delay(900)
             for (i in 1 until STAGES.size) {
-                // Anticipation: crouch before jumping.
-                squash.animateTo(0.86f, tween(90))
-                coroutineScope {
-                    launch { squash.animateTo(1.08f, tween(140)) }
-                    launch { pos.animateTo(i.toFloat(), tween(440, easing = LinearOutSlowInEasing)) }
-                    launch {
-                        lift.animateTo(1f, tween(220, easing = LinearOutSlowInEasing))
-                        lift.animateTo(0f, tween(220, easing = FastOutLinearInEasing))
-                    }
-                }
-                reached = i
+                hopTo(i)
                 mood = STAGES[i].mood
-                squash.snapTo(0.8f)
-                launch { squash.animateTo(1f, spring(dampingRatio = 0.3f, stiffness = Spring.StiffnessMediumLow)) }
                 delay(STAGES[i].linger)
             }
         }

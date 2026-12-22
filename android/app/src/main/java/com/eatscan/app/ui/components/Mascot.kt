@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.eatscan.app.design.Tokens
 
 /** Sprout, the EatScan mascot. Each mood matches a state the app can be in. */
-enum class Mood { HELLO, SCANNING, SUCCESS, ESTIMATE, BLURRY, TOO_DARK, OFFLINE, NOT_FOUND }
+enum class Mood { HELLO, SCANNING, SUCCESS, ESTIMATE, BLURRY, TOO_DARK, GLARE, OFFLINE, NOT_FOUND }
 
 private val Body = Tokens.Mascot.body
 private val BodyShade = Tokens.Mascot.bodyShade
@@ -112,6 +112,13 @@ private fun DrawScope.drawSprout(mood: Mood, blink: Float, swing: Float, spin: F
             drawLine(Ink, Offset(65f, 49f), Offset(56f, 46f), 2.2f, StrokeCap.Round)
         }
         Mood.SCANNING -> eyes(blink, look = swing * 2f)
+        Mood.GLARE -> {
+            val squint = Path().apply {
+                moveTo(36f, 52f); lineTo(44f, 55.5f); lineTo(36f, 59f)
+                moveTo(64f, 52f); lineTo(56f, 55.5f); lineTo(64f, 59f)
+            }
+            drawPath(squint, Ink, style = line)
+        }
         Mood.ESTIMATE -> {
             eyes(blink, look = 2f)
             drawLine(Ink, Offset(55f, 45f), Offset(64f, 47f), 2.2f, StrokeCap.Round)
@@ -130,6 +137,7 @@ private fun DrawScope.drawSprout(mood: Mood, blink: Float, swing: Float, spin: F
         Mood.OFFLINE -> arc(Offset(50f, 74f), 7f, 210f, 120f, line)
         Mood.NOT_FOUND -> drawLine(Ink, Offset(45f, 69f), Offset(55f, 67f), 2.6f, StrokeCap.Round)
         Mood.ESTIMATE -> arc(Offset(54f, 64f), 5f, 30f, 110f, line)
+        Mood.GLARE -> drawLine(Ink, Offset(45f, 68f), Offset(55f, 68f), 2.6f, StrokeCap.Round)
     }
 
     when (mood) {
@@ -165,6 +173,14 @@ private fun DrawScope.drawSprout(mood: Mood, blink: Float, swing: Float, spin: F
             drawCircle(Sky.copy(alpha = 0.25f), 9f, Offset(86f, 22f))
             drawRoundRect(Sky.copy(alpha = 0.25f), Offset(72f, 21f), Size(22f, 8f))
             drawLine(Alert, Offset(72f, 14f), Offset(94f, 32f), 2.6f, StrokeCap.Round)
+        }
+        Mood.GLARE -> {
+            drawCircle(Amber, 7f, Offset(82f, 20f))
+            rotate(spin, Offset(82f, 20f)) {
+                for (k in 0 until 8) rotate(k * 45f, Offset(82f, 20f)) {
+                    drawLine(Amber, Offset(82f, 8f), Offset(82f, 4f), 2.4f, StrokeCap.Round)
+                }
+            }
         }
         Mood.ESTIMATE -> translate(top = swing * 2f) {
             listOf(17f, 25f).forEach { y ->

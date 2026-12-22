@@ -34,6 +34,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -42,11 +45,18 @@ import com.eatscan.app.ScanTask
 import com.eatscan.app.models.ModelsViewModel
 import com.eatscan.app.models.PackState
 import com.eatscan.app.ui.components.AppPage
+import com.eatscan.app.ui.components.FlowLive
 import com.eatscan.app.ui.components.FlowStrip
+import com.eatscan.app.ui.components.Mood
+import com.eatscan.app.ui.components.STAGE_CHECK
+import com.eatscan.app.ui.components.STAGE_SCAN
+import com.eatscan.app.ui.components.mood
 import com.eatscan.app.ui.components.Hero
 import com.eatscan.app.ui.components.IconBadge
 import com.eatscan.app.ui.components.ModelAlert
 import com.eatscan.app.ui.components.ModelRow
+import com.eatscan.app.ui.components.PhotoState
+import com.eatscan.app.ui.components.PhotoStep
 import com.eatscan.app.ui.components.StepItem
 import com.eatscan.app.ui.components.StepState
 import com.eatscan.app.ui.components.shared
@@ -65,6 +75,7 @@ fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = Ap
     val pack = models.catalog.packFor(task)
     val packState = pack?.let { states[it.id] } ?: PackState.NotInstalled
     val ready = packState == PackState.Installed
+    var photo by remember { mutableStateOf<PhotoState>(PhotoState.Empty) }
 
     LazyColumn(contentPadding = listPadding(padding), verticalArrangement = Arrangement.spacedBy(24.dp)) {
         item {
@@ -76,10 +87,19 @@ fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = Ap
                 )
             }
         }
-        item { FlowStrip() }
+        item {
+            FlowStrip(
+                live = when (val p = photo) {
+                    PhotoState.Empty -> null
+                    PhotoState.Checking -> FlowLive(STAGE_CHECK, Mood.SCANNING)
+                    is PhotoState.Checked -> p.photo.quality.retake?.let { FlowLive(STAGE_CHECK, it.mood) }
+                        ?: FlowLive(STAGE_SCAN, Mood.HELLO)
+                },
+            )
+        }
         item {
             Column {
-                StepItem(1, "Get model", if (ready) StepState.DONE else StepState.CURRENT) {
+                StepItem(1, "Check AI", if (ready) StepState.DONE else StepState.CURRENT) {
                     AnimatedVisibility(
                         visible = !ready,
                         enter = fadeIn() + expandVertically(),
@@ -88,12 +108,9 @@ fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = Ap
                         ModelAlert(packState, onGet = { pack?.let(models::download) })
                     }
                 }
-                StepItem(2, "Take a photo", if (ready) StepState.CURRENT else StepState.LOCKED) {
-                    Button(onClick = {}, enabled = ready, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Rounded.CameraAlt, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Camera")
-                    }
+                val good = (photo as? PhotoState.Checked)?.photo?.quality?.usable == true
+                StepItem(2, "Photo", if (!ready) StepState.LOCKED else if (good) StepState.DONE else StepState.CURRENT) {
+                    PhotoStep(ready, photo) { photo = it }
                 }
                 StepItem(3, "Result", StepState.LOCKED, isLast = true)
             }
