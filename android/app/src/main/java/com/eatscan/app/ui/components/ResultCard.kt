@@ -23,7 +23,9 @@ import androidx.compose.material.icons.rounded.CenterFocusWeak
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.size
@@ -142,7 +144,13 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
             }
             FoundList(verdict?.rows.orEmpty().take(4), tone, neutral)
             if (outlines.isNotEmpty()) {
-                FilledTonalButton(onClick = { sheet = true }, modifier = Modifier.fillMaxWidth()) {
+                // Outlined in the brand colour: a pale fill blends into the pale card.
+                OutlinedButton(
+                    onClick = { sheet = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.6f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.primary),
+                ) {
                     Icon(Icons.Rounded.CenterFocusWeak, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Details")

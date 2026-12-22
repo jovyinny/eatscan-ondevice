@@ -61,7 +61,7 @@ export function ResultCard({ photo, output }: { photo: CheckedPhoto; output: Sca
       </div>
       <FoundList rows={rows.slice(0, 4)} />
       {outlines.length > 0 && (
-        <button className="btn btn-tonal-full" onClick={() => setSheet(true)}>
+        <button className="btn btn-outline-full" onClick={() => setSheet(true)}>
           <Icon name="focus" size={18} /> Details
         </button>
       )}
