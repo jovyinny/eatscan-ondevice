@@ -20,6 +20,9 @@
       "@/*": [
         "./src/*"
       ],
+      "@ort-dist/*": [
+        "./node_modules/onnxruntime-web/dist/*"
+      ],
       "@design/*": [
         "../design/*"
       ],
