@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.eatscan.app.design.Tokens
 
 /** Sprout, the EatScan mascot. Each mood matches a state the app can be in. */
-enum class Mood { HELLO, SCANNING, SUCCESS, ESTIMATE, BLURRY, TOO_DARK, GLARE, OFFLINE, NOT_FOUND }
+enum class Mood { HELLO, SCANNING, SUCCESS, ESTIMATE, ALERT, BLURRY, TOO_DARK, GLARE, OFFLINE, NOT_FOUND }
 
 private val Body = Tokens.Mascot.body
 private val BodyShade = Tokens.Mascot.bodyShade
@@ -112,6 +112,12 @@ private fun DrawScope.drawSprout(mood: Mood, blink: Float, swing: Float, spin: F
             drawLine(Ink, Offset(65f, 49f), Offset(56f, 46f), 2.2f, StrokeCap.Round)
         }
         Mood.SCANNING -> eyes(blink, look = swing * 2f)
+        Mood.ALERT -> {
+            drawCircle(Ink, 4.5f, Offset(41f, 55f))
+            drawCircle(Ink, 4.5f, Offset(59f, 55f))
+            drawCircle(Color.White, 1.6f, Offset(40f, 53.5f))
+            drawCircle(Color.White, 1.6f, Offset(58f, 53.5f))
+        }
         Mood.GLARE -> {
             val squint = Path().apply {
                 moveTo(36f, 52f); lineTo(44f, 55.5f); lineTo(36f, 59f)
@@ -138,6 +144,7 @@ private fun DrawScope.drawSprout(mood: Mood, blink: Float, swing: Float, spin: F
         Mood.NOT_FOUND -> drawLine(Ink, Offset(45f, 69f), Offset(55f, 67f), 2.6f, StrokeCap.Round)
         Mood.ESTIMATE -> arc(Offset(54f, 64f), 5f, 30f, 110f, line)
         Mood.GLARE -> drawLine(Ink, Offset(45f, 68f), Offset(55f, 68f), 2.6f, StrokeCap.Round)
+        Mood.ALERT -> drawOval(Ink, Offset(46f, 65f), Size(8f, 7f), style = line)
     }
 
     when (mood) {
@@ -173,6 +180,10 @@ private fun DrawScope.drawSprout(mood: Mood, blink: Float, swing: Float, spin: F
             drawCircle(Sky.copy(alpha = 0.25f), 9f, Offset(86f, 22f))
             drawRoundRect(Sky.copy(alpha = 0.25f), Offset(72f, 21f), Size(22f, 8f))
             drawLine(Alert, Offset(72f, 14f), Offset(94f, 32f), 2.6f, StrokeCap.Round)
+        }
+        Mood.ALERT -> translate(top = swing * 2f) {
+            drawLine(Alert, Offset(84f, 12f), Offset(84f, 28f), 4f, StrokeCap.Round)
+            drawCircle(Alert, 2.4f, Offset(84f, 35f))
         }
         Mood.GLARE -> {
             drawCircle(Amber, 7f, Offset(82f, 20f))

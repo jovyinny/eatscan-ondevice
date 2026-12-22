@@ -35,6 +35,8 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun packDir(pack: ModelPack) = store.dir(pack)
+
     private fun set(pack: ModelPack, state: PackState) = _states.update { it + (pack.id to state) }
 
     fun download(pack: ModelPack) {

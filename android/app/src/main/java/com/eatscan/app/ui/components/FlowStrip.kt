@@ -21,11 +21,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DocumentScanner
 import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.PhotoCamera
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -54,21 +52,19 @@ import kotlinx.coroutines.launch
 
 private data class Stage(val icon: ImageVector, val label: String, val mood: Mood, val linger: Long)
 
-/** Photo, Check (light and blur), Scan (model), Rules (our validation), Tips. */
+/** Photo in, AI check (photo fixes, model, our rules), then the result with tips. */
 private val STAGES = listOf(
-    Stage(Icons.Rounded.PhotoCamera, "Photo", Mood.HELLO, 300),
-    Stage(Icons.Rounded.Tune, "Check", Mood.SCANNING, 350),
-    Stage(Icons.Rounded.DocumentScanner, "Scan", Mood.SCANNING, 350),
-    Stage(Icons.Rounded.FactCheck, "Rules", Mood.ESTIMATE, 750),
-    Stage(Icons.Rounded.Lightbulb, "Tips", Mood.SUCCESS, 2000),
+    Stage(Icons.Rounded.PhotoCamera, "Photo", Mood.HELLO, 400),
+    Stage(Icons.Rounded.FactCheck, "AI check", Mood.SCANNING, 1100),
+    Stage(Icons.Rounded.Lightbulb, "Result", Mood.SUCCESS, 2000),
 )
-private const val RULES = 3
+private const val CORE = 1
 
-/** Where the real scan is: a stage index (0 Photo .. 4 Tips) and how Sprout feels there. */
+/** Where the real scan is: a stage index (0 Photo, 1 AI check, 2 Result) and how Sprout feels there. */
 data class FlowLive(val stage: Int, val mood: Mood)
 
 const val STAGE_CHECK = 1
-const val STAGE_SCAN = 2
+const val STAGE_RESULT = 2
 
 /**
  * Sprout hops through the scan flow: arcs between stages, squashes on landing.
@@ -151,7 +147,7 @@ fun FlowStrip(modifier: Modifier = Modifier, live: FlowLive? = null) {
                 }
                 STAGES.forEachIndexed { i, stage ->
                     val on = i <= reached
-                    val accent = if (i == RULES) amber.container to amber.content else colors.primaryContainer to colors.onPrimaryContainer
+                    val accent = if (i == CORE) amber.container to amber.content else colors.primaryContainer to colors.onPrimaryContainer
                     val bg by animateColorAsState(if (on) accent.first else colors.surfaceContainerHigh, tween(200), label = "bg")
                     val fg by animateColorAsState(if (on) accent.second else colors.onSurfaceVariant, tween(200), label = "fg")
                     val scale by animateFloatAsState(

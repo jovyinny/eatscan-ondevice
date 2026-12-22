@@ -74,7 +74,7 @@ private val Fix.label get() = when (this) {
 
 /** Camera or gallery, then a check that fixes what it can and asks for a retake only when it must. */
 @Composable
-fun PhotoStep(enabled: Boolean, state: PhotoState, onState: (PhotoState) -> Unit) {
+fun PhotoStep(enabled: Boolean, state: PhotoState, onState: (PhotoState) -> Unit, showCard: Boolean = true) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val rules = remember { QualityRules.parse(context.assets.open("quality.json").bufferedReader().readText()) }
@@ -92,7 +92,7 @@ fun PhotoStep(enabled: Boolean, state: PhotoState, onState: (PhotoState) -> Unit
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(::check) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        AnimatedContent(
+        if (showCard) AnimatedContent(
             targetState = state,
             contentKey = { if (it is PhotoState.Checked) it.photo else it::class },
             transitionSpec = { (fadeIn(tween(240)) + scaleIn(tween(240), 0.94f)) togetherWith fadeOut(tween(120)) },

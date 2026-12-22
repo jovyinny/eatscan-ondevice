@@ -28,6 +28,7 @@ val Mood.copy: StateCopy
         Mood.BLURRY -> StateCopy("Blurry", "Hold steady")
         Mood.TOO_DARK -> StateCopy("Too dark", "More light")
         Mood.GLARE -> StateCopy("Glare", "Tilt a little")
+        Mood.ALERT -> StateCopy("Expired", "")
         Mood.OFFLINE -> StateCopy("Offline", "")
         Mood.NOT_FOUND -> StateCopy("Nothing found", "Move closer")
     }

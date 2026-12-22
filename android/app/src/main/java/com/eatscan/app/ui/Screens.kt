@@ -1,6 +1,19 @@
 package com.eatscan.app.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import com.eatscan.app.scan.ExpiryRules
+import com.eatscan.app.scan.ScanOutput
+import com.eatscan.app.scan.reads
+import com.eatscan.app.scan.runScan
+import com.eatscan.app.ui.components.ResultCard
+import com.eatscan.app.ui.components.STAGE_RESULT
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -49,7 +62,6 @@ import com.eatscan.app.ui.components.FlowLive
 import com.eatscan.app.ui.components.FlowStrip
 import com.eatscan.app.ui.components.Mood
 import com.eatscan.app.ui.components.STAGE_CHECK
-import com.eatscan.app.ui.components.STAGE_SCAN
 import com.eatscan.app.ui.components.mood
 import com.eatscan.app.ui.components.Hero
 import com.eatscan.app.ui.components.IconBadge
@@ -70,13 +82,69 @@ private fun listPadding(padding: PaddingValues) = PaddingValues(
 
 @Composable
 fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = AppPage(task.title, onBack) { padding ->
+    val context = LocalContext.current
     val states by models.states.collectAsState()
-    val (container, onContainer) = accentFor(task.ordinal)
     val pack = models.catalog.packFor(task)
     val packState = pack?.let { states[it.id] } ?: PackState.NotInstalled
     val ready = packState == PackState.Installed
+    val expiryRules = remember { ExpiryRules.parse(context.assets.open("expiry.json").bufferedReader().readText()) }
     var photo by remember { mutableStateOf<PhotoState>(PhotoState.Empty) }
+    var output by remember { mutableStateOf<ScanOutput?>(null) }
+    val good = (photo as? PhotoState.Checked)?.photo?.takeIf { it.quality.usable }
 
+    // A good photo goes straight to reading; a new photo clears the old answer.
+    LaunchedEffect(good) {
+        output = null
+        if (good != null && pack != null && task.reads) {
+            output = runCatching { runScan(task, models.packDir(pack), good.bitmap, expiryRules) }
+                .getOrElse { ScanOutput(emptyList(), null) }
+        }
+    }
+
+    val live = when {
+        good != null && output == null -> FlowLive(STAGE_CHECK, Mood.SCANNING)
+        output != null -> FlowLive(STAGE_RESULT, output?.expiry?.status?.mood ?: Mood.SUCCESS)
+        else -> when (val p = photo) {
+            PhotoState.Empty -> null
+            PhotoState.Checking -> FlowLive(STAGE_CHECK, Mood.SCANNING)
+            is PhotoState.Checked -> p.photo.quality.retake?.let { FlowLive(STAGE_CHECK, it.mood) }
+        }
+    }
+
+    AnimatedContent(
+        targetState = good != null && task.reads,
+        transitionSpec = { (fadeIn(tween(300)) + slideInVertically { it / 8 }) togetherWith fadeOut(tween(150)) },
+        label = "result-mode",
+    ) { resultMode ->
+        if (resultMode && good != null) {
+            // One screen, no scrolling: live flow on top, the answer fills the middle, next photo at the bottom.
+            Column(
+                Modifier.fillMaxSize().padding(listPadding(padding)),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                FlowStrip(live = live)
+                ResultCard(good, output, Modifier.weight(1f, fill = false))
+                Spacer(Modifier.weight(0.001f))
+                PhotoStep(enabled = true, state = photo, onState = { photo = it }, showCard = false)
+            }
+        } else {
+            SetupList(task, padding, ready, packState, photo, live, onGet = { pack?.let(models::download) }) { photo = it }
+        }
+    }
+}
+
+@Composable
+private fun SetupList(
+    task: ScanTask,
+    padding: PaddingValues,
+    ready: Boolean,
+    packState: PackState,
+    photo: PhotoState,
+    live: FlowLive?,
+    onGet: () -> Unit,
+    onPhoto: (PhotoState) -> Unit,
+) {
+    val (container, onContainer) = accentFor(task.ordinal)
     LazyColumn(contentPadding = listPadding(padding), verticalArrangement = Arrangement.spacedBy(24.dp)) {
         item {
             Box {
@@ -87,16 +155,7 @@ fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = Ap
                 )
             }
         }
-        item {
-            FlowStrip(
-                live = when (val p = photo) {
-                    PhotoState.Empty -> null
-                    PhotoState.Checking -> FlowLive(STAGE_CHECK, Mood.SCANNING)
-                    is PhotoState.Checked -> p.photo.quality.retake?.let { FlowLive(STAGE_CHECK, it.mood) }
-                        ?: FlowLive(STAGE_SCAN, Mood.HELLO)
-                },
-            )
-        }
+        item { FlowStrip(live = live) }
         item {
             Column {
                 StepItem(1, "Check AI", if (ready) StepState.DONE else StepState.CURRENT) {
@@ -105,12 +164,11 @@ fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = Ap
                         enter = fadeIn() + expandVertically(),
                         exit = fadeOut() + shrinkVertically(),
                     ) {
-                        ModelAlert(packState, onGet = { pack?.let(models::download) })
+                        ModelAlert(packState, onGet = onGet)
                     }
                 }
-                val good = (photo as? PhotoState.Checked)?.photo?.quality?.usable == true
-                StepItem(2, "Photo", if (!ready) StepState.LOCKED else if (good) StepState.DONE else StepState.CURRENT) {
-                    PhotoStep(ready, photo) { photo = it }
+                StepItem(2, "Photo", if (ready) StepState.CURRENT else StepState.LOCKED) {
+                    PhotoStep(ready, photo, onPhoto)
                 }
                 StepItem(3, "Result", StepState.LOCKED, isLast = true)
             }
