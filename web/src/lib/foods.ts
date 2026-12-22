@@ -38,6 +38,20 @@ function overlap(a: Detection["box"], b: Detection["box"]) {
   return union <= 0 ? 0 : inter / union;
 }
 
+/**
+ * Cleans raw boxes: one name per item (the surest wins when boxes of different foods mostly overlap),
+ * and no box that covers most of the photo unless it is the only food found.
+ */
+export function cleanFoods(found: Detection[], photoW: number, photoH: number, rules: FoodRules = rulesJson): Detection[] {
+  const known = new Set(rules.foods.map((f) => f.cls));
+  const kept: Detection[] = [];
+  for (const d of found.filter((x) => known.has(x.cls) && x.score >= rules.minScore).sort((a, b) => b.score - a.score)) {
+    if (!kept.some((k) => overlap(k.box, d.box) > rules.crossIou)) kept.push(d);
+  }
+  const small = kept.filter((d) => (d.box[2] - d.box[0]) * (d.box[3] - d.box[1]) <= rules.maxArea * photoW * photoH);
+  return small.length ? small : kept;
+}
+
 /** Keeps the strongest box among same-class boxes that overlap more than `iou`. */
 export function nonMaxSuppress(found: Detection[], iou: number): Detection[] {
   const kept: Detection[] = [];

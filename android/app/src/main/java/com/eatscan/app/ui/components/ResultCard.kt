@@ -23,7 +23,9 @@ import androidx.compose.material.icons.rounded.CenterFocusWeak
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.size
@@ -47,6 +49,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -76,7 +80,8 @@ private val STRONG = setOf(MarkKind.EXPIRY, MarkKind.ALLERGEN, MarkKind.VALUE)
 private data class Tone(val fill: Color, val ink: Color)
 
 /** A box to draw on the photo: strong in the result colour, marked in neutral, else a faint outline. */
-private data class Outline(val box: IntArray, val strong: Boolean, val marked: Boolean)
+private data class Outline(val box: IntArray, val strong: Boolean, val marked: Boolean, val cls: Int = -1)
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 /** Photo with what we found boxed, then the answer, then the found items; details open in a sheet. */
@@ -102,9 +107,12 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
         lines.mapIndexed { i, l ->
             val kinds = marks.filter { it.line == i }.map { it.kind }
             Outline(l.box, kinds.any { it in STRONG }, kinds.isNotEmpty())
-        } + output?.found.orEmpty().map { Outline(it.box, strong = true, marked = true) }
+        } + output?.found.orEmpty().map { Outline(it.box, strong = true, marked = true, cls = it.cls) }
     }
     var sheet by remember { mutableStateOf(false) }
+    // Each food keeps its own colour from the rules, on its boxes and its row.
+    val colorOf: (Int) -> Color? = { cls -> output?.foods?.get(cls)?.let { Color(android.graphics.Color.parseColor(it.color)) } }
+    val nameOf: (Int) -> String? = { cls -> output?.foods?.get(cls)?.name }
 
     Card(
         shape = MaterialTheme.shapes.large,
@@ -114,7 +122,7 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(84.dp).clip(RoundedCornerShape(16.dp))) {
-                    AnnotatedPhoto(photo, outlines, strokeStrong, neutral.ink, dim = output != null, crop = true)
+                    AnnotatedPhoto(photo, outlines, strokeStrong, neutral.ink, colorOf, { null }, dim = output != null, crop = true)
                 }
                 Spacer(Modifier.weight(1f))
                 Mascot(verdict?.tone?.mood ?: Mood.SCANNING, size = 76.dp)
@@ -136,7 +144,13 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
             }
             FoundList(verdict?.rows.orEmpty().take(4), tone, neutral)
             if (outlines.isNotEmpty()) {
-                FilledTonalButton(onClick = { sheet = true }, modifier = Modifier.fillMaxWidth()) {
+                // Outlined in the brand colour: a pale fill blends into the pale card.
+                OutlinedButton(
+                    onClick = { sheet = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.6f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.primary),
+                ) {
                     Icon(Icons.Rounded.CenterFocusWeak, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Details")
@@ -152,7 +166,7 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))) {
-                    AnnotatedPhoto(photo, outlines, strokeStrong, neutral.ink, dim = true, crop = false)
+                    AnnotatedPhoto(photo, outlines, strokeStrong, neutral.ink, colorOf, nameOf, dim = true, crop = false)
                 }
                 FoundList(verdict?.rows.orEmpty(), tone, neutral)
                 if (lines.isNotEmpty()) {
@@ -173,14 +187,20 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
 private fun FoundList(rows: List<Row>, tone: Tone, neutral: Tone) {
     if (rows.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(if (rows.any { it.sub.isNotEmpty() }) 14.dp else 8.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
-        rows.forEach { FoundRow(it, if (it.strong) tone else neutral) }
+        rows.forEach { r -> val sw = r.color.takeIf { it.isNotEmpty() }?.let { Color(android.graphics.Color.parseColor(it)) }
+            FoundRow(r, sw?.let { Tone(it.copy(alpha = 0.45f), MaterialTheme.colorScheme.onSurface) } ?: if (r.strong) tone else neutral, sw) }
     }
 }
 
 /** One found item: a small chip, the text, and a quiet note. */
 @Composable
-private fun FoundRow(row: Row, tone: Tone) {
+private fun FoundRow(row: Row, tone: Tone, swatch: Color?) {
     Row(verticalAlignment = Alignment.CenterVertically) {
+        // Rows with no chip still get the food colour as a dot.
+        if (row.chip.isEmpty() && swatch != null) {
+            Box(Modifier.size(12.dp).clip(RoundedCornerShape(6.dp)).background(swatch))
+            Spacer(Modifier.width(12.dp))
+        }
         if (row.chip.isNotEmpty()) Text(
             row.chip,
             style = MaterialTheme.typography.labelMedium,
@@ -215,8 +235,10 @@ private fun FoundRow(row: Row, tone: Tone) {
 
 /** The photo with every outline drawn over it, mapped the same way the image is scaled. */
 @Composable
-private fun AnnotatedPhoto(photo: CheckedPhoto, outlines: List<Outline>, strong: Color, marked: Color, dim: Boolean, crop: Boolean) {
+private fun AnnotatedPhoto(photo: CheckedPhoto, outlines: List<Outline>, strong: Color, marked: Color, colorOf: (Int) -> Color?, nameOf: (Int) -> String?, dim: Boolean, crop: Boolean) {
     val bmp = photo.bitmap
+    val measurer = rememberTextMeasurer()
+    val labelStyle = MaterialTheme.typography.labelMedium.copy(color = Color(0xFF1E201D), fontWeight = FontWeight.SemiBold)
     val faint = Color.White.copy(alpha = 0.7f)
     val fade by animateFloatAsState(if (dim) 1f else 0f, tween(400), label = "boxes")
     Box(if (crop) Modifier.fillMaxSize() else Modifier.fillMaxWidth().aspectRatio(bmp.width.toFloat() / bmp.height)) {
@@ -227,16 +249,37 @@ private fun AnnotatedPhoto(photo: CheckedPhoto, outlines: List<Outline>, strong:
             val dx = (size.width - bmp.width * s) / 2
             val dy = (size.height - bmp.height * s) / 2
             if (fade > 0f) drawRect(Color.Black.copy(alpha = 0.18f * fade))
-            for (o in outlines) {
+            // Big boxes first, so smaller boxes stay on top.
+            val ordered = outlines.sortedByDescending { (it.box[2] - it.box[0]).toLong() * (it.box[3] - it.box[1]) }
+            for (o in ordered) {
                 val (l, t, r, b) = o.box
                 val tl = Offset(dx + l * s, dy + t * s)
                 val sz = Size((r - l) * s, (b - t) * s)
                 if (!o.marked) {
                     drawRoundRect(faint.copy(alpha = 0.6f * fade), tl, sz, CornerRadius(6f), style = Stroke(2f))
                 } else {
-                    val c = if (o.strong) strong else marked
-                    drawRoundRect(c.copy(alpha = 0.22f * fade), tl, sz, CornerRadius(8f))
+                    val food = colorOf(o.cls)
+                    val c = food ?: if (o.strong) strong else marked
+                    if (food == null) drawRoundRect(c.copy(alpha = 0.22f * fade), tl, sz, CornerRadius(8f))
+                    // Food boxes are outlines only, with a dark edge so they read on any photo.
+                    else drawRoundRect(Color.Black.copy(alpha = 0.35f * fade), tl, sz, CornerRadius(8f), style = Stroke(8f))
                     drawRoundRect(c.copy(alpha = fade), tl, sz, CornerRadius(8f), style = Stroke(5f))
+                }
+            }
+            // Name tags go last so no box covers them.
+            for (o in ordered) {
+                val (l, t) = o.box
+                val tl = Offset(dx + l * s, dy + t * s)
+                val food = colorOf(o.cls)
+                val name = nameOf(o.cls)
+                if (name != null && food != null) {
+                    val text = measurer.measure(name, labelStyle)
+                    val pad = 6.dp.toPx()
+                    val w = text.size.width + pad * 2
+                    val h = text.size.height + pad / 2
+                    val at = Offset(tl.x.coerceIn(0f, (size.width - w).coerceAtLeast(0f)), tl.y.coerceIn(0f, (size.height - h).coerceAtLeast(0f)))
+                    drawRoundRect(food.copy(alpha = fade), at, Size(w, h), CornerRadius(6.dp.toPx()))
+                    drawText(text, topLeft = at + Offset(pad, pad / 4), alpha = fade)
                 }
             }
         }

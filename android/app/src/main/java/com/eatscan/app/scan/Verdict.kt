@@ -9,7 +9,7 @@ enum class Tone { GOOD, WARN, BAD, INFO, NONE }
 
 /** One found item: a short chip, the text, and a quiet note such as a count or a unit. */
 /** [sub] is a quieter second line under the text; an empty [chip] leaves the chip out. */
-data class Row(val chip: String, val text: String, val note: String = "", val strong: Boolean = true, val sub: String = "")
+data class Row(val chip: String, val text: String, val note: String = "", val strong: Boolean = true, val sub: String = "", val color: String = "")
 
 data class Verdict(val tone: Tone, val headline: String, val detail: String, val rows: List<Row>)
 
@@ -101,14 +101,14 @@ fun verdictOf(r: FoodResult, storage: Boolean): Verdict {
             Tone.INFO,
             if (r.items.size == 1) r.items[0].food.name else "${r.items.size} foods",
             if (soonest == 1) "Use within a day" else "Use within $soonest days",
-            r.items.sortedBy { it.food.days }.map { Row("", it.food.name, days(it.food.days), strong = false, sub = it.food.keep) },
+            r.items.sortedBy { it.food.days }.map { Row("", it.food.name, days(it.food.days), strong = false, sub = it.food.keep, color = it.food.color) },
         )
     } else {
         Verdict(
             Tone.INFO,
             "≈ ${r.kcal} kcal",
             "Protein ${r.protein.roundToInt()} g  ·  Carbs ${r.carbs.roundToInt()} g  ·  Fat ${r.fat.roundToInt()} g",
-            r.items.map { Row(if (it.count > 1) "×${it.count}" else "×1", it.food.name, "${it.food.kcal * it.count} kcal", strong = false) },
+            r.items.map { Row(if (it.count > 1) "×${it.count}" else "×1", it.food.name, "${it.food.kcal * it.count} kcal", strong = false, color = it.food.color) },
         )
     }
 }

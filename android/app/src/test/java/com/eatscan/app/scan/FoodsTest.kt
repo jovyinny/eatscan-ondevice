@@ -26,6 +26,15 @@ class FoodsTest {
         }
     }
 
+    @Test fun `one name per item and no whole-photo boxes`() {
+        val orange = Detection(49, 0.8f, intArrayOf(0, 0, 100, 100))
+        val sameAsApple = Detection(47, 0.5f, intArrayOf(5, 5, 100, 100))
+        val wholeBowl = Detection(46, 0.6f, intArrayOf(0, 0, 1000, 1000))
+        val apple = Detection(47, 0.7f, intArrayOf(500, 500, 600, 600))
+        assertEquals(listOf(orange, apple), cleanFoods(listOf(sameAsApple, wholeBowl, orange, apple), 1000, 1000, rules))
+        assertEquals(listOf(wholeBowl), cleanFoods(listOf(wholeBowl), 1000, 1000, rules))
+    }
+
     @Test fun `overlapping boxes of one food count once`() {
         val a = Detection(47, 0.9f, intArrayOf(0, 0, 100, 100))
         val b = Detection(47, 0.6f, intArrayOf(5, 5, 100, 100))

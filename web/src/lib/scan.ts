@@ -1,7 +1,7 @@
 import type { ModelPack, TaskId } from "./catalog";
 import { readAllergens } from "./allergens";
 import { readExpiry, type Mark } from "./expiry";
-import { foodRules, readFoods, type Detection } from "./foods";
+import { cleanFoods, foodRules, readFoods, type Detection } from "./foods";
 import type { TextLine } from "./textReader";
 import { allergenVerdict, expiryVerdict, foodVerdict, waterVerdict, type Verdict } from "./verdict";
 import { readWater } from "./water";
@@ -42,6 +42,8 @@ const today = () => {
 /** Runs the pack in the worker, then applies the task's rules. */
 export async function runScan(task: TaskId, pack: ModelPack, photoUrl: string): Promise<ScanOutput> {
   const photo = await createImageBitmap(await (await fetch(photoUrl)).blob());
+  // The bitmap moves to the worker, so keep its size for the box rules.
+  const { width, height } = photo;
   const id = nextId++;
   const food = findsFood(task);
   const reply = await new Promise<ScanReply>((resolve) => {
@@ -58,8 +60,7 @@ export async function runScan(task: TaskId, pack: ModelPack, photoUrl: string): 
   });
   if ("error" in reply) return { lines: [], found: [], marks: [], verdict: NOTHING };
   if (reply.kind === "FOOD") {
-    const classes = new Set(foodRules.foods.map((f) => f.cls));
-    const found = reply.found.filter((d) => classes.has(d.cls));
+    const found = cleanFoods(reply.found, width, height);
     return { lines: [], found, marks: [], verdict: foodVerdict(readFoods(found), task === "STORAGE") };
   }
   const { lines } = reply;
