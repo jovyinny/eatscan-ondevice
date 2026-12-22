@@ -1,5 +1,0 @@
-{
-  "name": "EatScan",
-  "description": "ML powered food security tool for expiration date verification and water pH analysis.",
-  "requestFramePermissions": ["camera"]
-}

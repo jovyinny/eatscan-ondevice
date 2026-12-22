@@ -1,0 +1,70 @@
+import logo from "@design/svg/ic_logo.svg";
+import { families } from "../lib/catalog";
+import { useModels } from "../lib/models";
+import { navigate } from "../lib/router";
+import { TASKS } from "../lib/tasks";
+import { Icon } from "../components/Icon";
+import { Mascot } from "../components/Mascot";
+import { IconBadge } from "../components/Ui";
+
+export function Home() {
+  const states = useModels();
+  // A model counts as ready when any of its sizes is on the device.
+  const groups = families();
+  const ready = groups.filter((f) => f.some((p) => states[p.id]?.kind === "INSTALLED")).length;
+  const total = groups.length;
+  const allReady = total > 0 && ready === total;
+  const busy = Object.values(states).some((s) => s.kind === "DOWNLOADING");
+  return (
+    <div className="page">
+      <header className="appbar">
+        <button
+          className="brand"
+          onClick={() => import.meta.env.DEV && navigate("/states")}
+          aria-label="EatScan"
+        >
+          <img src={logo} alt="" className="brand-logo" />
+          <span className="title-large">EatScan</span>
+        </button>
+      </header>
+      <div className="stack">
+        <div className="row reveal" style={{ "--i": 0 } as React.CSSProperties}>
+          <h1 className="headline-small grow">Scan</h1>
+          <Mascot mood="HELLO" size={84} />
+        </div>
+        <div className="tiles">
+          {TASKS.map((task, i) => (
+            <button
+              key={task.id}
+              className={`tile tile-${i % 2 ? "amber" : "primary"} reveal`}
+              style={{ "--i": Math.floor(i / 2) + 1 } as React.CSSProperties}
+              onClick={() => navigate(`/task/${task.id}`)}
+            >
+              <span className="tile-top">
+                <IconBadge icon={task.icon} tone={i % 2 ? "amber" : "primary"} size={40} sharedName={`icon-${task.id}`} />
+                <img src={task.illustration} alt="" className="tile-art" />
+              </span>
+              <span className="title-medium ellipsis">{task.title}</span>
+              <span className="body-small muted ellipsis">{task.oneLiner}</span>
+            </button>
+          ))}
+        </div>
+        <div className="card row reveal" style={{ "--i": 4 } as React.CSSProperties}>
+          <IconBadge icon={allReady ? "offline" : "cloudDownload"} tone="tertiary" size={44} />
+          <div className="grow">
+            <div className="title-small">{allReady ? "Offline ready" : busy ? "Getting models" : "No model yet"}</div>
+            <div className="body-small muted">
+              {ready}/{total}
+            </div>
+          </div>
+          {busy && <span className="spinner" aria-hidden />}
+          {!allReady && !busy && (
+            <button className="btn btn-tonal" onClick={() => navigate("/models")}>
+              Get <Icon name="chevron" size={18} />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
