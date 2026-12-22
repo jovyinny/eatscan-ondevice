@@ -227,7 +227,6 @@ h1, h3, p { margin: 0; }
 .size-option { position: relative; display: flex; align-items: center; gap: 14px; padding: 8px 4px 8px 14px; border-radius: 18px; cursor: pointer; overflow: hidden; transition: background .25s; }
 .size-option.in-use { background: var(--secondary-container); }
 .size-option .grow { display: flex; flex-direction: column; min-width: 0; }
-.size-option .progress { position: absolute; left: 0; right: 0; bottom: 0; }
 .radio { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 2px solid var(--on-surface-variant); display: grid; place-items: center; }
 .in-use .radio { border-color: var(--primary); }
 .in-use .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }

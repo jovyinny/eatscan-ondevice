@@ -39,7 +39,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -173,11 +172,6 @@ private fun SizeOption(
             // The size in use has no remove button: its tag already says what it is.
             if (!(inUse && state == PackState.Installed)) PackControl(state, onDownload = onPick, onCancel = onCancel, onDelete = onDelete)
             else Spacer(Modifier.size(48.dp))
-        }
-        val downloading = state as? PackState.Downloading
-        AnimatedVisibility(downloading != null) {
-            val progress by animateFloatAsState(downloading?.progress ?: 1f, tween(250), label = "bar")
-            LinearProgressIndicator(progress = { progress }, Modifier.fillMaxWidth().height(3.dp))
         }
     }
 }

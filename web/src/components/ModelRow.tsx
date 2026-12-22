@@ -87,9 +87,6 @@ function SizeOption({ pack, state, inUse }: { pack: ModelPack; state: PackState;
           </button>
         )}
       </span>
-      {state.kind === "DOWNLOADING" && (
-        <span className="progress flat"><span style={{ transform: `scaleX(${state.progress})` }} /></span>
-      )}
     </div>
   );
 }
