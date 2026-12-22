@@ -54,19 +54,27 @@ The apps build their look from `design/` and their behaviour from `models/`, so 
 
 ## Run it locally
 
-**Web app** (needs Node 22 and pnpm)
+**Web app** (needs Node 22 and pnpm). Open the address it prints; the small models download on the first visit.
 
-1. In `web/`, run `pnpm install`.
-2. Run `pnpm dev` and open the address it prints.
-3. On first visit the small models download; after that it works offline.
+```sh
+cd web
+pnpm install
+pnpm dev
+```
 
-**Android app** (needs Android Studio, or JDK 17 and the Android SDK)
+**Android app** (needs JDK 17 and the Android SDK, or Android Studio: open `android/` and press Run). To install on a connected phone or emulator running Android 8.0 or newer:
 
-1. Open the `android/` folder in Android Studio.
-2. Pick a phone or emulator running Android 8.0 or newer and press Run.
-3. From a terminal instead: in `android/`, `./gradlew installDebug` puts the app on a connected device.
+```sh
+cd android
+./gradlew installDebug
+```
 
-Tests: `pnpm test` in `web/`, `./gradlew testDebugUnitTest` in `android/`.
+**Tests**
+
+```sh
+(cd web && pnpm test)
+(cd android && ./gradlew testDebugUnitTest)
+```
 
 ## Releases
 
