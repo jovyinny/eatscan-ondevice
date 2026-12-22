@@ -12,6 +12,9 @@ import offlineBolt from "@material-design-icons/svg/round/offline_bolt.svg?raw";
 import camera from "@material-design-icons/svg/round/photo_camera.svg?raw";
 import receipt from "@material-design-icons/svg/round/receipt_long.svg?raw";
 import refresh from "@material-design-icons/svg/round/refresh.svg?raw";
+import kitchen from "@material-design-icons/svg/round/kitchen.svg?raw";
+import restaurant from "@material-design-icons/svg/round/restaurant.svg?raw";
+import water from "@material-design-icons/svg/round/water_drop.svg?raw";
 import warning from "@material-design-icons/svg/round/warning_amber.svg?raw";
 
 /** Material Rounded icons, the same set the Android app uses. */
@@ -31,6 +34,9 @@ const ICONS = {
   receipt,
   refresh,
   warning,
+  kitchen,
+  restaurant,
+  water,
 };
 
 export type IconName = keyof typeof ICONS;

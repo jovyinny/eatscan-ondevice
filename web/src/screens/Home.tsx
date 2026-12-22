@@ -12,6 +12,7 @@ export function Home() {
   const ready = Object.values(states).filter((s) => s.kind === "INSTALLED").length;
   const total = catalog.packs.length;
   const allReady = total > 0 && ready === total;
+  const busy = Object.values(states).some((s) => s.kind === "DOWNLOADING");
   return (
     <div className="page">
       <header className="appbar">
@@ -34,25 +35,28 @@ export function Home() {
             <button
               key={task.id}
               className={`tile tile-${i % 2 ? "amber" : "primary"} reveal`}
-              style={{ "--i": i + 1 } as React.CSSProperties}
+              style={{ "--i": Math.floor(i / 2) + 1 } as React.CSSProperties}
               onClick={() => navigate(`/task/${task.id}`)}
             >
-              <IconBadge icon={task.icon} tone={i % 2 ? "amber" : "primary"} size={44} sharedName={`icon-${task.id}`} />
-              <img src={task.illustration} alt="" className="tile-art" />
+              <span className="tile-top">
+                <IconBadge icon={task.icon} tone={i % 2 ? "amber" : "primary"} size={40} sharedName={`icon-${task.id}`} />
+                <img src={task.illustration} alt="" className="tile-art" />
+              </span>
               <span className="title-medium ellipsis">{task.title}</span>
-              <span className="body-small muted clamp-2">{task.oneLiner}</span>
+              <span className="body-small muted ellipsis">{task.oneLiner}</span>
             </button>
           ))}
         </div>
-        <div className="card row reveal" style={{ "--i": 3 } as React.CSSProperties}>
+        <div className="card row reveal" style={{ "--i": 4 } as React.CSSProperties}>
           <IconBadge icon={allReady ? "offline" : "cloudDownload"} tone="tertiary" size={44} />
           <div className="grow">
-            <div className="title-small">{allReady ? "Offline ready" : "No model yet"}</div>
+            <div className="title-small">{allReady ? "Offline ready" : busy ? "Getting models" : "No model yet"}</div>
             <div className="body-small muted">
               {ready}/{total}
             </div>
           </div>
-          {!allReady && (
+          {busy && <span className="spinner" aria-hidden />}
+          {!allReady && !busy && (
             <button className="btn btn-tonal" onClick={() => navigate("/models")}>
               Get <Icon name="chevron" size={18} />
             </button>

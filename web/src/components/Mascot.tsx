@@ -1,6 +1,6 @@
-export type Mood = "HELLO" | "SCANNING" | "SUCCESS" | "BLURRY" | "TOO_DARK" | "OFFLINE" | "NOT_FOUND";
+export type Mood = "HELLO" | "SCANNING" | "SUCCESS" | "ESTIMATE" | "BLURRY" | "TOO_DARK" | "OFFLINE" | "NOT_FOUND";
 
-export const MOODS: Mood[] = ["HELLO", "SCANNING", "SUCCESS", "BLURRY", "TOO_DARK", "OFFLINE", "NOT_FOUND"];
+export const MOODS: Mood[] = ["HELLO", "SCANNING", "SUCCESS", "ESTIMATE", "BLURRY", "TOO_DARK", "OFFLINE", "NOT_FOUND"];
 
 const ink = "var(--mascot-ink)";
 const line = { stroke: ink, strokeWidth: 2.6, strokeLinecap: "round" as const, fill: "none" };
@@ -26,9 +26,9 @@ const spiral = (cx: number, cy: number) => {
 const sparkle = (x: number, y: number, r: number) =>
   `M${x},${y - r} Q${x},${y} ${x + r},${y} Q${x},${y} ${x},${y + r} Q${x},${y} ${x - r},${y} Q${x},${y} ${x},${y - r}Z`;
 
-function Eyes({ look = false }: { look?: boolean }) {
+function Eyes({ look = false, lookAt = 0 }: { look?: boolean; lookAt?: number }) {
   return (
-    <g className={look ? "m-look" : undefined}>
+    <g className={look ? "m-look" : undefined} transform={lookAt ? `translate(${lookAt} 0)` : undefined}>
       {[41, 59].map((x) => (
         <g key={x} className="m-blink" style={{ transformOrigin: `${x}px 55px` }}>
           <ellipse cx={x} cy={55} rx={3.5} ry={4.5} fill={ink} />
@@ -90,6 +90,13 @@ export function Mascot({ mood, size = 120 }: { mood: Mood; size?: number }) {
             <path d={arcPath(50, 74, 7, 210, 120)} {...line} />
           </>
         )}
+        {mood === "ESTIMATE" && (
+          <>
+            <Eyes lookAt={2} />
+            <path d="M55,45 L64,47" {...line} strokeWidth={2.2} />
+            <path d={arcPath(54, 64, 5, 30, 110)} {...line} />
+          </>
+        )}
         {mood === "NOT_FOUND" && (
           <>
             <Eyes />
@@ -132,6 +139,9 @@ export function Mascot({ mood, size = 120 }: { mood: Mood; size?: number }) {
             <rect x={72} y={21} width={22} height={8} fill="var(--mascot-sky)" fillOpacity={0.25} />
             <line x1={72} y1={14} x2={94} y2={32} stroke="var(--mascot-alert)" strokeWidth={2.6} strokeLinecap="round" />
           </g>
+        )}
+        {mood === "ESTIMATE" && (
+          <path className="m-float" d="M74,17 q4,-4 8,0 q4,4 8,0 M74,25 q4,-4 8,0 q4,4 8,0" fill="none" stroke="var(--mascot-amber)" strokeWidth={3} strokeLinecap="round" />
         )}
         {mood === "NOT_FOUND" && (
           <g className="m-float">
