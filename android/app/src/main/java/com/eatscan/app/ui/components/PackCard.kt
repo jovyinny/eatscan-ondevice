@@ -20,7 +20,6 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
@@ -44,9 +43,9 @@ import com.eatscan.app.models.PackState
 import com.eatscan.app.models.formatSize
 
 private fun DownloadError.message() = when (this) {
-    DownloadError.NETWORK -> "Download stopped. Check your connection and try again."
-    DownloadError.CHECK_FAILED -> "The file didn't match. Try again."
-    DownloadError.NO_SPACE -> "Not enough space on your phone."
+    DownloadError.NETWORK -> "No connection"
+    DownloadError.CHECK_FAILED -> "Bad file"
+    DownloadError.NO_SPACE -> "No space"
 }
 
 @Composable
@@ -78,7 +77,6 @@ fun PackCard(
                     )
                 }
             }
-            Text(pack.summary, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             AnimatedContent(
                 targetState = state,
                 contentKey = { it::class },
@@ -97,7 +95,7 @@ fun PackCard(
                             LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    "Downloading… ${(progress * 100).toInt()}%",
+                                    "${(progress * 100).toInt()}%",
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.weight(1f),
                                 )
@@ -112,7 +110,7 @@ fun PackCard(
                     PackState.Installed -> Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.CheckCircle, null, tint = colors.primary)
                         Spacer(Modifier.width(8.dp))
-                        Text("Ready on this phone", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Text("Ready", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                         OutlinedButton(onClick = onDelete) {
                             Icon(Icons.Rounded.DeleteOutline, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
@@ -121,14 +119,14 @@ fun PackCard(
                     }
                     is PackState.Failed -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.ErrorOutline, null, tint = colors.error)
+                            Mascot(Mood.OFFLINE, size = 56.dp)
                             Spacer(Modifier.width(8.dp))
                             Text(current.error.message(), style = MaterialTheme.typography.bodyMedium, color = colors.error)
                         }
                         Button(onClick = onDownload, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Rounded.Refresh, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Try again")
+                            Text("Retry")
                         }
                     }
                 }

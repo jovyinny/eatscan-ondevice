@@ -42,6 +42,7 @@ import androidx.navigation.compose.rememberNavController
 import com.eatscan.app.models.ModelsViewModel
 import com.eatscan.app.ui.HomeScreen
 import com.eatscan.app.ui.ModelsScreen
+import com.eatscan.app.ui.StatesScreen
 import com.eatscan.app.ui.TaskScreen
 import com.eatscan.app.ui.components.LocalRouteScope
 import com.eatscan.app.ui.components.LocalSharedScope
@@ -117,6 +118,7 @@ class MainActivity : ComponentActivity() {
                                             models,
                                             onTask = { nav.navigate("task/${it.name}") },
                                             onModels = { nav.openTab(Tab.MODELS.route) },
+                                            onStates = { nav.navigate("states") },
                                         )
                                     }
                                 }
@@ -127,6 +129,9 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                                 composable(Tab.MODELS.route) { ModelsScreen(models) }
+                                if (BuildConfig.DEBUG) {
+                                    composable("states") { StatesScreen(onBack = { nav.popBackStack() }) }
+                                }
                             }
                         }
                     }

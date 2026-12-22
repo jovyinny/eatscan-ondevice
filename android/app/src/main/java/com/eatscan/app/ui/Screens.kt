@@ -50,13 +50,6 @@ private fun listPadding(padding: PaddingValues) = PaddingValues(
 )
 
 @Composable
-private fun Hint(text: String) = Text(
-    text,
-    style = MaterialTheme.typography.bodyMedium,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-)
-
-@Composable
 fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = AppPage(task.title, onBack) { padding ->
     val states by models.states.collectAsState()
     val (container, onContainer) = accentFor(task.ordinal)
@@ -76,7 +69,7 @@ fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = Ap
         }
         item {
             Column {
-                StepItem(1, "Get the model", if (ready) StepState.DONE else StepState.CURRENT) {
+                StepItem(1, "Get model", if (ready) StepState.DONE else StepState.CURRENT) {
                     AnimatedVisibility(
                         visible = pack != null && !ready,
                         enter = fadeIn() + expandVertically(),
@@ -91,20 +84,15 @@ fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = Ap
                             )
                         }
                     }
-                    if (ready && pack != null) Hint("${pack.name} is ready on this phone.")
                 }
                 StepItem(2, "Take a photo", if (ready) StepState.CURRENT else StepState.LOCKED) {
-                    Hint(task.photoHint)
-                    Spacer(Modifier.height(12.dp))
                     Button(onClick = {}, enabled = ready, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Rounded.CameraAlt, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Open camera")
+                        Text("Camera")
                     }
                 }
-                StepItem(3, "See the result", StepState.LOCKED, isLast = true) {
-                    Hint(task.resultHint)
-                }
+                StepItem(3, "Result", StepState.LOCKED, isLast = true)
             }
         }
     }
@@ -115,7 +103,6 @@ fun ModelsScreen(models: ModelsViewModel) = AppPage("Models") { padding ->
     val states by models.states.collectAsState()
     LazyColumn(contentPadding = listPadding(padding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { Hero(R.drawable.ill_models, MaterialTheme.colorScheme.tertiaryContainer) }
-        item { Hint("Models run on your phone, so scans work offline and photos never leave it.") }
         items(models.catalog.packs, key = { it.id }) { pack ->
             PackCard(
                 pack,

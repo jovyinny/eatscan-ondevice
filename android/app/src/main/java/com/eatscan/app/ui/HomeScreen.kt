@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -52,17 +53,25 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.eatscan.app.BuildConfig
 import com.eatscan.app.R
 import com.eatscan.app.ScanTask
 import com.eatscan.app.models.ModelsViewModel
 import com.eatscan.app.models.PackState
 import com.eatscan.app.ui.components.IconBadge
+import com.eatscan.app.ui.components.Mascot
+import com.eatscan.app.ui.components.Mood
 import com.eatscan.app.ui.components.shared
 import com.eatscan.app.ui.theme.accentFor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(models: ModelsViewModel, onTask: (ScanTask) -> Unit, onModels: () -> Unit) {
+fun HomeScreen(
+    models: ModelsViewModel,
+    onTask: (ScanTask) -> Unit,
+    onModels: () -> Unit,
+    onStates: () -> Unit,
+) {
     var shown by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
     val colors = MaterialTheme.colorScheme
@@ -75,7 +84,10 @@ fun HomeScreen(models: ModelsViewModel, onTask: (ScanTask) -> Unit, onModels: ()
         topBar = {
             TopAppBar(
                 title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = if (BuildConfig.DEBUG) Modifier.clickable(onClick = onStates) else Modifier,
+                    ) {
                         Image(
                             painterResource(R.drawable.ic_logo),
                             contentDescription = null,
@@ -102,14 +114,9 @@ fun HomeScreen(models: ModelsViewModel, onTask: (ScanTask) -> Unit, onModels: ()
         ) {
             item {
                 Reveal(shown, 0) {
-                    Column(Modifier.padding(horizontal = 4.dp)) {
-                        Text("What are we scanning?", style = MaterialTheme.typography.headlineSmall)
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            "Point your camera at a label. Everything runs on your phone.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.onSurfaceVariant,
-                        )
+                    Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Scan", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                        Mascot(Mood.HELLO, size = 84.dp)
                     }
                 }
             }
@@ -178,15 +185,8 @@ private fun OfflineCard(ready: Int, total: Int, onModels: () -> Unit) {
             )
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(
-                    if (allReady) "Ready to scan offline" else "Get a model to start",
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(
-                    "$ready of $total downloaded",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
+                Text(if (allReady) "Offline ready" else "No model yet", style = MaterialTheme.typography.titleSmall)
+                Text("$ready/$total", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
             if (!allReady) FilledTonalButton(onClick = onModels) { Text("Get") }
         }
