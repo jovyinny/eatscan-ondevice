@@ -5,10 +5,10 @@ Point your phone at food or a label and get a plain answer: how long until it ex
 Everything runs on the device. Photos never leave the phone or browser, and after the first model download the app works offline.
 
 <p>
-  <img src="docs/screens/home.png" width="200" alt="Home">
-  <img src="docs/screens/nutrition.png" width="200" alt="Nutrition result">
-  <img src="docs/screens/storage.png" width="200" alt="Storage details">
-  <img src="docs/screens/home-dark.png" width="200" alt="Home in dark mode">
+  <img src="docs/screens/home.png" width="190" alt="Home">
+  <img src="docs/screens/ingredients.png" width="190" alt="Ingredients result">
+  <img src="docs/screens/nutrition.png" width="190" alt="Nutrition result">
+  <img src="docs/screens/storage.png" width="190" alt="Storage details">
 </p>
 
 ## What it checks
@@ -20,14 +20,6 @@ Everything runs on the device. Photos never leave the phone or browser, and afte
 | Water | pH and minerals from a bottle label, flagged against drinking water limits |
 | Nutrition | The foods on a plate, with an estimate of calories, protein, carbs and fat |
 | Storage | Where to keep each food and for how many days |
-
-<p>
-  <img src="docs/screens/expiry.png" width="160" alt="Expiry result">
-  <img src="docs/screens/ingredients.png" width="160" alt="Ingredients result">
-  <img src="docs/screens/water.png" width="160" alt="Water result">
-  <img src="docs/screens/storage-result.png" width="160" alt="Storage result">
-  <img src="docs/screens/models.png" width="160" alt="Models page">
-</p>
 
 Every scan follows the same three steps: **Photo, AI checks, Result**. A blurry or dark photo is cleaned up first; the app only asks for a retake when that fails.
 
@@ -60,11 +52,21 @@ Downloads are checked against a SHA-256 hash before use.
 
 The apps build their look from `design/` and their behaviour from `models/`, so a change there reaches both.
 
-## Run it
+## Run it locally
 
-**Web:** Node 22 and pnpm. From `web/`, install and start the dev server with `pnpm install` and `pnpm dev`. See [web/README.md](web/README.md).
+**Web app** (needs Node 22 and pnpm)
 
-**Android:** Open `android/` in Android Studio and run the `app` configuration, or build from the command line with `./gradlew assembleDebug`. Needs JDK 17 and Android 8.0 or newer on the device.
+1. In `web/`, run `pnpm install`.
+2. Run `pnpm dev` and open the address it prints.
+3. On first visit the small models download; after that it works offline.
+
+**Android app** (needs Android Studio, or JDK 17 and the Android SDK)
+
+1. Open the `android/` folder in Android Studio.
+2. Pick a phone or emulator running Android 8.0 or newer and press Run.
+3. From a terminal instead: in `android/`, `./gradlew installDebug` puts the app on a connected device.
+
+Tests: `pnpm test` in `web/`, `./gradlew testDebugUnitTest` in `android/`.
 
 ## Releases
 
