@@ -72,8 +72,8 @@ cd android
 **Tests**
 
 ```sh
-cd web && pnpm test
-cd android && ./gradlew testDebugUnitTest
+(cd web && pnpm test)
+(cd android && ./gradlew testDebugUnitTest)
 ```
 
 ## Releases
