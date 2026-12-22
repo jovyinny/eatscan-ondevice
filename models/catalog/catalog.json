@@ -39,7 +39,8 @@
         }
       ],
       "family": "text-reader",
-      "tier": "SMALL"
+      "tier": "SMALL",
+      "perk": "Fast, English"
     },
     {
       "id": "text-reader-latin-m",
@@ -73,7 +74,8 @@
           "sha256": "3c0a8a79b612653c25f765271714f71281e4e955962c153e272b7b8c1d2b13ff",
           "size": 1634
         }
-      ]
+      ],
+      "perk": "Sharper, more languages"
     },
     {
       "id": "food-finder",
@@ -94,7 +96,8 @@
         }
       ],
       "family": "food-finder",
-      "tier": "SMALL"
+      "tier": "SMALL",
+      "perk": "Fast, common foods"
     },
     {
       "id": "food-finder-m",
@@ -115,7 +118,8 @@
           "sha256": "58744f876fbfe4c5beb52c2421b29028da824f8eb93932440cdd2ccbba2bdac2",
           "size": 19040166
         }
-      ]
+      ],
+      "perk": "More and smaller foods"
     }
   ]
 }
