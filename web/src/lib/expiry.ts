@@ -5,7 +5,8 @@ export type ExpiryRules = typeof rulesJson;
 export const expiryRules: ExpiryRules = rulesJson;
 
 export type ExpiryStatus = "GOOD" | "SOON" | "EXPIRED" | "NOT_FOUND";
-export type MarkKind = "EXPIRY" | "MADE" | "OTHER";
+/** What a marked span is; the UI colours the strong kinds by the result. */
+export type MarkKind = "EXPIRY" | "MADE" | "OTHER" | "ALLERGEN" | "MAY" | "VALUE";
 
 /** A date span in one read line. */
 export interface Mark {
