@@ -11,6 +11,31 @@ Only open weights. Permissive licenses (Apache-2.0, MIT, BSD) come first. Ultral
 | text-reader-en (PP-OCRv3 det + rec) | Expiry, ingredients, water | Apache-2.0 | 11 MB |
 | food-finder (YOLO11n, COCO) | Nutrition estimate, storage | AGPL-3.0 | 5 MB |
 
+## Release gate
+
+A model enters the catalog only when it beats the current pack on our test sets and stays under 1.5 s p90 on a 2 GB reference phone.
+
+| Task | Test set | Metrics |
+| --- | --- | --- |
+| Expiry, ingredients, water (OCR) | 50 photos each in English, French, Arabic and Swahili, including dot-matrix dates | CER, date-parse exact match (target 90%), latency |
+| Nutrition (meal estimate) | 50 photos per dish for the top 15 African dishes, split by source | top-1, top-5, confusion matrix, calibration for "not sure" |
+| Storage (food items) | 50 market photos: cassava, plantain, yam, mango, tomato, onion, okra, avocado, kale | mAP50, per-class recall |
+| Barcodes | 50 local products | decode rate, database hit rate |
+
+The rules after the model are where we win: dot joining and CLAHE before OCR for inkjet dates, then date parsing with validation, allergen and pH rules, and an honest "not sure" when confidence is low.
+
+## Next up, for Africa
+
+| Model | Task | License | Size | Status |
+| --- | --- | --- | --- | --- |
+| PP-OCRv5 latin rec (monkt/paddleocr-onnx @ 7b02d0a) | English, French, Portuguese, Swahili text | Apache-2.0 | 8 MB | URL and CORS checked, needs the gate |
+| PP-OCRv5 arabic rec (same repo) | North African labels | Apache-2.0 | 9 MB | URL checked, optional pack |
+| MobileNetV4-conv-small fine-tuned | African dishes (KenyanFood13, Nigerian sets) | Apache-2.0, dataset licenses to confirm | 4 MB int8 | To train |
+| YOLO11n fine-tuned | African market produce | AGPL-3.0 | 6 MB | To train |
+| zxing-cpp / zxing-wasm | Barcodes, with Open Food Facts (ODbL) | Apache-2.0 | <1 MB | Library |
+
+Gaps: no open Amharic OCR model. The FAO West Africa and Kenya food composition tables are the best nutrition source, but FAO terms need permission for commercial use. Open Food Facts coverage is thin outside South and North Africa.
+
 ## Candidates
 
 | Model | Task | License | Size | Notes |
