@@ -2,12 +2,12 @@
   <path d="M120,148C64,152 28,128 34,88C40,46 82,18 132,20C184,22 214,56 206,96C198,134 168,146 120,148Z" fill="#CFF5DD" />
   <path d="M84,52L104,36H140L156,52V132A6,6 0 0 1 150,138H90A6,6 0 0 1 84,132Z" fill="#FFFFFF" />
   <path d="M104,36H140L156,52H84Z" fill="#E7F1EA" />
-  <path d="M84,70H156V96H84Z" fill="#1B6C46" />
+  <path d="M84,70H156V96H84Z" fill="#2F6B4F" />
   <path d="M100,79C108,77 112,82 110,89C106,91 100,89 99,85C98,82 99,80 100,79Z" fill="#B8F5CF" />
   <path d="M118,80h28v4h-28zM118,88h18v3h-18z" fill="#FFFFFF" />
-  <path d="M146,96h44a8,8 0 0 1 8,8v28a8,8 0 0 1 -8,8h-44a8,8 0 0 1 -8,-8v-28a8,8 0 0 1 8,-8z" fill="#FFFFFF" stroke="#1B6C46" stroke-width="3" />
+  <path d="M146,96h44a8,8 0 0 1 8,8v28a8,8 0 0 1 -8,8h-44a8,8 0 0 1 -8,-8v-28a8,8 0 0 1 8,-8z" fill="#FFFFFF" stroke="#2F6B4F" stroke-width="3" />
   <path d="M138,104a8,8 0 0 1 8,-8h44a8,8 0 0 1 8,8v4h-60z" fill="#FFB547" />
-  <path d="M158,124l8,7l14,-14" fill="none" stroke="#1B6C46" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M158,124l8,7l14,-14" fill="none" stroke="#2F6B4F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
   <path d="M58,46l3,7l7,3l-7,3l-3,7l-3,-7l-7,-3l7,-3z" fill="#FFB547" />
   <path d="M196,40l2,5l5,2l-5,2l-2,5l-2,-5l-5,-2l5,-2z" fill="#8AD5A8" />
 </svg>
