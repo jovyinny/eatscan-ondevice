@@ -3,6 +3,7 @@ import { packFor } from "../lib/catalog";
 import { download, useModels } from "../lib/models";
 import type { ScanTask } from "../lib/tasks";
 import { Icon } from "../components/Icon";
+import { FlowStrip } from "../components/FlowStrip";
 import { ModelAlert } from "../components/ModelAlert";
 import { AppPage, Hero, IconBadge, Step } from "../components/Ui";
 
@@ -21,6 +22,7 @@ export function Task({ task, index }: { task: ScanTask; index: number }) {
           <IconBadge icon={task.icon} tone={tone} size={56} sharedName={`icon-${task.id}`} />
         </span>
       </div>
+      <FlowStrip />
       <div>
         <Step n={1} title="Get model" state={ready ? "DONE" : "CURRENT"}>
           {!ready && <ModelAlert state={state} onGet={() => pack && download(pack)} />}

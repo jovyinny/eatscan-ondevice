@@ -15,6 +15,14 @@ import refresh from "@material-design-icons/svg/round/refresh.svg?raw";
 import kitchen from "@material-design-icons/svg/round/kitchen.svg?raw";
 import restaurant from "@material-design-icons/svg/round/restaurant.svg?raw";
 import water from "@material-design-icons/svg/round/water_drop.svg?raw";
+import textFields from "@material-design-icons/svg/round/text_fields.svg?raw";
+import focus from "@material-design-icons/svg/round/center_focus_weak.svg?raw";
+import photo from "@material-design-icons/svg/round/photo_camera.svg?raw";
+import tune from "@material-design-icons/svg/round/tune.svg?raw";
+import docScan from "@material-design-icons/svg/round/document_scanner.svg?raw";
+import factCheck from "@material-design-icons/svg/round/fact_check.svg?raw";
+import lightbulb from "@material-design-icons/svg/round/lightbulb.svg?raw";
+import checkCircle from "@material-design-icons/svg/round/check_circle.svg?raw";
 import warning from "@material-design-icons/svg/round/warning_amber.svg?raw";
 
 /** Material Rounded icons, the same set the Android app uses. */
@@ -34,6 +42,14 @@ const ICONS = {
   receipt,
   refresh,
   warning,
+  textFields,
+  focus,
+  photo,
+  tune,
+  docScan,
+  factCheck,
+  lightbulb,
+  checkCircle,
   kitchen,
   restaurant,
   water,

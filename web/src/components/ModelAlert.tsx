@@ -1,5 +1,5 @@
 import type { PackState } from "../lib/models";
-import { ERROR_TEXT } from "./PackCard";
+import { ERROR_TEXT } from "./ModelRow";
 import { Icon } from "./Icon";
 import { Mascot } from "./Mascot";
 

@@ -121,6 +121,56 @@ h1, h3, p { margin: 0; }
 .nav-item.active { color: var(--on-surface); }
 .nav-item.active .nav-pill { background: var(--secondary-container); color: var(--on-secondary-container); }
 
+/* Models list */
+.summary { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 20px; border-radius: var(--radius-large); background: color-mix(in srgb, var(--tertiary-container) 55%, var(--background)); }
+.summary img { height: 72px; }
+.group { background: var(--surface-container-low); border-radius: var(--radius-large); overflow: hidden; }
+.model-row { padding: 14px 8px 14px 16px; }
+.model-row { position: relative; }
+.model-row + .model-row::before { content: ""; position: absolute; top: 0; left: 74px; right: 0; height: 1px; background: var(--surface-container); }
+.model-info { display: flex; flex-direction: column; gap: 4px; }
+.row.tight { gap: 8px; }
+.tag { font-size: 11px; font-weight: 500; padding: 2px 6px; border-radius: 6px; background: var(--secondary-container); color: var(--on-secondary-container); flex: none; }
+.task-dots { display: flex; gap: 4px; }
+.task-dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; }
+.icon-btn { margin-left: 0; color: var(--on-surface-variant); }
+.icon-btn.tonal { background: var(--secondary-container); color: var(--on-secondary-container); width: 40px; height: 40px; }
+.icon-btn.ring { background: conic-gradient(var(--primary) calc(var(--p) * 360deg), var(--primary-container) 0); color: var(--on-surface); width: 34px; height: 34px; margin: 7px; position: relative; }
+.icon-btn.ring::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--surface-container-low); }
+.icon-btn.ring .icon { position: relative; }
+.progress.flat { margin: 10px 0 -14px -16px; border-radius: 0; height: 3px; }
+.swap-pop { display: inline-flex; animation: pop-in 220ms cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes pop-in { from { opacity: 0; transform: scale(.8); } }
+
+/* Flow strip: Sprout hops Photo > Check > Scan > Rules > Tips */
+.flow { padding: 0 28px 22px; }
+.flow-lane { position: relative; height: 54px; }
+.flow-sprout { position: absolute; bottom: 0; transform: translateX(-50%); transition: left var(--hop) cubic-bezier(.3, .7, .4, 1); }
+.flow-hop { transform-origin: 50% 100%; animation: hop var(--hop) linear; }
+@keyframes hop {
+  0% { transform: translateY(0) scale(1.1, .86); }
+  15% { transform: translateY(-8px) scale(.94, 1.08); }
+  50% { transform: translateY(-22px) scale(.97, 1.04); }
+  85% { transform: translateY(-4px) scale(1, 1); }
+  92% { transform: translateY(0) scale(1.18, .8); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+.flow-sprout > div:not(.flow-hop) { animation: none; }
+.flow-track { position: relative; height: 40px; }
+.flow-track::before, .flow-fill { content: ""; position: absolute; left: 0; top: 17px; height: 6px; border-radius: 3px; }
+.flow-track::before { right: 0; background: var(--surface-container); }
+.flow-fill { background: var(--primary); transition: width var(--hop) cubic-bezier(.3, .7, .4, 1); }
+.flow-node {
+  position: absolute; top: 0; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface-container); color: var(--on-surface-variant);
+  transition: background 200ms, color 200ms, transform 420ms cubic-bezier(.34, 1.8, .5, 1);
+}
+.flow-node.on { background: var(--primary-container); color: var(--on-primary-container); }
+.flow-node.on.amber { background: var(--amber-container); color: var(--amber-content); }
+.flow-node.now { transform: scale(1.18); }
+.flow-label { position: absolute; top: 46px; font-size: 11px; font-weight: 500; color: var(--on-surface-variant); white-space: nowrap; }
+.flow-node.on .flow-label { color: var(--on-surface); }
+
 /* Staggered entrance, like the Android home */
 .reveal { animation: reveal 300ms ease-out both; animation-delay: calc(var(--i, 0) * 60ms); }
 @keyframes reveal { from { opacity: 0; transform: translateY(20%); } }
