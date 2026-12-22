@@ -71,7 +71,7 @@ private val PackKind.icon get() = when (this) {
     PackKind.FOOD -> Icons.Rounded.CenterFocusWeak
 }
 
-private val Tier.label get() = when (this) {
+val Tier.label get() = when (this) {
     Tier.SMALL -> "Small"
     Tier.MEDIUM -> "Medium"
 }

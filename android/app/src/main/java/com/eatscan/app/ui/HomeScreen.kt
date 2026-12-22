@@ -64,6 +64,7 @@ import com.eatscan.app.ui.components.Mascot
 import com.eatscan.app.ui.components.Mood
 import com.eatscan.app.ui.components.shared
 import com.eatscan.app.ui.theme.accentFor
+import com.eatscan.app.ui.components.label
 import com.eatscan.app.ui.theme.ThemeMode
 import com.eatscan.app.ui.theme.LocalThemeChoice
 import androidx.compose.material3.IconButton
@@ -87,6 +88,12 @@ fun HomeScreen(
     val families = models.catalog.families
     val ready = families.count { f -> f.any { states[it.id] == PackState.Installed } }
     val busy = states.values.any { it is PackState.Downloading }
+    val chosen by models.chosen.collectAsState()
+    // Which size each model runs on, so the card says more than a count.
+    val sizes = remember(states, chosen) {
+        families.mapNotNull { f -> models.inUse(f).takeIf { states[it.id] == PackState.Installed }?.let { "${it.name}: ${it.tier.label}" } }
+            .joinToString("  ·  ")
+    }
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
 
     Scaffold(
@@ -162,7 +169,7 @@ fun HomeScreen(
                 }
             }
             item {
-                Reveal(shown, 4) { OfflineCard(ready, families.size, busy, onModels) }
+                Reveal(shown, 4) { OfflineCard(ready, families.size, sizes, busy, onModels) }
             }
         }
     }
@@ -200,7 +207,7 @@ private fun TaskTile(task: ScanTask, container: Color, onContainer: Color, onCli
 }
 
 @Composable
-private fun OfflineCard(ready: Int, total: Int, busy: Boolean, onModels: () -> Unit) {
+private fun OfflineCard(ready: Int, total: Int, sizes: String, busy: Boolean, onModels: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val allReady = ready == total && total > 0
     Card(
@@ -223,7 +230,7 @@ private fun OfflineCard(ready: Int, total: Int, busy: Boolean, onModels: () -> U
                     },
                     style = MaterialTheme.typography.titleSmall,
                 )
-                Text("$ready/$total", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                Text(if (allReady) sizes else "$ready/$total", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
             if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
             else if (!allReady) FilledTonalButton(onClick = onModels) { Text("Get") }
