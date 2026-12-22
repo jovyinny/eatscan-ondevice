@@ -23,6 +23,7 @@ import docScan from "@material-design-icons/svg/round/document_scanner.svg?raw";
 import factCheck from "@material-design-icons/svg/round/fact_check.svg?raw";
 import lightbulb from "@material-design-icons/svg/round/lightbulb.svg?raw";
 import checkCircle from "@material-design-icons/svg/round/check_circle.svg?raw";
+import gallery from "@material-design-icons/svg/round/photo_library.svg?raw";
 import warning from "@material-design-icons/svg/round/warning_amber.svg?raw";
 
 /** Material Rounded icons, the same set the Android app uses. */
@@ -42,6 +43,7 @@ const ICONS = {
   receipt,
   refresh,
   warning,
+  gallery,
   textFields,
   focus,
   photo,

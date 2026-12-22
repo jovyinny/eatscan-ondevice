@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "./Icon";
 import { Mascot, type Mood } from "./Mascot";
 
@@ -15,33 +15,58 @@ const HOP_MS = 440;
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Sprout hops through the scan flow: arcs between stages, squashes on landing, cheers at the end. */
-export function FlowStrip() {
+/** Where the real scan is: a stage index (0 Photo .. 4 Tips) and how Sprout feels there. */
+export interface FlowLive {
+  stage: number;
+  mood: Mood;
+}
+
+export const STAGE_CHECK = 1;
+export const STAGE_SCAN = 2;
+
+/**
+ * Sprout hops through the scan flow: arcs between stages, squashes on landing.
+ * With no live state it plays the demo loop; with one it follows the real work.
+ */
+export function FlowStrip({ live }: { live?: FlowLive | null }) {
   const [at, setAt] = useState(0);
   const [hop, setHop] = useState(0);
   const [mood, setMood] = useState<Mood>("HELLO");
+  const atRef = useRef(0);
+  const liveStage = live?.stage;
+  const liveMood = live?.mood;
 
   useEffect(() => {
     let alive = true;
+    const hopTo = async (i: number) => {
+      setHop((h) => h + 1);
+      setAt(i);
+      atRef.current = i;
+      await wait(HOP_MS);
+    };
     (async () => {
+      if (liveStage !== undefined && liveMood) {
+        while (alive && atRef.current !== liveStage) await hopTo(atRef.current + (liveStage > atRef.current ? 1 : -1));
+        if (alive) setMood(liveMood);
+        return;
+      }
       while (alive) {
         setAt(0);
+        atRef.current = 0;
         setMood("HELLO");
         await wait(900);
         for (let i = 1; i < STAGES.length && alive; i++) {
-          const stage = STAGES[i];
-          setHop((h) => h + 1);
-          setAt(i);
-          await wait(HOP_MS);
-          setMood(stage.mood);
-          await wait(stage.linger);
+          await hopTo(i);
+          if (!alive) break;
+          setMood(STAGES[i].mood);
+          await wait(STAGES[i].linger);
         }
       }
     })();
     return () => {
       alive = false;
     };
-  }, []);
+  }, [liveStage, liveMood]);
 
   const pct = (i: number) => `${(i / (STAGES.length - 1)) * 100}%`;
   return (

@@ -1,10 +1,10 @@
-import { useRef } from "react";
+import { useState } from "react";
 import { packFor } from "../lib/catalog";
 import { download, useModels } from "../lib/models";
 import type { ScanTask } from "../lib/tasks";
-import { Icon } from "../components/Icon";
-import { FlowStrip } from "../components/FlowStrip";
+import { FlowStrip, STAGE_CHECK, STAGE_SCAN, type FlowLive } from "../components/FlowStrip";
 import { ModelAlert } from "../components/ModelAlert";
+import { moodFor, PhotoStep, type PhotoState } from "../components/PhotoStep";
 import { AppPage, Hero, IconBadge, Step } from "../components/Ui";
 
 export function Task({ task, index }: { task: ScanTask; index: number }) {
@@ -13,7 +13,8 @@ export function Task({ task, index }: { task: ScanTask; index: number }) {
   const state = pack ? states[pack.id] : undefined;
   const ready = state?.kind === "INSTALLED";
   const tone = index % 2 ? "amber" : "primary";
-  const camera = useRef<HTMLInputElement>(null);
+  const [photo, setPhoto] = useState<PhotoState>({ kind: "EMPTY" });
+  const good = photo.kind === "CHECKED" && !photo.photo.quality.retake;
   return (
     <AppPage title={task.title} withBack>
       <div className="hero-wrap">
@@ -22,19 +23,24 @@ export function Task({ task, index }: { task: ScanTask; index: number }) {
           <IconBadge icon={task.icon} tone={tone} size={56} sharedName={`icon-${task.id}`} />
         </span>
       </div>
-      <FlowStrip />
+      <FlowStrip live={liveFor(photo)} />
       <div>
-        <Step n={1} title="Get model" state={ready ? "DONE" : "CURRENT"}>
+        <Step n={1} title="Check AI" state={ready ? "DONE" : "CURRENT"}>
           {!ready && <ModelAlert state={state} onGet={() => pack && download(pack)} />}
         </Step>
-        <Step n={2} title="Photo" state={ready ? "CURRENT" : "LOCKED"}>
-          <input ref={camera} type="file" accept="image/*" capture="environment" hidden />
-          <button className="btn btn-filled wide" disabled={!ready} onClick={() => camera.current?.click()}>
-            <Icon name="camera" size={18} /> Camera
-          </button>
+        <Step n={2} title="Photo" state={!ready ? "LOCKED" : good ? "DONE" : "CURRENT"}>
+          <PhotoStep enabled={ready} state={photo} onState={setPhoto} />
         </Step>
         <Step n={3} title="Result" state="LOCKED" last />
       </div>
     </AppPage>
   );
+}
+
+function liveFor(photo: PhotoState): FlowLive | null {
+  if (photo.kind === "EMPTY") return null;
+  if (photo.kind === "CHECKING") return { stage: STAGE_CHECK, mood: "SCANNING" };
+  return photo.photo.quality.retake
+    ? { stage: STAGE_CHECK, mood: moodFor(photo.photo) }
+    : { stage: STAGE_SCAN, mood: "HELLO" };
 }

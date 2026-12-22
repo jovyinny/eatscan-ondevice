@@ -1,6 +1,6 @@
-export type Mood = "HELLO" | "SCANNING" | "SUCCESS" | "ESTIMATE" | "BLURRY" | "TOO_DARK" | "OFFLINE" | "NOT_FOUND";
+export type Mood = "HELLO" | "SCANNING" | "SUCCESS" | "ESTIMATE" | "BLURRY" | "TOO_DARK" | "GLARE" | "OFFLINE" | "NOT_FOUND";
 
-export const MOODS: Mood[] = ["HELLO", "SCANNING", "SUCCESS", "ESTIMATE", "BLURRY", "TOO_DARK", "OFFLINE", "NOT_FOUND"];
+export const MOODS: Mood[] = ["HELLO", "SCANNING", "SUCCESS", "ESTIMATE", "BLURRY", "TOO_DARK", "GLARE", "OFFLINE", "NOT_FOUND"];
 
 const ink = "var(--mascot-ink)";
 const line = { stroke: ink, strokeWidth: 2.6, strokeLinecap: "round" as const, fill: "none" };
@@ -90,6 +90,12 @@ export function Mascot({ mood, size = 120 }: { mood: Mood; size?: number }) {
             <path d={arcPath(50, 74, 7, 210, 120)} {...line} />
           </>
         )}
+        {mood === "GLARE" && (
+          <>
+            <path d="M36,52 L44,55.5 L36,59 M64,52 L56,55.5 L64,59" {...line} />
+            <path d="M45,68 H55" {...line} />
+          </>
+        )}
         {mood === "ESTIMATE" && (
           <>
             <Eyes lookAt={2} />
@@ -138,6 +144,16 @@ export function Mascot({ mood, size = 120 }: { mood: Mood; size?: number }) {
             <circle cx={86} cy={22} r={9} fill="var(--mascot-sky)" fillOpacity={0.25} />
             <rect x={72} y={21} width={22} height={8} fill="var(--mascot-sky)" fillOpacity={0.25} />
             <line x1={72} y1={14} x2={94} y2={32} stroke="var(--mascot-alert)" strokeWidth={2.6} strokeLinecap="round" />
+          </g>
+        )}
+        {mood === "GLARE" && (
+          <g>
+            <circle cx={82} cy={20} r={7} fill="var(--mascot-amber)" />
+            <g className="m-spin" style={{ transformOrigin: "82px 20px" }}>
+              {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+                <line key={a} x1={82} y1={8} x2={82} y2={4} stroke="var(--mascot-amber)" strokeWidth={2.4} strokeLinecap="round" transform={`rotate(${a} 82 20)`} />
+              ))}
+            </g>
           </g>
         )}
         {mood === "ESTIMATE" && (
