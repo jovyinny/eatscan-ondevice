@@ -8,11 +8,14 @@ import kotlin.math.roundToInt
 enum class Tone { GOOD, WARN, BAD, INFO, NONE }
 
 /** One found item: a short chip, the text, and a quiet note such as a count or a unit. */
-data class Row(val chip: String, val text: String, val note: String = "", val strong: Boolean = true)
+/** [sub] is a quieter second line under the text; an empty [chip] leaves the chip out. */
+data class Row(val chip: String, val text: String, val note: String = "", val strong: Boolean = true, val sub: String = "")
 
 data class Verdict(val tone: Tone, val headline: String, val detail: String, val rows: List<Row>)
 
 private val DATE = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
+
+private fun days(n: Int) = if (n == 1) "1 day" else "$n days"
 
 private fun num(v: Double) = if (v == v.roundToInt().toDouble()) v.roundToInt().toString() else v.toString()
 
@@ -98,7 +101,7 @@ fun verdictOf(r: FoodResult, storage: Boolean): Verdict {
             Tone.INFO,
             if (r.items.size == 1) r.items[0].food.name else "${r.items.size} foods",
             if (soonest == 1) "Use within a day" else "Use within $soonest days",
-            r.items.sortedBy { it.food.days }.map { Row(it.food.name, it.food.keep, "${it.food.days} d", strong = false) },
+            r.items.sortedBy { it.food.days }.map { Row("", it.food.name, days(it.food.days), strong = false, sub = it.food.keep) },
         )
     } else {
         Verdict(

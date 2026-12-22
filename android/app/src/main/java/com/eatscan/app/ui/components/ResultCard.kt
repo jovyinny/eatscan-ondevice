@@ -172,7 +172,7 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
 @Composable
 private fun FoundList(rows: List<Row>, tone: Tone, neutral: Tone) {
     if (rows.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(if (rows.any { it.sub.isNotEmpty() }) 14.dp else 8.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
         rows.forEach { FoundRow(it, if (it.strong) tone else neutral) }
     }
 }
@@ -181,7 +181,7 @@ private fun FoundList(rows: List<Row>, tone: Tone, neutral: Tone) {
 @Composable
 private fun FoundRow(row: Row, tone: Tone) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
+        if (row.chip.isNotEmpty()) Text(
             row.chip,
             style = MaterialTheme.typography.labelMedium,
             color = tone.ink,
@@ -191,11 +191,24 @@ private fun FoundRow(row: Row, tone: Tone) {
                 .padding(horizontal = 8.dp, vertical = 4.dp),
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.width(12.dp))
-        Text(row.text, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (row.chip.isNotEmpty()) Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(row.text, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (row.sub.isNotEmpty()) {
+                Text(row.sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         if (row.note.isNotEmpty()) {
             Spacer(Modifier.width(8.dp))
-            Text(row.note, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            // A row with a second line gets its note as a small pill so it reads as a value, not as text.
+            if (row.sub.isNotEmpty()) {
+                Text(
+                    row.note, style = MaterialTheme.typography.labelLarge, color = tone.ink, maxLines = 1,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(tone.fill).padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+            } else {
+                Text(row.note, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            }
         }
     }
 }

@@ -286,3 +286,7 @@ mark { background: var(--surface-container-high, var(--surface-container)); colo
 .appbar-title { margin: 0; font-size: 24px; line-height: 32px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .appbar:not(:has(.icon-btn)) .appbar-title { padding-left: 4px; }
 .wrap { overflow-wrap: anywhere; }
+.found-list.roomy { gap: 14px; }
+.found-sub { display: block; font-size: 14px; line-height: 20px; margin-top: 2px; }
+/* A row with a second line gets its note as a small pill so it reads as a value. */
+.note-pill { flex: none; padding: 4px 10px; border-radius: 8px; font-size: 14px; font-weight: 500; background: var(--surface-container-highest, var(--surface-container)); color: var(--on-surface); }

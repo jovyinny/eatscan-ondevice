@@ -13,6 +13,8 @@ export interface Row {
   text: string;
   note: string;
   strong: boolean;
+  /** A quieter second line under the text. */
+  sub?: string;
 }
 
 export interface Verdict {
@@ -23,6 +25,7 @@ export interface Verdict {
 }
 
 const row = (chip: string, text: string, note = "", strong = true): Row => ({ chip, text, note, strong });
+const days = (n: number) => (n === 1 ? "1 day" : `${n} days`);
 const num = (v: number) => String(Math.round(v * 100) / 100);
 const formatDate = (iso: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -88,7 +91,7 @@ export function foodVerdict(r: FoodResult, storage: boolean): Verdict {
       tone: "INFO",
       headline: r.items.length === 1 ? r.items[0].food.name : `${r.items.length} foods`,
       detail: soonest === 1 ? "Use within a day" : `Use within ${soonest} days`,
-      rows: [...r.items].sort((a, b) => a.food.days - b.food.days).map((i) => row(i.food.name, i.food.keep, `${i.food.days} d`, false)),
+      rows: [...r.items].sort((a, b) => a.food.days - b.food.days).map((i) => ({ ...row("", i.food.name, days(i.food.days), false), sub: i.food.keep })),
     };
   }
   return {

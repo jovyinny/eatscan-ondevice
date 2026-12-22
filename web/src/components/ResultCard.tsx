@@ -79,12 +79,15 @@ export function ResultCard({ photo, output }: { photo: CheckedPhoto; output: Sca
 function FoundList({ rows }: { rows: Row[] }) {
   if (!rows.length) return null;
   return (
-    <div className="found-list">
+    <div className={`found-list ${rows.some((r) => r.sub) ? "roomy" : ""}`}>
       {rows.map((r, i) => (
         <div className="found-row" key={i}>
-          <span className={`chip ${r.strong ? "lit" : ""}`}>{r.chip}</span>
-          <span className="title-medium grow wrap">{r.text}</span>
-          {r.note && <span className="muted label">{r.note}</span>}
+          {r.chip && <span className={`chip ${r.strong ? "lit" : ""}`}>{r.chip}</span>}
+          <span className="grow wrap">
+            <span className="title-medium">{r.text}</span>
+            {r.sub && <span className="body-medium muted found-sub">{r.sub}</span>}
+          </span>
+          {r.note && <span className={r.sub ? "note-pill" : "muted label"}>{r.note}</span>}
         </div>
       ))}
     </div>
