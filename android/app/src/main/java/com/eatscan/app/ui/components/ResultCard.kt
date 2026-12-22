@@ -249,7 +249,7 @@ private fun AnnotatedPhoto(photo: CheckedPhoto, outlines: List<Outline>, strong:
             val dx = (size.width - bmp.width * s) / 2
             val dy = (size.height - bmp.height * s) / 2
             if (fade > 0f) drawRect(Color.Black.copy(alpha = 0.18f * fade))
-            // Big boxes first, so smaller boxes and their labels stay on top.
+            // Big boxes first, so smaller boxes stay on top.
             val ordered = outlines.sortedByDescending { (it.box[2] - it.box[0]).toLong() * (it.box[3] - it.box[1]) }
             for (o in ordered) {
                 val (l, t, r, b) = o.box
@@ -264,16 +264,22 @@ private fun AnnotatedPhoto(photo: CheckedPhoto, outlines: List<Outline>, strong:
                     // Food boxes are outlines only, with a dark edge so they read on any photo.
                     else drawRoundRect(Color.Black.copy(alpha = 0.35f * fade), tl, sz, CornerRadius(8f), style = Stroke(8f))
                     drawRoundRect(c.copy(alpha = fade), tl, sz, CornerRadius(8f), style = Stroke(5f))
-                    val name = nameOf(o.cls)
-                    if (name != null && food != null) {
-                        val text = measurer.measure(name, labelStyle)
-                        val pad = 6.dp.toPx()
-                        val w = text.size.width + pad * 2
-                        val h = text.size.height + pad / 2
-                        val at = Offset(tl.x.coerceIn(0f, (size.width - w).coerceAtLeast(0f)), tl.y.coerceIn(0f, (size.height - h).coerceAtLeast(0f)))
-                        drawRoundRect(food.copy(alpha = fade), at, Size(w, h), CornerRadius(6.dp.toPx()))
-                        drawText(text, topLeft = at + Offset(pad, pad / 4), alpha = fade)
-                    }
+                }
+            }
+            // Name tags go last so no box covers them.
+            for (o in ordered) {
+                val (l, t) = o.box
+                val tl = Offset(dx + l * s, dy + t * s)
+                val food = colorOf(o.cls)
+                val name = nameOf(o.cls)
+                if (name != null && food != null) {
+                    val text = measurer.measure(name, labelStyle)
+                    val pad = 6.dp.toPx()
+                    val w = text.size.width + pad * 2
+                    val h = text.size.height + pad / 2
+                    val at = Offset(tl.x.coerceIn(0f, (size.width - w).coerceAtLeast(0f)), tl.y.coerceIn(0f, (size.height - h).coerceAtLeast(0f)))
+                    drawRoundRect(food.copy(alpha = fade), at, Size(w, h), CornerRadius(6.dp.toPx()))
+                    drawText(text, topLeft = at + Offset(pad, pad / 4), alpha = fade)
                 }
             }
         }

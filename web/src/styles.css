@@ -248,7 +248,7 @@ h1, h3, p { margin: 0; }
 [data-tone="reading"] .answer { color: var(--on-surface-variant); }
 [data-tone="good"] .answer { background: var(--primary-container); color: var(--on-primary-container); }
 [data-tone="warn"] .answer { background: var(--amber-container); color: var(--amber-content); }
-[data-tone="bad"] .answer { background: #FFDAD6; color: #410002; }
+[data-tone="bad"] .answer { background: var(--error-container); color: var(--on-error-container); }
 [data-tone="info"] .answer { background: var(--tertiary-container); color: var(--on-tertiary-container); }
 [data-tone="none"] .answer { color: var(--on-surface); }
 .progress.indeterminate { height: 4px; margin-top: 10px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--primary) 12%, transparent); }
@@ -259,7 +259,7 @@ h1, h3, p { margin: 0; }
 .chip { min-width: 64px; max-width: 112px; flex: none; text-align: center; padding: 4px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 8px; font-size: 12px; font-weight: 500; background: var(--surface-container); color: var(--on-surface); }
 .chip.lit, mark.lit { background: var(--answer-fill, var(--primary-container)); color: var(--answer-ink, var(--on-primary-container)); }
 [data-tone="warn"] { --answer-fill: var(--amber-container); --answer-ink: var(--amber-content); }
-[data-tone="bad"] { --answer-fill: #FFDAD6; --answer-ink: #410002; }
+[data-tone="bad"] { --answer-fill: var(--error-container); --answer-ink: var(--on-error-container); }
 /* Food boxes sit on busy photos, so they are white. */
 [data-tone="info"] { --answer-fill: var(--tertiary-container); --answer-ink: #FFFFFF; }
 [data-tone="info"] .chip.lit { color: var(--on-tertiary-container); }
@@ -295,3 +295,7 @@ mark { background: var(--surface-container-high, var(--surface-container)); colo
 .box-edge { fill: none; stroke: rgba(0,0,0,.35); stroke-width: 5; }
 /* Outlined in the brand colour: a pale fill blends into the pale result card. */
 .btn-outline-full { width: 100%; justify-content: center; background: none; border: 1px solid color-mix(in srgb, var(--primary) 60%, transparent); color: var(--primary); }
+/* A tall photo in the sheet stays under 55% of the screen so the found list is in view. */
+.sheet .annotated:not(.crop) { max-height: 55vh; width: auto; margin: 0 auto; }
+.sheet .annotated:not(.crop) img { max-height: 55vh; width: auto; max-width: 100%; }
+.theme-switch { margin-left: 0; margin-right: -8px; color: var(--on-surface-variant); }
