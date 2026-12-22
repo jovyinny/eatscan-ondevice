@@ -37,6 +37,7 @@ import com.eatscan.app.models.PackState
 import com.eatscan.app.ui.components.AppPage
 import com.eatscan.app.ui.components.Hero
 import com.eatscan.app.ui.components.IconBadge
+import com.eatscan.app.ui.components.ModelAlert
 import com.eatscan.app.ui.components.PackCard
 import com.eatscan.app.ui.components.StepItem
 import com.eatscan.app.ui.components.StepState
@@ -71,18 +72,11 @@ fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = Ap
             Column {
                 StepItem(1, "Get model", if (ready) StepState.DONE else StepState.CURRENT) {
                     AnimatedVisibility(
-                        visible = pack != null && !ready,
+                        visible = !ready,
                         enter = fadeIn() + expandVertically(),
                         exit = fadeOut() + shrinkVertically(),
                     ) {
-                        if (pack != null) {
-                            PackCard(
-                                pack, packState,
-                                onDownload = { models.download(pack) },
-                                onCancel = { models.cancel(pack) },
-                                onDelete = { models.delete(pack) },
-                            )
-                        }
+                        ModelAlert(packState, onGet = { pack?.let(models::download) })
                     }
                 }
                 StepItem(2, "Take a photo", if (ready) StepState.CURRENT else StepState.LOCKED) {

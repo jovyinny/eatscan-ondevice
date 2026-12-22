@@ -2,6 +2,7 @@ package com.eatscan.app.models
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.URL
@@ -53,12 +54,17 @@ class ModelStore(private val root: File) {
             } catch (e: java.io.IOException) {
                 part.delete()
                 throw DownloadException(DownloadError.NETWORK)
+            } finally {
+                if (!coroutineContext.isActive) part.delete()
             }
             if (digest.digest().toHex() != file.sha256) {
                 part.delete()
                 throw DownloadException(DownloadError.CHECK_FAILED)
             }
-            part.renameTo(target)
+            if (!part.renameTo(target)) {
+                part.delete()
+                throw DownloadException(DownloadError.NO_SPACE)
+            }
         }
         onProgress(1f)
     }

@@ -27,6 +27,14 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
     )
     val states: StateFlow<Map<String, PackState>> = _states
 
+    init {
+        val prefs = app.getSharedPreferences("models", 0)
+        if (!prefs.getBoolean(DEFAULTS_FETCHED, false)) {
+            prefs.edit().putBoolean(DEFAULTS_FETCHED, true).apply()
+            catalog.defaultPacks.filter { _states.value[it.id] == PackState.NotInstalled }.forEach(::download)
+        }
+    }
+
     private fun set(pack: ModelPack, state: PackState) = _states.update { it + (pack.id to state) }
 
     fun download(pack: ModelPack) {
@@ -38,6 +46,8 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
                 set(pack, PackState.Installed)
             } catch (e: DownloadException) {
                 set(pack, PackState.Failed(e.error))
+            } finally {
+                jobs.remove(pack.id)
             }
         }
     }
@@ -49,4 +59,9 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun delete(pack: ModelPack) = cancel(pack)
+
+    private companion object {
+        /** Defaults download once, on first launch, so a model the user removed stays removed. */
+        const val DEFAULTS_FETCHED = "defaults_fetched"
+    }
 }

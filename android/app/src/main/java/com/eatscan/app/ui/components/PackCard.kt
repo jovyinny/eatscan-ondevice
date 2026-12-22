@@ -42,7 +42,7 @@ import com.eatscan.app.models.ModelPack
 import com.eatscan.app.models.PackState
 import com.eatscan.app.models.formatSize
 
-private fun DownloadError.message() = when (this) {
+internal fun DownloadError.message() = when (this) {
     DownloadError.NETWORK -> "No connection"
     DownloadError.CHECK_FAILED -> "Bad file"
     DownloadError.NO_SPACE -> "No space"

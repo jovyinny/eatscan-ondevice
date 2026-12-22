@@ -20,8 +20,12 @@ data class ModelPack(
 }
 
 @Serializable
-data class Catalog(val packs: List<ModelPack>) {
-    fun packFor(task: ScanTask): ModelPack? = packs.firstOrNull { task in it.tasks }
+data class Catalog(val packs: List<ModelPack>, val defaults: Map<ScanTask, String> = emptyMap()) {
+    /** The task's default pack, or any pack that supports it. */
+    fun packFor(task: ScanTask): ModelPack? =
+        packs.firstOrNull { it.id == defaults[task] } ?: packs.firstOrNull { task in it.tasks }
+
+    val defaultPacks: List<ModelPack> get() = defaults.values.distinct().mapNotNull { id -> packs.firstOrNull { it.id == id } }
 
     companion object {
         private val json = Json { ignoreUnknownKeys = true }

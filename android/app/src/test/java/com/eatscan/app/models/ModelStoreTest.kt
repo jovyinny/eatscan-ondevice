@@ -60,18 +60,23 @@ class ModelStoreTest {
     @Test
     fun missingSourceIsNetworkError() = runTest {
         val p = pack(ModelFile("a", File(tmp.root, "nope").toURI().toString(), sha("x"), 1))
+        val store = ModelStore(tmp.newFolder("models"))
         try {
-            ModelStore(tmp.newFolder("models")).download(p) {}
+            store.download(p) {}
             fail("expected a network failure")
         } catch (e: DownloadException) {
             assertEquals(DownloadError.NETWORK, e.error)
         }
+        assertTrue(store.dir(p).listFiles().orEmpty().isEmpty())
     }
 
     @Test
     fun bundledCatalogMapsEveryTaskToAPack() {
         val catalog = Catalog.parse(File("../../models/catalog/catalog.json").readText())
-        ScanTask.entries.forEach { assertTrue(catalog.packFor(it) != null) }
+        ScanTask.entries.forEach { task ->
+            val id = catalog.defaults[task]
+            assertTrue("no default for $task", id != null && catalog.packs.any { it.id == id && task in it.tasks })
+        }
         catalog.packs.flatMap { it.files }.forEach {
             assertTrue(it.url.startsWith("https://"))
             assertEquals(64, it.sha256.length)
