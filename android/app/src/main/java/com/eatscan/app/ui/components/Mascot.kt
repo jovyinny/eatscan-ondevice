@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.eatscan.app.design.Tokens
 
 /** Sprout, the EatScan mascot. Each mood matches a state the app can be in. */
-enum class Mood { HELLO, SCANNING, SUCCESS, BLURRY, TOO_DARK, OFFLINE, NOT_FOUND }
+enum class Mood { HELLO, SCANNING, SUCCESS, ESTIMATE, BLURRY, TOO_DARK, OFFLINE, NOT_FOUND }
 
 private val Body = Tokens.Mascot.body
 private val BodyShade = Tokens.Mascot.bodyShade
@@ -112,6 +112,10 @@ private fun DrawScope.drawSprout(mood: Mood, blink: Float, swing: Float, spin: F
             drawLine(Ink, Offset(65f, 49f), Offset(56f, 46f), 2.2f, StrokeCap.Round)
         }
         Mood.SCANNING -> eyes(blink, look = swing * 2f)
+        Mood.ESTIMATE -> {
+            eyes(blink, look = 2f)
+            drawLine(Ink, Offset(55f, 45f), Offset(64f, 47f), 2.2f, StrokeCap.Round)
+        }
         Mood.NOT_FOUND -> {
             eyes(blink)
             drawLine(Ink, Offset(55f, 46f), Offset(64f, 44f), 2.2f, StrokeCap.Round)
@@ -125,6 +129,7 @@ private fun DrawScope.drawSprout(mood: Mood, blink: Float, swing: Float, spin: F
         Mood.TOO_DARK -> drawOval(Ink, Offset(46f, 66f), Size(8f, 5f), style = line)
         Mood.OFFLINE -> arc(Offset(50f, 74f), 7f, 210f, 120f, line)
         Mood.NOT_FOUND -> drawLine(Ink, Offset(45f, 69f), Offset(55f, 67f), 2.6f, StrokeCap.Round)
+        Mood.ESTIMATE -> arc(Offset(54f, 64f), 5f, 30f, 110f, line)
     }
 
     when (mood) {
@@ -160,6 +165,16 @@ private fun DrawScope.drawSprout(mood: Mood, blink: Float, swing: Float, spin: F
             drawCircle(Sky.copy(alpha = 0.25f), 9f, Offset(86f, 22f))
             drawRoundRect(Sky.copy(alpha = 0.25f), Offset(72f, 21f), Size(22f, 8f))
             drawLine(Alert, Offset(72f, 14f), Offset(94f, 32f), 2.6f, StrokeCap.Round)
+        }
+        Mood.ESTIMATE -> translate(top = swing * 2f) {
+            listOf(17f, 25f).forEach { y ->
+                val p = Path().apply {
+                    moveTo(74f, y)
+                    quadraticTo(78f, y - 4f, 82f, y)
+                    quadraticTo(86f, y + 4f, 90f, y)
+                }
+                drawPath(p, Amber, style = Stroke(3f, cap = StrokeCap.Round))
+            }
         }
         Mood.NOT_FOUND -> translate(top = swing * 2f) {
             val q = Path().apply {

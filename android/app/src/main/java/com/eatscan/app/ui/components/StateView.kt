@@ -24,6 +24,7 @@ val Mood.copy: StateCopy
         Mood.HELLO -> StateCopy("Hi!", "")
         Mood.SCANNING -> StateCopy("Reading…", "")
         Mood.SUCCESS -> StateCopy("Done", "")
+        Mood.ESTIMATE -> StateCopy("Estimate", "")
         Mood.BLURRY -> StateCopy("Blurry", "Hold steady")
         Mood.TOO_DARK -> StateCopy("Too dark", "More light")
         Mood.OFFLINE -> StateCopy("Offline", "")

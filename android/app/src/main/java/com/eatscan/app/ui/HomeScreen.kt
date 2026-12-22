@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -77,6 +78,7 @@ fun HomeScreen(
     val colors = MaterialTheme.colorScheme
     val states by models.states.collectAsState()
     val ready = states.values.count { it == PackState.Installed }
+    val busy = states.values.any { it is PackState.Downloading }
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
 
     Scaffold(
@@ -120,18 +122,21 @@ fun HomeScreen(
                     }
                 }
             }
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    ScanTask.entries.forEachIndexed { index, task ->
-                        val (container, onContainer) = accentFor(index)
-                        Reveal(shown, index + 1, Modifier.weight(1f)) {
-                            TaskTile(task, container, onContainer) { onTask(task) }
+            ScanTask.entries.chunked(2).forEachIndexed { row, pair ->
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        pair.forEach { task ->
+                            val (container, onContainer) = accentFor(task.ordinal)
+                            Reveal(shown, row + 1, Modifier.weight(1f)) {
+                                TaskTile(task, container, onContainer) { onTask(task) }
+                            }
                         }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
             item {
-                Reveal(shown, 3) { OfflineCard(ready, models.catalog.packs.size, onModels) }
+                Reveal(shown, 4) { OfflineCard(ready, models.catalog.packs.size, busy, onModels) }
             }
         }
     }
@@ -149,20 +154,19 @@ private fun TaskTile(task: ScanTask, container: Color, onContainer: Color, onCli
         colors = CardDefaults.cardColors(containerColor = container.copy(alpha = 0.45f)),
         modifier = Modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale },
     ) {
-        Column(Modifier.padding(16.dp)) {
-            IconBadge(task.icon, container, onContainer, size = 44, modifier = Modifier.shared("icon-${task.name}"))
-            Image(
-                painterResource(task.illustration),
-                contentDescription = null,
-                modifier = Modifier.fillMaxWidth().height(96.dp).padding(vertical = 8.dp),
-            )
+        Column(Modifier.padding(14.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                IconBadge(task.icon, container, onContainer, size = 40, modifier = Modifier.shared("icon-${task.name}"))
+                Spacer(Modifier.weight(1f))
+                Image(painterResource(task.illustration), contentDescription = null, modifier = Modifier.height(56.dp))
+            }
+            Spacer(Modifier.height(10.dp))
             Text(task.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 task.oneLiner,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                minLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -170,7 +174,7 @@ private fun TaskTile(task: ScanTask, container: Color, onContainer: Color, onCli
 }
 
 @Composable
-private fun OfflineCard(ready: Int, total: Int, onModels: () -> Unit) {
+private fun OfflineCard(ready: Int, total: Int, busy: Boolean, onModels: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val allReady = ready == total && total > 0
     Card(
@@ -185,10 +189,18 @@ private fun OfflineCard(ready: Int, total: Int, onModels: () -> Unit) {
             )
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(if (allReady) "Offline ready" else "No model yet", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    when {
+                        allReady -> "Offline ready"
+                        busy -> "Getting models"
+                        else -> "No model yet"
+                    },
+                    style = MaterialTheme.typography.titleSmall,
+                )
                 Text("$ready/$total", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
-            if (!allReady) FilledTonalButton(onClick = onModels) { Text("Get") }
+            if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
+            else if (!allReady) FilledTonalButton(onClick = onModels) { Text("Get") }
         }
     }
 }
