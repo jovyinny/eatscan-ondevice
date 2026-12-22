@@ -1,1 +1,0 @@
-# FastAPI EatScan Backend
