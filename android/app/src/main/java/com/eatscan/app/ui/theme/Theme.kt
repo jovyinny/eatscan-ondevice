@@ -1,6 +1,5 @@
 package com.eatscan.app.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -43,7 +42,7 @@ private val AppShapes = Shapes(
 @Composable
 fun EatScanTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) Dark else Light,
+        colorScheme = if (isDark()) Dark else Light,
         shapes = AppShapes,
         content = content,
     )
@@ -54,7 +53,7 @@ data class Accent(val container: Color, val content: Color)
 
 @Composable
 fun accentFor(index: Int): Accent {
-    val dark = isSystemInDarkTheme()
+    val dark = isDark()
     return when (index % 2) {
         0 -> Accent(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
         else -> if (dark) {

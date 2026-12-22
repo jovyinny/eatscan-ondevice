@@ -48,6 +48,15 @@ import com.eatscan.app.ui.components.LocalRouteScope
 import com.eatscan.app.ui.components.LocalSharedScope
 import com.eatscan.app.ui.components.MOTION_MS
 import com.eatscan.app.ui.theme.EatScanTheme
+import com.eatscan.app.ui.theme.isDark
+import com.eatscan.app.ui.theme.LocalThemeChoice
+import com.eatscan.app.ui.theme.ThemeChoice
+import com.eatscan.app.ui.theme.ThemeMode
+import androidx.activity.SystemBarStyle
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 
 private enum class Tab(val route: String, val label: String, val selected: ImageVector, val idle: ImageVector) {
     SCAN("home", "Scan", Icons.Rounded.DocumentScanner, Icons.Outlined.DocumentScanner),
@@ -73,6 +82,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            var themeMode by remember { mutableStateOf(ThemeMode.load(this)) }
+            CompositionLocalProvider(LocalThemeChoice provides ThemeChoice(themeMode) { themeMode = it; ThemeMode.save(this, it) }) {
+            val dark = isDark()
+            // Status and nav bar icons follow the chosen theme, not only the phone's.
+            LaunchedEffect(dark) {
+                val bars = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                enableEdgeToEdge(bars, bars)
+            }
             EatScanTheme {
                 val nav = rememberNavController()
                 val models: ModelsViewModel = viewModel()
@@ -136,6 +154,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+            }
             }
         }
     }

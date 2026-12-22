@@ -12,6 +12,7 @@ const vars = (palette: Palette, prefix = "") =>
 /** Writes design/tokens.json into CSS custom properties, so CSS never hard-codes a colour. */
 export function applyTokens(doc: Document = document) {
   const { color, accent, mascot, radius, motionMs } = tokens;
+  const dark = `${vars(color.dark)} ${vars(accent.amber.dark, "amber-")} color-scheme: dark;`;
   const css = `
     :root {
       ${vars(color.light)}
@@ -21,8 +22,9 @@ export function applyTokens(doc: Document = document) {
       --motion: ${motionMs}ms;
       color-scheme: light;
     }
+    :root[data-theme="dark"] { ${dark} }
     @media (prefers-color-scheme: dark) {
-      :root { ${vars(color.dark)} ${vars(accent.amber.dark, "amber-")} color-scheme: dark; }
+      :root:not([data-theme="light"]) { ${dark} }
     }`;
   const style = doc.createElement("style");
   style.dataset.tokens = "";

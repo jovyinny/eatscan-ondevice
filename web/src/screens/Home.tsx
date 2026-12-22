@@ -1,3 +1,4 @@
+import { nextTheme, useThemeMode } from "../lib/theme";
 import logo from "@design/svg/ic_logo.svg";
 import { families } from "../lib/catalog";
 import { useModels } from "../lib/models";
@@ -26,6 +27,8 @@ export function Home() {
           <img src={logo} alt="" className="brand-logo" />
           <span className="title-large">EatScan</span>
         </button>
+        <span className="grow" />
+        <ThemeSwitch />
       </header>
       <div className="stack">
         <div className="row reveal" style={{ "--i": 0 } as React.CSSProperties}>
@@ -66,5 +69,18 @@ export function Home() {
         </div>
       </div>
     </div>
+  );
+}
+
+const THEME_ICON = { SYSTEM: "brightnessAuto", LIGHT: "lightMode", DARK: "darkMode" } as const;
+const THEME_LABEL = { SYSTEM: "Theme: device", LIGHT: "Theme: light", DARK: "Theme: dark" } as const;
+
+/** One tap cycles device, light and dark; the icon shows the current choice. */
+function ThemeSwitch() {
+  const mode = useThemeMode();
+  return (
+    <button className="icon-btn theme-switch" aria-label={THEME_LABEL[mode]} title={THEME_LABEL[mode]} onClick={nextTheme}>
+      <Icon name={THEME_ICON[mode]} />
+    </button>
   );
 }

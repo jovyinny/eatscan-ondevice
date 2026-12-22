@@ -64,6 +64,12 @@ import com.eatscan.app.ui.components.Mascot
 import com.eatscan.app.ui.components.Mood
 import com.eatscan.app.ui.components.shared
 import com.eatscan.app.ui.theme.accentFor
+import com.eatscan.app.ui.theme.ThemeMode
+import com.eatscan.app.ui.theme.LocalThemeChoice
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.BrightnessAuto
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -102,6 +108,24 @@ fun HomeScreen(
                         )
                         Spacer(Modifier.width(10.dp))
                         Text("EatScan", style = MaterialTheme.typography.titleLarge)
+                    }
+                },
+                actions = {
+                    // One tap cycles phone, light and dark; the icon shows the current choice.
+                    val theme = LocalThemeChoice.current
+                    IconButton(onClick = { theme.set(theme.mode.next) }) {
+                        Icon(
+                            when (theme.mode) {
+                                ThemeMode.SYSTEM -> Icons.Rounded.BrightnessAuto
+                                ThemeMode.LIGHT -> Icons.Rounded.LightMode
+                                ThemeMode.DARK -> Icons.Rounded.DarkMode
+                            },
+                            contentDescription = when (theme.mode) {
+                                ThemeMode.SYSTEM -> "Theme: phone"
+                                ThemeMode.LIGHT -> "Theme: light"
+                                ThemeMode.DARK -> "Theme: dark"
+                            },
+                        )
                     }
                 },
                 scrollBehavior = scroll,
