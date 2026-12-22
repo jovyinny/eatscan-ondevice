@@ -17,6 +17,7 @@
         "INGREDIENTS",
         "WATER"
       ],
+      "kind": "TEXT",
       "files": [
         {
           "name": "det.onnx",
@@ -47,6 +48,7 @@
         "NUTRITION",
         "STORAGE"
       ],
+      "kind": "FOOD",
       "files": [
         {
           "name": "yolo11n.onnx",
