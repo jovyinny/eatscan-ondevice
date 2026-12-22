@@ -1,11 +1,18 @@
 {
+  "defaults": {
+    "EXPIRY": "text-reader-en",
+    "INGREDIENTS": "text-reader-en"
+  },
   "packs": [
     {
       "id": "text-reader-en",
       "name": "Text reader (English)",
       "summary": "Reads printed text such as dates and ingredient lists.",
       "license": "Apache-2.0, PaddleOCR",
-      "tasks": ["EXPIRY", "INGREDIENTS"],
+      "tasks": [
+        "EXPIRY",
+        "INGREDIENTS"
+      ],
       "files": [
         {
           "name": "det.onnx",

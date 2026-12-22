@@ -1,6 +1,6 @@
 # Models
 
-`catalog/catalog.json` lists the model packs the web and Android apps can download. Each file has a pinned URL, size and SHA-256.
+`catalog/catalog.json` lists the model packs the web and Android apps can download. Each file has a pinned URL, size and SHA-256. `defaults` names the pack each task uses out of the box; both apps download these on first start.
 
 Only open weights with permissive licenses (Apache-2.0, MIT, BSD). No AGPL or GPL weights such as Ultralytics YOLOv5/v8/v11 or YOLOv7/v9.
 
