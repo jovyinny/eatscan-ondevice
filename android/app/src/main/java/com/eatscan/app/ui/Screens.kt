@@ -183,13 +183,13 @@ fun ModelsScreen(models: ModelsViewModel) = AppPage("Models") { padding ->
     val installed = packs.filter { states[it.id] == PackState.Installed }
     LazyColumn(contentPadding = listPadding(padding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { StorageSummary(installed.size, packs.size, installed.sumOf { it.size }) }
-        item {
+        items(packs, key = { it.id }) { pack ->
             Card(
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.animateItem(),
             ) {
-                packs.forEachIndexed { index, pack ->
-                    if (index > 0) HorizontalDivider(Modifier.padding(start = 74.dp), color = MaterialTheme.colorScheme.surfaceContainer)
+                run {
                     ModelRow(
                         pack,
                         states[pack.id] ?: PackState.NotInstalled,

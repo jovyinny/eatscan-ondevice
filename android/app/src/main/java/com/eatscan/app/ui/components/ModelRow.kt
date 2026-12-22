@@ -111,14 +111,14 @@ fun ModelRow(
                 }
                 val failed = state as? PackState.Failed
                 Text(
-                    failed?.error?.message() ?: "${formatSize(pack.size)} · ${pack.license}",
+                    failed?.error?.message() ?: "${formatSize(pack.size)} · ${pack.tasks.size} tasks",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (failed != null) colors.error else colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    pack.tasks.forEach { task ->
+                    if (!open) pack.tasks.forEach { task ->
                         val accent = accentFor(task.ordinal)
                         Box(Modifier.size(22.dp).clip(CircleShape).background(accent.container), Alignment.Center) {
                             Icon(task.icon, task.title, Modifier.size(13.dp), tint = accent.content)
@@ -174,7 +174,7 @@ fun ModelRow(
 private fun ModelDetails(pack: ModelPack) {
     val colors = MaterialTheme.colorScheme
     Column(
-        Modifier.padding(start = 74.dp, end = 16.dp, bottom = 16.dp),
+        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(pack.summary, style = MaterialTheme.typography.bodyMedium)
@@ -196,8 +196,6 @@ private fun ModelDetails(pack: ModelPack) {
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Fact("Runs", "On device, offline")
-            Fact("Size", formatSize(pack.size))
-            Fact("Files", pack.files.size.toString())
             Fact("License", pack.license)
         }
     }
@@ -206,7 +204,7 @@ private fun ModelDetails(pack: ModelPack) {
 @Composable
 private fun Fact(label: String, value: String) {
     Row {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(72.dp))
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(64.dp))
         Text(value, style = MaterialTheme.typography.bodySmall)
     }
 }
