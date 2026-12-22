@@ -1,0 +1,7 @@
+{
+  "expiryWords": ["BEST BEFORE END", "BEST BEFORE", "BEST BY", "USE BY", "EXPIRY", "EXPIRES", "EXP", "BBE", "BB"],
+  "madeWords": ["MANUFACTURED", "PRODUCED", "PACKED", "MFG", "MFD", "PROD", "PKD", "DOM"],
+  "labelReach": 24,
+  "soonDays": 7,
+  "dayFirst": true
+}
