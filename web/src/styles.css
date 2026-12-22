@@ -298,3 +298,26 @@ mark { background: var(--surface-container-high, var(--surface-container)); colo
 .sheet .annotated:not(.crop) { max-height: 55vh; width: auto; margin: 0 auto; }
 .sheet .annotated:not(.crop) img { max-height: 55vh; width: auto; max-width: 100%; }
 .theme-switch { margin-left: 0; margin-right: -8px; color: var(--on-surface-variant); }
+
+/* Wide screens read as a website: top links, no bottom tabs, a roomier home. */
+.site-header { display: none; }
+@media (min-width: 900px) {
+  .app { max-width: none; }
+  .mobile-only, .bottom-nav { display: none; }
+  .site-header {
+    display: block; position: sticky; top: 0; z-index: 5;
+    background: color-mix(in srgb, var(--background) 88%, transparent); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--surface-container);
+  }
+  .site-header-inner { max-width: 1080px; margin: 0 auto; height: 64px; padding: 0 24px; display: flex; align-items: center; gap: 32px; }
+  .site-links { display: flex; gap: 4px; }
+  .site-links a { padding: 8px 14px; border-radius: 20px; color: var(--on-surface-variant); text-decoration: none; font-weight: 500; transition: background var(--motion), color var(--motion); }
+  .site-links a:hover { background: color-mix(in srgb, var(--on-surface) 8%, transparent); color: var(--on-surface); }
+  .site-links a.active { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .screen { max-width: 720px; margin: 0 auto; padding: 24px 24px 64px; }
+  .screen.wide { max-width: 1080px; }
+  .screen.wide .tiles { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .tile { padding: 20px; transition: transform var(--motion), box-shadow var(--motion); }
+  .tile:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgb(0 0 0 / 12%); }
+  .tile-art { height: 72px; }
+}

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { BottomNav } from "./components/BottomNav";
+import { SiteHeader } from "./components/SiteHeader";
 import { startModels } from "./lib/models";
 import { useRoute } from "./lib/router";
 import { TASKS } from "./lib/tasks";
@@ -26,7 +27,8 @@ export default function App() {
   }, []);
   return (
     <div className="app">
-      <main className="screen" key={route}>
+      <SiteHeader route={route} />
+      <main className={route === "/" ? "screen wide" : "screen"} key={route}>
         <Screen route={route} />
       </main>
       {TABS.includes(route) && <BottomNav route={route} />}
