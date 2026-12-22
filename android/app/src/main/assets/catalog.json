@@ -1,0 +1,31 @@
+{
+  "packs": [
+    {
+      "id": "text-reader-en",
+      "name": "Text reader (English)",
+      "summary": "Reads printed text such as dates and ingredient lists.",
+      "license": "Apache-2.0, PaddleOCR",
+      "tasks": ["EXPIRY", "INGREDIENTS"],
+      "files": [
+        {
+          "name": "det.onnx",
+          "url": "https://huggingface.co/SWHL/RapidOCR/resolve/1cfba2e90fc938db55889873735088de210cc173/PP-OCRv4/en_PP-OCRv3_det_infer.onnx",
+          "sha256": "f139598bc2af4e4b6fe98dec11574e30edfdd91fc94ac1425c18ace3bd5a866b",
+          "size": 2423224
+        },
+        {
+          "name": "rec.onnx",
+          "url": "https://huggingface.co/SWHL/RapidOCR/resolve/1cfba2e90fc938db55889873735088de210cc173/PP-OCRv3/en_PP-OCRv3_rec_infer.onnx",
+          "sha256": "ef7abd8bd3629ae57ea2c28b425c1bd258a871b93fd2fe7c433946ade9b5d9ea",
+          "size": 8967018
+        },
+        {
+          "name": "en_dict.txt",
+          "url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/8cce9b6fd7ccb50226d0c38f94054d81c29b8184/ppocr/utils/en_dict.txt",
+          "sha256": "5662df9d2d03f0e8ca0d3b0649d6acbab904b6a14b3d3521463c71c37c668ce3",
+          "size": 190
+        }
+      ]
+    }
+  ]
+}

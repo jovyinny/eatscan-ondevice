@@ -9,9 +9,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.eatscan.app.models.ModelsViewModel
 import com.eatscan.app.ui.HomeScreen
 import com.eatscan.app.ui.ModelsScreen
 import com.eatscan.app.ui.TaskScreen
@@ -26,6 +28,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             EatScanTheme {
                 val nav = rememberNavController()
+                val models: ModelsViewModel = viewModel()
                 NavHost(
                     nav,
                     startDestination = "home",
@@ -42,9 +45,9 @@ class MainActivity : ComponentActivity() {
                     }
                     composable("task/{id}") { entry ->
                         val task = ScanTask.valueOf(entry.arguments?.getString("id") ?: ScanTask.EXPIRY.name)
-                        TaskScreen(task, onBack = { nav.popBackStack() })
+                        TaskScreen(task, models, onBack = { nav.popBackStack() })
                     }
-                    composable("models") { ModelsScreen(onBack = { nav.popBackStack() }) }
+                    composable("models") { ModelsScreen(models, onBack = { nav.popBackStack() }) }
                 }
             }
         }

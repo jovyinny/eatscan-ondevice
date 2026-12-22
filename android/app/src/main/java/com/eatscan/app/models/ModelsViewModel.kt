@@ -1,0 +1,52 @@
+package com.eatscan.app.models
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.io.File
+
+sealed interface PackState {
+    data object NotInstalled : PackState
+    data class Downloading(val progress: Float) : PackState
+    data object Installed : PackState
+    data class Failed(val error: DownloadError) : PackState
+}
+
+class ModelsViewModel(app: Application) : AndroidViewModel(app) {
+    val catalog: Catalog = Catalog.parse(app.assets.open("catalog.json").bufferedReader().readText())
+    private val store = ModelStore(File(app.filesDir, "models"))
+    private val jobs = mutableMapOf<String, Job>()
+
+    private val _states = MutableStateFlow(
+        catalog.packs.associate { it.id to if (store.isInstalled(it)) PackState.Installed else PackState.NotInstalled },
+    )
+    val states: StateFlow<Map<String, PackState>> = _states
+
+    private fun set(pack: ModelPack, state: PackState) = _states.update { it + (pack.id to state) }
+
+    fun download(pack: ModelPack) {
+        if (jobs[pack.id]?.isActive == true) return
+        set(pack, PackState.Downloading(0f))
+        jobs[pack.id] = viewModelScope.launch {
+            try {
+                store.download(pack) { set(pack, PackState.Downloading(it)) }
+                set(pack, PackState.Installed)
+            } catch (e: DownloadException) {
+                set(pack, PackState.Failed(e.error))
+            }
+        }
+    }
+
+    fun cancel(pack: ModelPack) {
+        jobs.remove(pack.id)?.cancel()
+        store.delete(pack)
+        set(pack, PackState.NotInstalled)
+    }
+
+    fun delete(pack: ModelPack) = cancel(pack)
+}
