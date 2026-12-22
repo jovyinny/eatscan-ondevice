@@ -15,6 +15,8 @@ export interface Row {
   strong: boolean;
   /** A quieter second line under the text. */
   sub?: string;
+  /** The food's colour, shared with its boxes. */
+  color?: string;
 }
 
 export interface Verdict {
@@ -91,13 +93,13 @@ export function foodVerdict(r: FoodResult, storage: boolean): Verdict {
       tone: "INFO",
       headline: r.items.length === 1 ? r.items[0].food.name : `${r.items.length} foods`,
       detail: soonest === 1 ? "Use within a day" : `Use within ${soonest} days`,
-      rows: [...r.items].sort((a, b) => a.food.days - b.food.days).map((i) => ({ ...row("", i.food.name, days(i.food.days), false), sub: i.food.keep })),
+      rows: [...r.items].sort((a, b) => a.food.days - b.food.days).map((i) => ({ ...row("", i.food.name, days(i.food.days), false), sub: i.food.keep, color: i.food.color })),
     };
   }
   return {
     tone: "INFO",
     headline: `≈ ${r.kcal} kcal`,
     detail: `Protein ${Math.round(r.protein)} g  ·  Carbs ${Math.round(r.carbs)} g  ·  Fat ${Math.round(r.fat)} g`,
-    rows: r.items.map((i) => row(`×${i.count}`, i.food.name, `${i.food.kcal * i.count} kcal`, false)),
+    rows: r.items.map((i) => ({ ...row(`×${i.count}`, i.food.name, `${i.food.kcal * i.count} kcal`, false), color: i.food.color })),
   };
 }

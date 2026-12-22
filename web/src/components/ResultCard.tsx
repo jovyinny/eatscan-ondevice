@@ -3,6 +3,7 @@ import type { CheckedPhoto } from "../lib/quality";
 import type { Mark, MarkKind } from "../lib/expiry";
 import type { ScanOutput } from "../lib/scan";
 import type { TextLine } from "../lib/textReader";
+import { foodRules } from "../lib/foods";
 import type { Row, Tone } from "../lib/verdict";
 import { Icon } from "./Icon";
 import { Mascot, type Mood } from "./Mascot";
@@ -17,7 +18,10 @@ interface Outline {
   box: [number, number, number, number];
   strong: boolean;
   marked: boolean;
+  cls?: number;
 }
+
+type ColorOf = (cls?: number) => string | undefined;
 
 export const moodOf = (output: ScanOutput | null): Mood => (output ? TONE_MOOD[output.verdict.tone] : "SCANNING");
 
@@ -34,15 +38,17 @@ export function ResultCard({ photo, output }: { photo: CheckedPhoto; output: Sca
         const kinds = output.marks.filter((m) => m.line === i).map((m) => m.kind);
         return { box: l.box as Outline["box"], strong: kinds.some((k) => STRONG.has(k)), marked: kinds.length > 0 };
       }),
-      ...output.found.map((d) => ({ box: d.box, strong: true, marked: true })),
+      ...output.found.map((d) => ({ box: d.box, strong: true, marked: true, cls: d.cls })),
     ];
   }, [output]);
   const rows = verdict?.rows ?? [];
+  // Each food keeps its own colour from the rules, on its boxes and its row.
+  const colorOf: ColorOf = (cls) => foodRules.foods.find((f) => f.cls === cls)?.color;
   return (
     <div className="result-card swap" data-tone={verdict ? verdict.tone.toLowerCase() : "reading"}>
       <div className="row">
         <span className="result-thumb">
-          <AnnotatedPhoto photo={photo} outlines={outlines} crop dim={!!output} />
+          <AnnotatedPhoto photo={photo} outlines={outlines} colorOf={colorOf} crop dim={!!output} />
         </span>
         <span className="grow" />
         <Mascot mood={moodOf(output)} size={76} />
@@ -60,7 +66,7 @@ export function ResultCard({ photo, output }: { photo: CheckedPhoto; output: Sca
       )}
       {sheet && (
         <Sheet onClose={() => setSheet(false)}>
-          <AnnotatedPhoto photo={photo} outlines={outlines} dim />
+          <AnnotatedPhoto photo={photo} outlines={outlines} colorOf={colorOf} dim />
           <FoundList rows={rows} />
           {lines.length > 0 && (
             <>
@@ -82,7 +88,9 @@ function FoundList({ rows }: { rows: Row[] }) {
     <div className={`found-list ${rows.some((r) => r.sub) ? "roomy" : ""}`}>
       {rows.map((r, i) => (
         <div className="found-row" key={i}>
-          {r.chip && <span className={`chip ${r.strong ? "lit" : ""}`}>{r.chip}</span>}
+          {r.chip ? (
+            <span className={`chip ${r.strong ? "lit" : ""}`} style={r.color ? { background: `color-mix(in srgb, ${r.color} 45%, transparent)` } : undefined}>{r.chip}</span>
+          ) : r.color && <span className="swatch" style={{ background: r.color }} />}
           <span className="grow wrap">
             <span className="title-medium">{r.text}</span>
             {r.sub && <span className="body-medium muted found-sub">{r.sub}</span>}
@@ -108,16 +116,17 @@ function MarkedLine({ line, marks }: { line: TextLine; marks: Mark[] }) {
 }
 
 /** The photo with every outline drawn over it, in the photo's own pixels. */
-function AnnotatedPhoto({ photo, outlines, crop = false, dim }: { photo: CheckedPhoto; outlines: Outline[]; crop?: boolean; dim: boolean }) {
+function AnnotatedPhoto({ photo, outlines, colorOf, crop = false, dim }: { photo: CheckedPhoto; outlines: Outline[]; colorOf: ColorOf; crop?: boolean; dim: boolean }) {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   return (
     <span className={`annotated ${crop ? "crop" : ""} ${dim ? "dim" : ""}`}>
       <img src={photo.url} alt="" onLoad={(e) => setSize({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })} />
       {size && (
         <svg viewBox={`0 0 ${size.w} ${size.h}`} preserveAspectRatio={crop ? "xMidYMid slice" : "xMidYMid meet"}>
-          {outlines.map(({ box: [x1, y1, x2, y2], strong, marked }, i) => (
+          {outlines.map(({ box: [x1, y1, x2, y2], strong, marked, cls }, i) => (
             <rect key={i} x={x1} y={y1} width={x2 - x1} height={y2 - y1} rx={size.w / 160}
-              className={strong ? "box lit" : marked ? "box found" : "box"} vectorEffect="non-scaling-stroke" />
+              className={strong ? "box lit" : marked ? "box found" : "box"} vectorEffect="non-scaling-stroke"
+              style={colorOf(cls) ? { stroke: colorOf(cls), fill: `color-mix(in srgb, ${colorOf(cls)} 18%, transparent)` } : undefined} />
           ))}
         </svg>
       )}

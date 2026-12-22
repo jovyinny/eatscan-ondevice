@@ -16,6 +16,8 @@ data class Food(
     val cls: Int, val id: String, val name: String, val portion: String,
     val kcal: Int, val protein: Double, val carbs: Double, val fat: Double,
     val keep: String, val days: Int,
+    /** Box and row colour, fixed per food so it reads the same on every screen. */
+    val color: String = "#FFFFFF",
 )
 
 /** One box from the food finder, in photo pixels: left, top, right, bottom. */

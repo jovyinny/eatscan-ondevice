@@ -76,7 +76,8 @@ private val STRONG = setOf(MarkKind.EXPIRY, MarkKind.ALLERGEN, MarkKind.VALUE)
 private data class Tone(val fill: Color, val ink: Color)
 
 /** A box to draw on the photo: strong in the result colour, marked in neutral, else a faint outline. */
-private data class Outline(val box: IntArray, val strong: Boolean, val marked: Boolean)
+private data class Outline(val box: IntArray, val strong: Boolean, val marked: Boolean, val cls: Int = -1)
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 /** Photo with what we found boxed, then the answer, then the found items; details open in a sheet. */
@@ -102,9 +103,11 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
         lines.mapIndexed { i, l ->
             val kinds = marks.filter { it.line == i }.map { it.kind }
             Outline(l.box, kinds.any { it in STRONG }, kinds.isNotEmpty())
-        } + output?.found.orEmpty().map { Outline(it.box, strong = true, marked = true) }
+        } + output?.found.orEmpty().map { Outline(it.box, strong = true, marked = true, cls = it.cls) }
     }
     var sheet by remember { mutableStateOf(false) }
+    // Each food keeps its own colour from the rules, on its boxes and its row.
+    val colorOf: (Int) -> Color? = { cls -> output?.colors?.get(cls)?.let { Color(android.graphics.Color.parseColor(it)) } }
 
     Card(
         shape = MaterialTheme.shapes.large,
@@ -114,7 +117,7 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(84.dp).clip(RoundedCornerShape(16.dp))) {
-                    AnnotatedPhoto(photo, outlines, strokeStrong, neutral.ink, dim = output != null, crop = true)
+                    AnnotatedPhoto(photo, outlines, strokeStrong, neutral.ink, colorOf, dim = output != null, crop = true)
                 }
                 Spacer(Modifier.weight(1f))
                 Mascot(verdict?.tone?.mood ?: Mood.SCANNING, size = 76.dp)
@@ -152,7 +155,7 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))) {
-                    AnnotatedPhoto(photo, outlines, strokeStrong, neutral.ink, dim = true, crop = false)
+                    AnnotatedPhoto(photo, outlines, strokeStrong, neutral.ink, colorOf, dim = true, crop = false)
                 }
                 FoundList(verdict?.rows.orEmpty(), tone, neutral)
                 if (lines.isNotEmpty()) {
@@ -173,14 +176,20 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
 private fun FoundList(rows: List<Row>, tone: Tone, neutral: Tone) {
     if (rows.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(if (rows.any { it.sub.isNotEmpty() }) 14.dp else 8.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
-        rows.forEach { FoundRow(it, if (it.strong) tone else neutral) }
+        rows.forEach { r -> val sw = r.color.takeIf { it.isNotEmpty() }?.let { Color(android.graphics.Color.parseColor(it)) }
+            FoundRow(r, sw?.let { Tone(it.copy(alpha = 0.45f), MaterialTheme.colorScheme.onSurface) } ?: if (r.strong) tone else neutral, sw) }
     }
 }
 
 /** One found item: a small chip, the text, and a quiet note. */
 @Composable
-private fun FoundRow(row: Row, tone: Tone) {
+private fun FoundRow(row: Row, tone: Tone, swatch: Color?) {
     Row(verticalAlignment = Alignment.CenterVertically) {
+        // Rows with no chip still get the food colour as a dot.
+        if (row.chip.isEmpty() && swatch != null) {
+            Box(Modifier.size(12.dp).clip(RoundedCornerShape(6.dp)).background(swatch))
+            Spacer(Modifier.width(12.dp))
+        }
         if (row.chip.isNotEmpty()) Text(
             row.chip,
             style = MaterialTheme.typography.labelMedium,
@@ -215,7 +224,7 @@ private fun FoundRow(row: Row, tone: Tone) {
 
 /** The photo with every outline drawn over it, mapped the same way the image is scaled. */
 @Composable
-private fun AnnotatedPhoto(photo: CheckedPhoto, outlines: List<Outline>, strong: Color, marked: Color, dim: Boolean, crop: Boolean) {
+private fun AnnotatedPhoto(photo: CheckedPhoto, outlines: List<Outline>, strong: Color, marked: Color, colorOf: (Int) -> Color?, dim: Boolean, crop: Boolean) {
     val bmp = photo.bitmap
     val faint = Color.White.copy(alpha = 0.7f)
     val fade by animateFloatAsState(if (dim) 1f else 0f, tween(400), label = "boxes")
@@ -234,7 +243,7 @@ private fun AnnotatedPhoto(photo: CheckedPhoto, outlines: List<Outline>, strong:
                 if (!o.marked) {
                     drawRoundRect(faint.copy(alpha = 0.6f * fade), tl, sz, CornerRadius(6f), style = Stroke(2f))
                 } else {
-                    val c = if (o.strong) strong else marked
+                    val c = colorOf(o.cls) ?: if (o.strong) strong else marked
                     drawRoundRect(c.copy(alpha = 0.22f * fade), tl, sz, CornerRadius(8f))
                     drawRoundRect(c.copy(alpha = fade), tl, sz, CornerRadius(8f), style = Stroke(5f))
                 }
