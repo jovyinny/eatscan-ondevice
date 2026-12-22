@@ -1,2 +1,4 @@
 allowBuilds:
   esbuild: true
+  # Its install script only prints a version notice; onnxruntime-web does not need it.
+  protobufjs: false
