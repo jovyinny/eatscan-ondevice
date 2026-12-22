@@ -6,10 +6,16 @@ Only open weights. Permissive licenses (Apache-2.0, MIT, BSD) come first. Ultral
 
 ## In the catalog
 
-| Pack | Task | License | Size |
-| --- | --- | --- | --- |
-| text-reader-en (PP-OCRv3 det + rec) | Expiry, ingredients, water | Apache-2.0 | 11 MB |
-| food-finder (YOLO11n, COCO) | Nutrition estimate, storage | AGPL-3.0 | 5 MB |
+Each model comes in two sizes. Small downloads by default; medium is a choice on the Models page.
+
+| Pack | Size tier | Task | License | Size |
+| --- | --- | --- | --- | --- |
+| text-reader-en (PP-OCRv3 det + rec) | Small | Expiry, ingredients, water | Apache-2.0 | 11 MB |
+| text-reader-latin-m (PP-OCRv4 det + PP-OCRv5 Latin rec) | Medium | Same, plus French, Swahili, Portuguese | Apache-2.0 | 13 MB |
+| food-finder (YOLO11n, COCO) | Small | Nutrition estimate, storage | AGPL-3.0 | 5 MB |
+| food-finder-m (YOLO11s, COCO) | Medium | Same, more and smaller items | AGPL-3.0 | 19 MB |
+
+Server sizes (PP-OCRv5 det 88 MB, PP-OCRv4 server 113 MB) are left out: too big for the phones we target.
 
 ## Release gate
 
