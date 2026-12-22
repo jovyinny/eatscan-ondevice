@@ -27,8 +27,8 @@ android {
         if (keystore != null) create("release") {
             storeFile = file(keystore)
             storePassword = providers.environmentVariable("KEYSTORE_PASSWORD").get()
-            keyAlias = providers.environmentVariable("KEY_ALIAS").get()
-            keyPassword = providers.environmentVariable("KEY_PASSWORD").get()
+            keyAlias = "eatscan"
+            keyPassword = storePassword
         }
     }
     buildTypes {

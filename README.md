@@ -21,6 +21,14 @@ Everything runs on the device. Photos never leave the phone or browser, and afte
 | Nutrition | The foods on a plate, with an estimate of calories, protein, carbs and fat |
 | Storage | Where to keep each food and for how many days |
 
+<p>
+  <img src="docs/screens/expiry.png" width="160" alt="Expiry result">
+  <img src="docs/screens/ingredients.png" width="160" alt="Ingredients result">
+  <img src="docs/screens/water.png" width="160" alt="Water result">
+  <img src="docs/screens/storage-result.png" width="160" alt="Storage result">
+  <img src="docs/screens/models.png" width="160" alt="Models page">
+</p>
+
 Every scan follows the same three steps: **Photo, AI checks, Result**. A blurry or dark photo is cleaned up first; the app only asks for a retake when that fails.
 
 ## How it works
@@ -62,7 +70,7 @@ The apps build their look from `design/` and their behaviour from `models/`, so 
 
 Pushing a tag such as `v0.2.0` builds a release APK, runs the tests, and publishes it on the Releases page as `eatscan-0.2.0.apk`. The tag sets the app version.
 
-To sign with your own key, add these repository secrets: `KEYSTORE_BASE64` (the keystore file, base64 encoded), `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Without them the APK is signed with a debug key: it installs, but later builds with a real key will not update it in place.
+Signing uses two repository secrets: `KEYSTORE_BASE64` (the keystore file, base64 encoded) and `KEYSTORE_PASSWORD`. The key alias is `eatscan`. Without them the APK is signed with a debug key: it installs, but later builds with a real key will not update it in place.
 
 ## Checks
 
