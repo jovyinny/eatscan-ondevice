@@ -77,7 +77,9 @@ fun HomeScreen(
     LaunchedEffect(Unit) { shown = true }
     val colors = MaterialTheme.colorScheme
     val states by models.states.collectAsState()
-    val ready = states.values.count { it == PackState.Installed }
+    // A model counts as ready when any of its sizes is on the device.
+    val families = models.catalog.families
+    val ready = families.count { f -> f.any { states[it.id] == PackState.Installed } }
     val busy = states.values.any { it is PackState.Downloading }
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -136,7 +138,7 @@ fun HomeScreen(
                 }
             }
             item {
-                Reveal(shown, 4) { OfflineCard(ready, models.catalog.packs.size, busy, onModels) }
+                Reveal(shown, 4) { OfflineCard(ready, families.size, busy, onModels) }
             }
         }
     }

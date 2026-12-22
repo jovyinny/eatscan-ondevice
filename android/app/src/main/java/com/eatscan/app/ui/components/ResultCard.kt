@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Card
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material.icons.rounded.CenterFocusWeak
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -92,11 +93,12 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
         expiry.daysLeft == 1L -> "1 day left" to ""
         else -> "${expiry.daysLeft} days left" to ""
     }
-    val tone = when (expiry?.status) {
-        ExpiryStatus.EXPIRED -> Tone(colors.errorContainer, colors.onErrorContainer)
-        ExpiryStatus.SOON -> accentFor(1).let { Tone(it.container, it.content) }
-        ExpiryStatus.GOOD -> Tone(colors.primaryContainer, colors.onPrimaryContainer)
-        else -> Tone(colors.surfaceContainerHigh, colors.onSurface)
+    val tone = when {
+        output == null -> Tone(colors.surfaceContainer, colors.onSurfaceVariant)
+        expiry?.status == ExpiryStatus.EXPIRED -> Tone(colors.errorContainer, colors.onErrorContainer)
+        expiry?.status == ExpiryStatus.SOON -> accentFor(1).let { Tone(it.container, it.content) }
+        expiry?.status == ExpiryStatus.GOOD -> Tone(colors.primaryContainer, colors.onPrimaryContainer)
+        else -> Tone(colors.surfaceContainer, colors.onSurface)
     }
     val marks = expiry?.marks.orEmpty()
     // Two colours only: the status colour for what we found, neutral for the rest.
@@ -122,6 +124,13 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(tone.fill).padding(horizontal = 18.dp, vertical = 12.dp),
             ) {
                 Text(headline, style = MaterialTheme.typography.headlineMedium, color = tone.ink)
+                if (output == null) {
+                    LinearProgressIndicator(
+                        Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(2.dp)),
+                        color = colors.primary,
+                        trackColor = colors.primary.copy(alpha = 0.12f),
+                    )
+                }
                 val detail = buildList {
                     if (sub.isNotEmpty()) add(sub)
                     expiry?.expiry?.let { add(DATE.format(it)) }

@@ -104,4 +104,15 @@ class ModelStoreTest {
         assertEquals(Tier.MEDIUM, medium.tier)
         assertEquals(small.family, medium.family)
     }
+
+    @Test
+    fun chosenSizeWaitsUntilItIsOnTheDevice() {
+        val catalog = Catalog.parse(File("../../models/catalog/catalog.json").readText())
+        val family = catalog.packFor(ScanTask.EXPIRY)!!.family
+        val medium = mapOf(family to Tier.MEDIUM)
+        assertEquals(Tier.SMALL, catalog.packFor(ScanTask.EXPIRY, medium) { it.tier == Tier.SMALL }!!.tier)
+        assertEquals(Tier.MEDIUM, catalog.packFor(ScanTask.EXPIRY, medium) { true }!!.tier)
+        // Nothing on the device: the chosen size, so the task can offer to get it.
+        assertEquals(Tier.MEDIUM, catalog.packFor(ScanTask.EXPIRY, medium) { false }!!.tier)
+    }
 }

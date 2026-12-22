@@ -1,10 +1,9 @@
 package com.eatscan.app.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material.icons.rounded.CheckCircle
 import com.eatscan.app.models.ModelPack
 import com.eatscan.app.models.Tier
@@ -73,7 +72,7 @@ import com.eatscan.app.ui.components.mood
 import com.eatscan.app.ui.components.Hero
 import com.eatscan.app.ui.components.IconBadge
 import com.eatscan.app.ui.components.ModelAlert
-import com.eatscan.app.ui.components.ModelRow
+import com.eatscan.app.ui.components.ModelCard
 import com.eatscan.app.ui.components.PhotoState
 import com.eatscan.app.ui.components.PhotoStep
 import com.eatscan.app.ui.components.StepItem
@@ -92,7 +91,7 @@ fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = Ap
     val context = LocalContext.current
     val states by models.states.collectAsState()
     val chosen by models.chosen.collectAsState()
-    val pack = remember(chosen) { models.packFor(task) }
+    val pack = remember(chosen, states) { models.packFor(task) }
     val packState = pack?.let { states[it.id] } ?: PackState.NotInstalled
     val ready = packState == PackState.Installed
     val expiryRules = remember { ExpiryRules.parse(context.assets.open("expiry.json").bufferedReader().readText()) }
@@ -101,7 +100,8 @@ fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = Ap
     val good = (photo as? PhotoState.Checked)?.photo?.takeIf { it.quality.usable }
 
     // A good photo goes straight to reading; a new photo clears the old answer.
-    LaunchedEffect(good) {
+    // The same photo is read again when the model size changes.
+    LaunchedEffect(good, pack?.id) {
         output = null
         if (good != null && pack != null && task.reads) {
             output = runCatching { runScan(task, models.packDir(pack), good.bitmap, expiryRules) }
@@ -131,6 +131,8 @@ fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = Ap
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 FlowStrip(live = live)
+                val sizes = pack?.let { p -> models.catalog.packs.filter { it.family == p.family && states[it.id] == PackState.Installed } }.orEmpty()
+                if (sizes.size > 1 && pack != null) ModelSwitch(sizes, pack, enabled = output != null) { models.choose(it.family, it.tier) }
                 ResultCard(good, output, Modifier.weight(1f, fill = false))
                 Spacer(Modifier.weight(0.001f))
                 PhotoStep(enabled = true, state = photo, onState = { photo = it }, showCard = false)
@@ -189,54 +191,24 @@ fun ModelsScreen(models: ModelsViewModel) = AppPage("Models") { padding ->
     val states by models.states.collectAsState()
     val chosen by models.chosen.collectAsState()
     val families = models.catalog.families
-    val inUse = families.map { f -> f.firstOrNull { it.tier == chosen[it.family] } ?: f.first() }
+    val inUse = remember(states, chosen) { families.map(models::inUse) }
     val installed = models.catalog.packs.filter { states[it.id] == PackState.Installed }
     LazyColumn(contentPadding = listPadding(padding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
             StorageSummary(inUse.count { states[it.id] == PackState.Installed }, inUse.size, installed.sumOf { it.size })
         }
-        items(inUse, key = { it.family }) { pack ->
-            val sizes = families.first { it.first().family == pack.family }
+        items(families.indices.toList(), key = { families[it].first().family }) { i ->
             Card(
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 modifier = Modifier.animateItem(),
             ) {
-                ModelRow(
-                    pack,
-                    states[pack.id] ?: PackState.NotInstalled,
-                    isDefault = false,
-                    onDownload = { models.download(pack) },
-                    onCancel = { models.cancel(pack) },
-                    onDelete = { models.delete(pack) },
-                )
-                if (sizes.size > 1) {
-                    TierPicker(sizes, pack, states, onPick = { models.choose(it.family, it.tier) })
-                }
+                ModelCard(families[i], inUse[i], states, onPick = models::pick, onCancel = models::cancel, onDelete = models::delete)
             }
         }
     }
 }
 
-/** Small or medium for one model family; the picked size is what the tasks use. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TierPicker(sizes: List<ModelPack>, current: ModelPack, states: Map<String, PackState>, onPick: (ModelPack) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
-        sizes.forEachIndexed { i, p ->
-            SegmentedButton(
-                selected = p.id == current.id,
-                onClick = { onPick(p) },
-                shape = SegmentedButtonDefaults.itemShape(i, sizes.size),
-                icon = {
-                    if (states[p.id] == PackState.Installed) Icon(Icons.Rounded.CheckCircle, null, Modifier.size(18.dp))
-                },
-            ) {
-                Text("${if (p.tier == Tier.SMALL) "Small" else "Medium"} · ${formatSize(p.size)}", maxLines = 1)
-            }
-        }
-    }
-}
 
 @Composable
 private fun StorageSummary(ready: Int, total: Int, bytes: Long) {
@@ -251,6 +223,22 @@ private fun StorageSummary(ready: Int, total: Int, bytes: Long) {
                 Text("${formatSize(bytes)} on device", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
             Image(painterResource(R.drawable.ill_models), null, Modifier.height(72.dp))
+        }
+    }
+}
+
+/** Shown only when several sizes of the task's model are on the device; switching reads again. */
+@Composable
+private fun ModelSwitch(sizes: List<ModelPack>, current: ModelPack, enabled: Boolean, onPick: (ModelPack) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Rounded.Memory, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        sizes.forEach { p ->
+            FilterChip(
+                selected = p.id == current.id,
+                onClick = { onPick(p) },
+                enabled = enabled || p.id == current.id,
+                label = { Text(if (p.tier == Tier.SMALL) "Small" else "Medium") },
+            )
         }
     }
 }

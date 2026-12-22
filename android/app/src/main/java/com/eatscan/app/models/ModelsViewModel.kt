@@ -41,7 +41,17 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
         _chosen.update { it + (family to tier) }
     }
 
-    fun packFor(task: com.eatscan.app.ScanTask) = catalog.packFor(task, _chosen.value)
+    private fun installed(pack: ModelPack) = _states.value[pack.id] == PackState.Installed
+
+    fun packFor(task: com.eatscan.app.ScanTask) = catalog.packFor(task, _chosen.value, ::installed)
+
+    fun inUse(family: List<ModelPack>) = catalog.inUse(family, _chosen.value, ::installed)
+
+    /** Pick a size; one not on the device starts downloading and takes over when ready. */
+    fun pick(pack: ModelPack) {
+        choose(pack.family, pack.tier)
+        if (!installed(pack)) download(pack)
+    }
 
     init {
         if (!prefs.getBoolean(DEFAULTS_FETCHED, false)) {

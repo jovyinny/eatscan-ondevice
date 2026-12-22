@@ -24,6 +24,8 @@ data class ModelPack(
     val kind: PackKind = PackKind.TEXT,
     val family: String = id,
     val tier: Tier = Tier.SMALL,
+    /** What this size gives you, in a few words. */
+    val perk: String = "",
     val tasks: List<ScanTask>,
     val files: List<ModelFile>,
 ) {
@@ -41,12 +43,19 @@ data class Catalog(val packs: List<ModelPack>, val defaults: Map<ScanTask, Strin
     /** Families in catalog order, each with its sizes small first. */
     val families: List<List<ModelPack>> get() = packs.groupBy { it.family }.values.map { f -> f.sortedBy { it.tier } }
 
-    /** The pack of the task's family in the chosen size, falling back to the default. */
-    fun packFor(task: ScanTask, chosen: Map<String, Tier>): ModelPack? {
+    /**
+     * The pack a task runs: the chosen size once it is on the device, otherwise any size
+     * already on the device, otherwise the chosen one so the task can offer to get it.
+     */
+    fun packFor(task: ScanTask, chosen: Map<String, Tier>, installed: (ModelPack) -> Boolean = { true }): ModelPack? {
         val base = packFor(task) ?: return null
-        val tier = chosen[base.family] ?: return base
-        return packs.firstOrNull { it.family == base.family && it.tier == tier } ?: base
+        val family = packs.filter { it.family == base.family }
+        val pick = family.firstOrNull { it.tier == chosen[base.family] } ?: base
+        return pick.takeIf(installed) ?: family.firstOrNull(installed) ?: pick
     }
+
+    fun inUse(family: List<ModelPack>, chosen: Map<String, Tier>, installed: (ModelPack) -> Boolean): ModelPack =
+        packFor(family.first().tasks.first(), chosen, installed)!!
 
     val defaultPacks: List<ModelPack> get() = defaults.values.distinct().mapNotNull { id -> packs.firstOrNull { it.id == id } }
 

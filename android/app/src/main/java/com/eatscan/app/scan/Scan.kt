@@ -15,7 +15,11 @@ val ScanTask.reads get() = this == ScanTask.EXPIRY || this == ScanTask.INGREDIEN
 
 suspend fun runScan(task: ScanTask, packDir: File, photo: Bitmap, expiryRules: ExpiryRules): ScanOutput =
     withContext(Dispatchers.Default) {
+        val start = System.nanoTime()
         val lines = TextReader(packDir).use { it.read(photo) }
+        if (com.eatscan.app.BuildConfig.DEBUG) {
+            android.util.Log.d("EatScan", "${packDir.name} read ${lines.size} lines in ${(System.nanoTime() - start) / 1_000_000} ms")
+        }
         val expiry = if (task == ScanTask.EXPIRY) readExpiry(lines.map { it.text }, LocalDate.now(), expiryRules) else null
         ScanOutput(lines, expiry)
     }
