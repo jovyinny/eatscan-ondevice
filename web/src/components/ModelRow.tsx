@@ -1,4 +1,4 @@
-import { catalog, formatSize, packSize, type ModelPack, type PackKind } from "../lib/catalog";
+import { formatSize, packSize, type ModelPack, type PackKind } from "../lib/catalog";
 import { download, remove, type PackState } from "../lib/models";
 import type { DownloadError } from "../lib/modelStore";
 import { TASKS } from "../lib/tasks";
@@ -15,7 +15,6 @@ const KIND_ICON: Record<PackKind, IconName> = { TEXT: "textFields", FOOD: "focus
 
 /** One model in the Models list: what it is, which tasks use it, and one control for its state. */
 export function ModelRow({ pack, state }: { pack: ModelPack; state: PackState }) {
-  const isDefault = Object.values(catalog.defaults).includes(pack.id);
   return (
     <div className="model-row">
       <div className="row">
@@ -23,10 +22,9 @@ export function ModelRow({ pack, state }: { pack: ModelPack; state: PackState })
         <div className="grow model-info">
           <div className="row tight">
             <span className="title-medium ellipsis">{pack.name}</span>
-            {isDefault && <span className="tag">Default</span>}
           </div>
           <div className={`body-small ellipsis ${state.kind === "FAILED" ? "error" : "muted"}`}>
-            {state.kind === "FAILED" ? ERROR_TEXT[state.error] : `${formatSize(packSize(pack))} · ${pack.license}`}
+            {state.kind === "FAILED" ? ERROR_TEXT[state.error] : `${formatSize(packSize(pack))} · ${pack.tasks.length} tasks`}
           </div>
           <div className="task-dots">
             {pack.tasks.map((id) => {

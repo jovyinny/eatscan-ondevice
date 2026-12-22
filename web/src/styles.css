@@ -215,3 +215,10 @@ h1, h3, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* One card per model family, with its size picker under the row. */
+.model-card + .model-card { margin-top: 16px; }
+.segmented { display: flex; margin: 0 16px 16px; border: 1px solid color-mix(in srgb, var(--on-surface-variant) 45%, transparent); border-radius: 999px; overflow: hidden; }
+.segmented button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px; font: inherit; font-size: 14px; font-weight: 500; color: var(--on-surface); background: none; border: 0; cursor: pointer; transition: background .2s; }
+.segmented button + button { border-left: 1px solid color-mix(in srgb, var(--on-surface-variant) 45%, transparent); }
+.segmented button[aria-checked="true"] { background: var(--secondary-container); color: var(--on-secondary-container); }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catalog, formatSize, packFor } from "@/lib/catalog";
+import { catalog, families, formatSize, packFor, packForTier } from "@/lib/catalog";
 import { TASKS } from "@/lib/tasks";
 
 describe("catalog", () => {
@@ -23,5 +23,23 @@ describe("defaults", () => {
       const id = catalog.defaults[task.id];
       expect(catalog.packs.find((p) => p.id === id)?.tasks).toContain(task.id);
     }
+  });
+});
+
+describe("model sizes", () => {
+  it("every family has a small default and a medium option", () => {
+    for (const f of families()) {
+      expect(f.map((p) => p.tier)).toEqual(["SMALL", "MEDIUM"]);
+      expect(f[1].tasks).toEqual(f[0].tasks);
+      expect(Object.values(catalog.defaults)).toContain(f[0].id);
+    }
+  });
+
+  it("the chosen size decides the pack for a task", () => {
+    const small = packForTier("EXPIRY", {})!;
+    const medium = packForTier("EXPIRY", { [small.family]: "MEDIUM" })!;
+    expect(small.tier).toBe("SMALL");
+    expect(medium.tier).toBe("MEDIUM");
+    expect(medium.family).toBe(small.family);
   });
 });

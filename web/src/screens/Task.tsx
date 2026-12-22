@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { packFor } from "../lib/catalog";
+import { packForTier } from "../lib/catalog";
+import { useTiers } from "../lib/tiers";
 import { download, useModels } from "../lib/models";
 import type { ScanTask } from "../lib/tasks";
 import { FlowStrip, STAGE_CHECK, type FlowLive } from "../components/FlowStrip";
@@ -9,7 +10,7 @@ import { AppPage, Hero, IconBadge, Step } from "../components/Ui";
 
 export function Task({ task, index }: { task: ScanTask; index: number }) {
   const states = useModels();
-  const pack = packFor(task.id);
+  const pack = packForTier(task.id, useTiers());
   const state = pack ? states[pack.id] : undefined;
   const ready = state?.kind === "INSTALLED";
   const tone = index % 2 ? "amber" : "primary";
