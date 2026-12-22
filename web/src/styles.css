@@ -291,3 +291,5 @@ mark { background: var(--surface-container-high, var(--surface-container)); colo
 /* A row with a second line gets its note as a small pill so it reads as a value. */
 .note-pill { flex: none; padding: 4px 10px; border-radius: 8px; font-size: 14px; font-weight: 500; background: var(--surface-container-highest, var(--surface-container)); color: var(--on-surface); }
 .swatch { flex: none; width: 12px; height: 12px; border-radius: 6px; }
+/* A dark edge under food boxes so the colour reads on any photo. */
+.box-edge { fill: none; stroke: rgba(0,0,0,.35); stroke-width: 5; }

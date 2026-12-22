@@ -44,6 +44,7 @@ export function ResultCard({ photo, output }: { photo: CheckedPhoto; output: Sca
   const rows = verdict?.rows ?? [];
   // Each food keeps its own colour from the rules, on its boxes and its row.
   const colorOf: ColorOf = (cls) => foodRules.foods.find((f) => f.cls === cls)?.color;
+  const nameOf = (cls?: number) => foodRules.foods.find((f) => f.cls === cls)?.name;
   return (
     <div className="result-card swap" data-tone={verdict ? verdict.tone.toLowerCase() : "reading"}>
       <div className="row">
@@ -66,7 +67,7 @@ export function ResultCard({ photo, output }: { photo: CheckedPhoto; output: Sca
       )}
       {sheet && (
         <Sheet onClose={() => setSheet(false)}>
-          <AnnotatedPhoto photo={photo} outlines={outlines} colorOf={colorOf} dim />
+          <AnnotatedPhoto photo={photo} outlines={outlines} colorOf={colorOf} nameOf={nameOf} dim />
           <FoundList rows={rows} />
           {lines.length > 0 && (
             <>
@@ -116,18 +117,36 @@ function MarkedLine({ line, marks }: { line: TextLine; marks: Mark[] }) {
 }
 
 /** The photo with every outline drawn over it, in the photo's own pixels. */
-function AnnotatedPhoto({ photo, outlines, colorOf, crop = false, dim }: { photo: CheckedPhoto; outlines: Outline[]; colorOf: ColorOf; crop?: boolean; dim: boolean }) {
+function AnnotatedPhoto({ photo, outlines, colorOf, nameOf, crop = false, dim }: {
+  photo: CheckedPhoto; outlines: Outline[]; colorOf: ColorOf; nameOf?: (cls?: number) => string | undefined; crop?: boolean; dim: boolean;
+}) {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   return (
     <span className={`annotated ${crop ? "crop" : ""} ${dim ? "dim" : ""}`}>
       <img src={photo.url} alt="" onLoad={(e) => setSize({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })} />
       {size && (
         <svg viewBox={`0 0 ${size.w} ${size.h}`} preserveAspectRatio={crop ? "xMidYMid slice" : "xMidYMid meet"}>
-          {outlines.map(({ box: [x1, y1, x2, y2], strong, marked, cls }, i) => (
-            <rect key={i} x={x1} y={y1} width={x2 - x1} height={y2 - y1} rx={size.w / 160}
-              className={strong ? "box lit" : marked ? "box found" : "box"} vectorEffect="non-scaling-stroke"
-              style={colorOf(cls) ? { stroke: colorOf(cls), fill: `color-mix(in srgb, ${colorOf(cls)} 18%, transparent)` } : undefined} />
-          ))}
+          {/* Big boxes first, so smaller boxes and their labels stay on top. */}
+          {[...outlines].sort((a, b) => (b.box[2] - b.box[0]) * (b.box[3] - b.box[1]) - (a.box[2] - a.box[0]) * (a.box[3] - a.box[1]))
+            .map(({ box: [x1, y1, x2, y2], strong, marked, cls }, i) => {
+              const food = colorOf(cls);
+              const name = nameOf?.(cls);
+              const fs = size.w / 26;
+              return (
+                <g key={i}>
+                  {food && <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} rx={size.w / 160} className="box-edge" vectorEffect="non-scaling-stroke" />}
+                  <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} rx={size.w / 160}
+                    className={strong ? "box lit" : marked ? "box found" : "box"} vectorEffect="non-scaling-stroke"
+                    style={food ? { stroke: food, fill: "none" } : undefined} />
+                  {food && name && (
+                    <g transform={`translate(${Math.min(x1, size.w - fs * name.length * 0.62 - fs)} ${y1})`}>
+                      <rect width={fs * name.length * 0.62 + fs} height={fs * 1.5} rx={fs / 3} fill={food} />
+                      <text x={fs / 2} y={fs * 1.1} fontSize={fs} fontWeight={600} fill="#1E201D">{name}</text>
+                    </g>
+                  )}
+                </g>
+              );
+            })}
         </svg>
       )}
     </span>

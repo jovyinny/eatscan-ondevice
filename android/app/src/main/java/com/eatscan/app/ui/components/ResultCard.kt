@@ -47,6 +47,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -107,7 +109,8 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
     }
     var sheet by remember { mutableStateOf(false) }
     // Each food keeps its own colour from the rules, on its boxes and its row.
-    val colorOf: (Int) -> Color? = { cls -> output?.colors?.get(cls)?.let { Color(android.graphics.Color.parseColor(it)) } }
+    val colorOf: (Int) -> Color? = { cls -> output?.foods?.get(cls)?.let { Color(android.graphics.Color.parseColor(it.color)) } }
+    val nameOf: (Int) -> String? = { cls -> output?.foods?.get(cls)?.name }
 
     Card(
         shape = MaterialTheme.shapes.large,
@@ -117,7 +120,7 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(84.dp).clip(RoundedCornerShape(16.dp))) {
-                    AnnotatedPhoto(photo, outlines, strokeStrong, neutral.ink, colorOf, dim = output != null, crop = true)
+                    AnnotatedPhoto(photo, outlines, strokeStrong, neutral.ink, colorOf, { null }, dim = output != null, crop = true)
                 }
                 Spacer(Modifier.weight(1f))
                 Mascot(verdict?.tone?.mood ?: Mood.SCANNING, size = 76.dp)
@@ -155,7 +158,7 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))) {
-                    AnnotatedPhoto(photo, outlines, strokeStrong, neutral.ink, colorOf, dim = true, crop = false)
+                    AnnotatedPhoto(photo, outlines, strokeStrong, neutral.ink, colorOf, nameOf, dim = true, crop = false)
                 }
                 FoundList(verdict?.rows.orEmpty(), tone, neutral)
                 if (lines.isNotEmpty()) {
@@ -224,8 +227,10 @@ private fun FoundRow(row: Row, tone: Tone, swatch: Color?) {
 
 /** The photo with every outline drawn over it, mapped the same way the image is scaled. */
 @Composable
-private fun AnnotatedPhoto(photo: CheckedPhoto, outlines: List<Outline>, strong: Color, marked: Color, colorOf: (Int) -> Color?, dim: Boolean, crop: Boolean) {
+private fun AnnotatedPhoto(photo: CheckedPhoto, outlines: List<Outline>, strong: Color, marked: Color, colorOf: (Int) -> Color?, nameOf: (Int) -> String?, dim: Boolean, crop: Boolean) {
     val bmp = photo.bitmap
+    val measurer = rememberTextMeasurer()
+    val labelStyle = MaterialTheme.typography.labelMedium.copy(color = Color(0xFF1E201D), fontWeight = FontWeight.SemiBold)
     val faint = Color.White.copy(alpha = 0.7f)
     val fade by animateFloatAsState(if (dim) 1f else 0f, tween(400), label = "boxes")
     Box(if (crop) Modifier.fillMaxSize() else Modifier.fillMaxWidth().aspectRatio(bmp.width.toFloat() / bmp.height)) {
@@ -236,16 +241,31 @@ private fun AnnotatedPhoto(photo: CheckedPhoto, outlines: List<Outline>, strong:
             val dx = (size.width - bmp.width * s) / 2
             val dy = (size.height - bmp.height * s) / 2
             if (fade > 0f) drawRect(Color.Black.copy(alpha = 0.18f * fade))
-            for (o in outlines) {
+            // Big boxes first, so smaller boxes and their labels stay on top.
+            val ordered = outlines.sortedByDescending { (it.box[2] - it.box[0]).toLong() * (it.box[3] - it.box[1]) }
+            for (o in ordered) {
                 val (l, t, r, b) = o.box
                 val tl = Offset(dx + l * s, dy + t * s)
                 val sz = Size((r - l) * s, (b - t) * s)
                 if (!o.marked) {
                     drawRoundRect(faint.copy(alpha = 0.6f * fade), tl, sz, CornerRadius(6f), style = Stroke(2f))
                 } else {
-                    val c = colorOf(o.cls) ?: if (o.strong) strong else marked
-                    drawRoundRect(c.copy(alpha = 0.22f * fade), tl, sz, CornerRadius(8f))
+                    val food = colorOf(o.cls)
+                    val c = food ?: if (o.strong) strong else marked
+                    if (food == null) drawRoundRect(c.copy(alpha = 0.22f * fade), tl, sz, CornerRadius(8f))
+                    // Food boxes are outlines only, with a dark edge so they read on any photo.
+                    else drawRoundRect(Color.Black.copy(alpha = 0.35f * fade), tl, sz, CornerRadius(8f), style = Stroke(8f))
                     drawRoundRect(c.copy(alpha = fade), tl, sz, CornerRadius(8f), style = Stroke(5f))
+                    val name = nameOf(o.cls)
+                    if (name != null && food != null) {
+                        val text = measurer.measure(name, labelStyle)
+                        val pad = 6.dp.toPx()
+                        val w = text.size.width + pad * 2
+                        val h = text.size.height + pad / 2
+                        val at = Offset(tl.x.coerceIn(0f, (size.width - w).coerceAtLeast(0f)), tl.y.coerceIn(0f, (size.height - h).coerceAtLeast(0f)))
+                        drawRoundRect(food.copy(alpha = fade), at, Size(w, h), CornerRadius(6.dp.toPx()))
+                        drawText(text, topLeft = at + Offset(pad, pad / 4), alpha = fade)
+                    }
                 }
             }
         }
