@@ -1,6 +1,13 @@
 package com.eatscan.app.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material.icons.rounded.CheckCircle
+import com.eatscan.app.models.ModelPack
+import com.eatscan.app.models.Tier
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
@@ -84,7 +91,8 @@ private fun listPadding(padding: PaddingValues) = PaddingValues(
 fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = AppPage(task.title, onBack) { padding ->
     val context = LocalContext.current
     val states by models.states.collectAsState()
-    val pack = models.catalog.packFor(task)
+    val chosen by models.chosen.collectAsState()
+    val pack = remember(chosen) { models.packFor(task) }
     val packState = pack?.let { states[it.id] } ?: PackState.NotInstalled
     val ready = packState == PackState.Installed
     val expiryRules = remember { ExpiryRules.parse(context.assets.open("expiry.json").bufferedReader().readText()) }
@@ -179,26 +187,52 @@ private fun SetupList(
 @Composable
 fun ModelsScreen(models: ModelsViewModel) = AppPage("Models") { padding ->
     val states by models.states.collectAsState()
-    val packs = models.catalog.packs
-    val installed = packs.filter { states[it.id] == PackState.Installed }
+    val chosen by models.chosen.collectAsState()
+    val families = models.catalog.families
+    val inUse = families.map { f -> f.firstOrNull { it.tier == chosen[it.family] } ?: f.first() }
+    val installed = models.catalog.packs.filter { states[it.id] == PackState.Installed }
     LazyColumn(contentPadding = listPadding(padding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item { StorageSummary(installed.size, packs.size, installed.sumOf { it.size }) }
-        items(packs, key = { it.id }) { pack ->
+        item {
+            StorageSummary(inUse.count { states[it.id] == PackState.Installed }, inUse.size, installed.sumOf { it.size })
+        }
+        items(inUse, key = { it.family }) { pack ->
+            val sizes = families.first { it.first().family == pack.family }
             Card(
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 modifier = Modifier.animateItem(),
             ) {
-                run {
-                    ModelRow(
-                        pack,
-                        states[pack.id] ?: PackState.NotInstalled,
-                        isDefault = models.catalog.isDefault(pack),
-                        onDownload = { models.download(pack) },
-                        onCancel = { models.cancel(pack) },
-                        onDelete = { models.delete(pack) },
-                    )
+                ModelRow(
+                    pack,
+                    states[pack.id] ?: PackState.NotInstalled,
+                    isDefault = false,
+                    onDownload = { models.download(pack) },
+                    onCancel = { models.cancel(pack) },
+                    onDelete = { models.delete(pack) },
+                )
+                if (sizes.size > 1) {
+                    TierPicker(sizes, pack, states, onPick = { models.choose(it.family, it.tier) })
                 }
+            }
+        }
+    }
+}
+
+/** Small or medium for one model family; the picked size is what the tasks use. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TierPicker(sizes: List<ModelPack>, current: ModelPack, states: Map<String, PackState>, onPick: (ModelPack) -> Unit) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+        sizes.forEachIndexed { i, p ->
+            SegmentedButton(
+                selected = p.id == current.id,
+                onClick = { onPick(p) },
+                shape = SegmentedButtonDefaults.itemShape(i, sizes.size),
+                icon = {
+                    if (states[p.id] == PackState.Installed) Icon(Icons.Rounded.CheckCircle, null, Modifier.size(18.dp))
+                },
+            ) {
+                Text("${if (p.tier == Tier.SMALL) "Small" else "Medium"} · ${formatSize(p.size)}", maxLines = 1)
             }
         }
     }

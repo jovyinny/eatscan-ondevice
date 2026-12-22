@@ -23,7 +23,8 @@ class TextReader(dir: File) : AutoCloseable {
     private val env = OrtEnvironment.getEnvironment()
     private val det = env.createSession(File(dir, "det.onnx").path, OrtSession.SessionOptions())
     private val rec = env.createSession(File(dir, "rec.onnx").path, OrtSession.SessionOptions())
-    private val chars = listOf("") + File(dir, "en_dict.txt").readLines().take(95) + " "
+    // Each pack ships one character list; index 0 is the CTC blank and the last class is a space.
+    private val chars = listOf("") + dir.listFiles { f -> f.name.endsWith(".txt") }!!.single().readLines() + " "
 
     fun read(photo: Bitmap): List<TextLine> = detect(photo).mapNotNull { box ->
         val (x1, y1, x2, y2) = box

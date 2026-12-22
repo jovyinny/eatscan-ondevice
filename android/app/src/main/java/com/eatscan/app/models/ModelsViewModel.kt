@@ -27,8 +27,23 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
     )
     val states: StateFlow<Map<String, PackState>> = _states
 
+    private val prefs = app.getSharedPreferences("models", 0)
+    private val _chosen = MutableStateFlow(
+        catalog.packs.map { it.family }.distinct().mapNotNull { f ->
+            prefs.getString("tier_$f", null)?.let { t -> runCatching { f to Tier.valueOf(t) }.getOrNull() }
+        }.toMap(),
+    )
+    /** The size the user picked per family; missing means the default. */
+    val chosen: StateFlow<Map<String, Tier>> = _chosen
+
+    fun choose(family: String, tier: Tier) {
+        prefs.edit().putString("tier_$family", tier.name).apply()
+        _chosen.update { it + (family to tier) }
+    }
+
+    fun packFor(task: com.eatscan.app.ScanTask) = catalog.packFor(task, _chosen.value)
+
     init {
-        val prefs = app.getSharedPreferences("models", 0)
         if (!prefs.getBoolean(DEFAULTS_FETCHED, false)) {
             prefs.edit().putBoolean(DEFAULTS_FETCHED, true).apply()
             catalog.defaultPacks.filter { _states.value[it.id] == PackState.NotInstalled }.forEach(::download)

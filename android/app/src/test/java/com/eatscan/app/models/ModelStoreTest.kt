@@ -82,4 +82,26 @@ class ModelStoreTest {
             assertEquals(64, it.sha256.length)
         }
     }
+
+    @Test
+    fun everyFamilyHasSmallDefaultAndMediumOption() {
+        val catalog = Catalog.parse(File("../../models/catalog/catalog.json").readText())
+        for (family in catalog.families) {
+            assertEquals(listOf(Tier.SMALL, Tier.MEDIUM), family.map { it.tier })
+            assertEquals(family.first().tasks, family.last().tasks)
+            assert(catalog.isDefault(family.first()))
+            // Every pack reads its characters from exactly one list, or has none.
+            assert(family.all { p -> p.files.count { it.name.endsWith(".txt") } <= 1 })
+        }
+    }
+
+    @Test
+    fun chosenSizeDecidesThePackForATask() {
+        val catalog = Catalog.parse(File("../../models/catalog/catalog.json").readText())
+        val small = catalog.packFor(ScanTask.EXPIRY, emptyMap())!!
+        val medium = catalog.packFor(ScanTask.EXPIRY, mapOf(small.family to Tier.MEDIUM))!!
+        assertEquals(Tier.SMALL, small.tier)
+        assertEquals(Tier.MEDIUM, medium.tier)
+        assertEquals(small.family, medium.family)
+    }
 }
