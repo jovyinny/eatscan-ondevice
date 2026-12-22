@@ -2,7 +2,7 @@ import { useState } from "react";
 import { packFor } from "../lib/catalog";
 import { download, useModels } from "../lib/models";
 import type { ScanTask } from "../lib/tasks";
-import { FlowStrip, STAGE_CHECK, STAGE_SCAN, type FlowLive } from "../components/FlowStrip";
+import { FlowStrip, STAGE_CHECK, type FlowLive } from "../components/FlowStrip";
 import { ModelAlert } from "../components/ModelAlert";
 import { moodFor, PhotoStep, type PhotoState } from "../components/PhotoStep";
 import { AppPage, Hero, IconBadge, Step } from "../components/Ui";
@@ -42,5 +42,5 @@ function liveFor(photo: PhotoState): FlowLive | null {
   if (photo.kind === "CHECKING") return { stage: STAGE_CHECK, mood: "SCANNING" };
   return photo.photo.quality.retake
     ? { stage: STAGE_CHECK, mood: moodFor(photo.photo) }
-    : { stage: STAGE_SCAN, mood: "HELLO" };
+    : { stage: STAGE_CHECK, mood: "HELLO" };
 }

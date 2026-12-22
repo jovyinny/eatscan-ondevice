@@ -2,27 +2,25 @@ import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "./Icon";
 import { Mascot, type Mood } from "./Mascot";
 
-/** Photo, Check (light and blur), Scan (model), Rules (our validation), Tips. */
+/** Photo in, AI check (photo fixes, model, our rules), then the result with tips. */
 const STAGES: { icon: IconName; label: string; mood: Mood; linger: number }[] = [
-  { icon: "photo", label: "Photo", mood: "HELLO", linger: 300 },
-  { icon: "tune", label: "Check", mood: "SCANNING", linger: 350 },
-  { icon: "docScan", label: "Scan", mood: "SCANNING", linger: 350 },
-  { icon: "factCheck", label: "Rules", mood: "ESTIMATE", linger: 750 },
-  { icon: "lightbulb", label: "Tips", mood: "SUCCESS", linger: 2000 },
+  { icon: "photo", label: "Photo", mood: "HELLO", linger: 400 },
+  { icon: "factCheck", label: "AI check", mood: "SCANNING", linger: 1100 },
+  { icon: "lightbulb", label: "Result", mood: "SUCCESS", linger: 2000 },
 ];
-const RULES = 3;
+const CORE = 1;
 const HOP_MS = 440;
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Where the real scan is: a stage index (0 Photo .. 4 Tips) and how Sprout feels there. */
+/** Where the real scan is: a stage index (0 Photo, 1 AI check, 2 Result) and how Sprout feels there. */
 export interface FlowLive {
   stage: number;
   mood: Mood;
 }
 
 export const STAGE_CHECK = 1;
-export const STAGE_SCAN = 2;
+export const STAGE_RESULT = 2;
 
 /**
  * Sprout hops through the scan flow: arcs between stages, squashes on landing.
@@ -83,7 +81,7 @@ export function FlowStrip({ live }: { live?: FlowLive | null }) {
         {STAGES.map((s, i) => (
           <span
             key={s.label}
-            className={`flow-node ${i <= at ? (i === RULES ? "on amber" : "on") : ""} ${i === at ? "now" : ""}`}
+            className={`flow-node ${i <= at ? (i === CORE ? "on amber" : "on") : ""} ${i === at ? "now" : ""}`}
             style={{ left: pct(i) }}
           >
             <Icon name={s.icon} size={20} />
