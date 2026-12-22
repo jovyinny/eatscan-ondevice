@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.eatscan.app.models.formatSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +25,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,10 +42,11 @@ import com.eatscan.app.ScanTask
 import com.eatscan.app.models.ModelsViewModel
 import com.eatscan.app.models.PackState
 import com.eatscan.app.ui.components.AppPage
+import com.eatscan.app.ui.components.FlowStrip
 import com.eatscan.app.ui.components.Hero
 import com.eatscan.app.ui.components.IconBadge
 import com.eatscan.app.ui.components.ModelAlert
-import com.eatscan.app.ui.components.PackCard
+import com.eatscan.app.ui.components.ModelRow
 import com.eatscan.app.ui.components.StepItem
 import com.eatscan.app.ui.components.StepState
 import com.eatscan.app.ui.components.shared
@@ -68,6 +76,7 @@ fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = Ap
                 )
             }
         }
+        item { FlowStrip() }
         item {
             Column {
                 StepItem(1, "Get model", if (ready) StepState.DONE else StepState.CURRENT) {
@@ -95,16 +104,44 @@ fun TaskScreen(task: ScanTask, models: ModelsViewModel, onBack: () -> Unit) = Ap
 @Composable
 fun ModelsScreen(models: ModelsViewModel) = AppPage("Models") { padding ->
     val states by models.states.collectAsState()
+    val packs = models.catalog.packs
+    val installed = packs.filter { states[it.id] == PackState.Installed }
     LazyColumn(contentPadding = listPadding(padding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item { Hero(R.drawable.ill_models, MaterialTheme.colorScheme.tertiaryContainer) }
-        items(models.catalog.packs, key = { it.id }) { pack ->
-            PackCard(
-                pack,
-                states[pack.id] ?: PackState.NotInstalled,
-                onDownload = { models.download(pack) },
-                onCancel = { models.cancel(pack) },
-                onDelete = { models.delete(pack) },
-            )
+        item { StorageSummary(installed.size, packs.size, installed.sumOf { it.size }) }
+        item {
+            Card(
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            ) {
+                packs.forEachIndexed { index, pack ->
+                    if (index > 0) HorizontalDivider(Modifier.padding(start = 74.dp), color = MaterialTheme.colorScheme.surfaceContainer)
+                    ModelRow(
+                        pack,
+                        states[pack.id] ?: PackState.NotInstalled,
+                        isDefault = models.catalog.isDefault(pack),
+                        onDownload = { models.download(pack) },
+                        onCancel = { models.cancel(pack) },
+                        onDelete = { models.delete(pack) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StorageSummary(ready: Int, total: Int, bytes: Long) {
+    val colors = MaterialTheme.colorScheme
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = colors.tertiaryContainer.copy(alpha = 0.55f)),
+    ) {
+        Row(Modifier.padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("$ready/$total ready", style = MaterialTheme.typography.titleMedium)
+                Text("${formatSize(bytes)} on device", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
+            Image(painterResource(R.drawable.ill_models), null, Modifier.height(72.dp))
         }
     }
 }

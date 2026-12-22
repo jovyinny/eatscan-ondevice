@@ -20,7 +20,7 @@ class ModelStoreTest {
     private fun sha(text: String) =
         MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 
-    private fun pack(vararg files: ModelFile) = ModelPack("p", "P", "s", "MIT", listOf(ScanTask.EXPIRY), files.toList())
+    private fun pack(vararg files: ModelFile) = ModelPack("p", "P", "s", "MIT", tasks = listOf(ScanTask.EXPIRY), files = files.toList())
 
     @Test
     fun downloadsVerifiesAndDeletes() = runTest {
