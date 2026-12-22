@@ -1,6 +1,6 @@
-export type Mood = "HELLO" | "SCANNING" | "SUCCESS" | "ESTIMATE" | "BLURRY" | "TOO_DARK" | "GLARE" | "OFFLINE" | "NOT_FOUND";
+export type Mood = "HELLO" | "SCANNING" | "SUCCESS" | "ESTIMATE" | "ALERT" | "BLURRY" | "TOO_DARK" | "GLARE" | "OFFLINE" | "NOT_FOUND";
 
-export const MOODS: Mood[] = ["HELLO", "SCANNING", "SUCCESS", "ESTIMATE", "BLURRY", "TOO_DARK", "GLARE", "OFFLINE", "NOT_FOUND"];
+export const MOODS: Mood[] = ["HELLO", "SCANNING", "SUCCESS", "ESTIMATE", "ALERT", "BLURRY", "TOO_DARK", "GLARE", "OFFLINE", "NOT_FOUND"];
 
 const ink = "var(--mascot-ink)";
 const line = { stroke: ink, strokeWidth: 2.6, strokeLinecap: "round" as const, fill: "none" };
@@ -103,6 +103,17 @@ export function Mascot({ mood, size = 120 }: { mood: Mood; size?: number }) {
             <path d={arcPath(54, 64, 5, 30, 110)} {...line} />
           </>
         )}
+        {mood === "ALERT" && (
+          <>
+            {[41, 59].map((x) => (
+              <g key={x}>
+                <circle cx={x} cy={55} r={4.5} fill={ink} />
+                <circle cx={x - 1} cy={53.5} r={1.6} fill="#fff" />
+              </g>
+            ))}
+            <ellipse cx={50} cy={68.5} rx={4} ry={3.5} {...line} />
+          </>
+        )}
         {mood === "NOT_FOUND" && (
           <>
             <Eyes />
@@ -126,6 +137,12 @@ export function Mascot({ mood, size = 120 }: { mood: Mood; size?: number }) {
             <path d={sparkle(16, 34, 5)} fill="var(--mascot-amber)" />
             <path d={sparkle(84, 30, 4)} fill="var(--mascot-leaf)" />
             <path d={sparkle(88, 62, 3)} fill="var(--mascot-amber)" />
+          </g>
+        )}
+        {mood === "ALERT" && (
+          <g className="m-float">
+            <line x1={84} y1={12} x2={84} y2={28} stroke="var(--mascot-alert)" strokeWidth={4} strokeLinecap="round" />
+            <circle cx={84} cy={35} r={2.4} fill="var(--mascot-alert)" />
           </g>
         )}
         {mood === "BLURRY" && (

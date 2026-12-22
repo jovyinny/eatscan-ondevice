@@ -28,8 +28,8 @@ export function AppPage({ title, withBack = false, children }: { title: string; 
             <Icon name="back" />
           </button>
         )}
+        <h1 className="appbar-title">{title}</h1>
       </header>
-      <h1 className="headline">{title}</h1>
       <div className="stack">{children}</div>
     </div>
   );

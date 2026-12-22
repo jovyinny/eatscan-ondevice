@@ -7,6 +7,7 @@ export const MOOD_COPY: Record<Mood, { title: string; body?: string }> = {
   ESTIMATE: { title: "Estimate" },
   BLURRY: { title: "Blurry", body: "Hold steady" },
   GLARE: { title: "Glare", body: "Tilt a little" },
+  ALERT: { title: "Expired", body: "" },
   TOO_DARK: { title: "Too dark", body: "More light" },
   OFFLINE: { title: "Offline" },
   NOT_FOUND: { title: "Nothing found", body: "Move closer" },

@@ -10,10 +10,11 @@ const PROBLEM_MOOD: Record<Problem, Mood> = { TOO_DARK: "TOO_DARK", GLARE: "GLAR
 const FIX_LABEL: Record<Fix, string> = { LIGHT: "Light", GLARE: "Glare", SHARPEN: "Sharpness" };
 
 /** Camera or gallery, then a check that fixes what it can and asks for a retake only when it must. */
-export function PhotoStep({ enabled, state, onState }: {
+export function PhotoStep({ enabled, state, onState, showCard = true }: {
   enabled: boolean;
   state: PhotoState;
   onState: (s: PhotoState) => void;
+  showCard?: boolean;
 }) {
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
@@ -32,7 +33,7 @@ export function PhotoStep({ enabled, state, onState }: {
 
   return (
     <>
-      {state.kind !== "EMPTY" && (
+      {showCard && state.kind !== "EMPTY" && (
         <div className="check-card swap" key={state.kind === "CHECKED" ? state.photo.url : state.kind}>
           <span className="check-thumb">{state.kind === "CHECKED" && <img src={state.photo.url} alt="" />}</span>
           <div className="grow">
