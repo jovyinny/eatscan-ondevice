@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { catalog, packForTier, type ModelPack } from "../lib/catalog";
 import { choose, useTiers } from "../lib/tiers";
 import { download, useModels } from "../lib/models";
-import { reads, runScan, type ScanOutput } from "../lib/scan";
+import { NOTHING, runScan, type ScanOutput } from "../lib/scan";
 import type { CheckedPhoto } from "../lib/quality";
 import type { ScanTask } from "../lib/tasks";
 import { FlowStrip, STAGE_CHECK, STAGE_RESULT, type FlowLive } from "../components/FlowStrip";
@@ -27,10 +27,10 @@ export function Task({ task, index }: { task: ScanTask; index: number }) {
   const packId = ready ? pack?.id : undefined;
   useEffect(() => {
     setOutput(null);
-    if (!good || !pack || !packId || !reads(task.id)) return;
+    if (!good || !pack || !packId) return;
     let live = true;
     runScan(task.id, pack, good.url)
-      .catch(() => ({ lines: [], expiry: null }))
+      .catch((): ScanOutput => ({ lines: [], found: [], marks: [], verdict: NOTHING }))
       .then((o) => live && setOutput(o));
     return () => {
       live = false;
@@ -39,7 +39,7 @@ export function Task({ task, index }: { task: ScanTask; index: number }) {
 
   const live = liveFor(photo, good, output);
 
-  if (good && reads(task.id) && pack) {
+  if (good && pack) {
     const sizes = catalog.packs.filter((p) => p.family === pack.family && installed(p));
     return (
       <AppPage title={task.title} withBack>

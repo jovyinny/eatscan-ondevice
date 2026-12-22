@@ -1,17 +1,23 @@
-import type { ModelPack } from "./catalog";
-import { readExpiry, type ExpiryResult } from "./expiry";
-import type { TaskId } from "./catalog";
+import type { ModelPack, TaskId } from "./catalog";
+import { readAllergens } from "./allergens";
+import { readExpiry, type Mark } from "./expiry";
+import { foodRules, readFoods, type Detection } from "./foods";
 import type { TextLine } from "./textReader";
+import { allergenVerdict, expiryVerdict, foodVerdict, waterVerdict, type Verdict } from "./verdict";
+import { readWater } from "./water";
 import type { ScanReply, ScanRequest } from "./scan.worker";
 
-/** What a finished scan found: the text read, and the task's rule result when it has one. */
+/** What a finished scan found: read text or food boxes, the spans to light up, and the answer. */
 export interface ScanOutput {
   lines: TextLine[];
-  expiry: ExpiryResult | null;
+  found: Detection[];
+  marks: Mark[];
+  verdict: Verdict;
 }
 
-/** Tasks whose reading runs on device today. */
-export const reads = (task: TaskId) => task === "EXPIRY" || task === "INGREDIENTS" || task === "WATER";
+export const NOTHING: Verdict = { tone: "NONE", headline: "Nothing found", detail: "Move closer", rows: [] };
+
+export const findsFood = (task: TaskId) => task === "NUTRITION" || task === "STORAGE";
 
 let worker: Worker | null = null;
 let nextId = 0;
@@ -33,15 +39,39 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-/** Reads the photo with the pack in the worker, then applies the task's rules. */
+/** Runs the pack in the worker, then applies the task's rules. */
 export async function runScan(task: TaskId, pack: ModelPack, photoUrl: string): Promise<ScanOutput> {
   const photo = await createImageBitmap(await (await fetch(photoUrl)).blob());
   const id = nextId++;
+  const food = findsFood(task);
   const reply = await new Promise<ScanReply>((resolve) => {
     waiting.set(id, resolve);
-    const req: ScanRequest = { id, files: pack.files.map(({ name, url }) => ({ name, url })), photo };
+    const req: ScanRequest = {
+      id,
+      kind: food ? "FOOD" : "TEXT",
+      files: pack.files.map(({ name, url }) => ({ name, url })),
+      photo,
+      minScore: foodRules.minScore,
+      iou: foodRules.iou,
+    };
     scanWorker().postMessage(req, [photo]);
   });
-  const lines = "lines" in reply ? reply.lines : [];
-  return { lines, expiry: task === "EXPIRY" ? readExpiry(lines.map((l) => l.text), today()) : null };
+  if ("error" in reply) return { lines: [], found: [], marks: [], verdict: NOTHING };
+  if (reply.kind === "FOOD") {
+    const classes = new Set(foodRules.foods.map((f) => f.cls));
+    const found = reply.found.filter((d) => classes.has(d.cls));
+    return { lines: [], found, marks: [], verdict: foodVerdict(readFoods(found), task === "STORAGE") };
+  }
+  const { lines } = reply;
+  const text = lines.map((l) => l.text);
+  if (task === "INGREDIENTS") {
+    const r = readAllergens(text);
+    return { lines, found: [], marks: r.marks, verdict: allergenVerdict(r) };
+  }
+  if (task === "WATER") {
+    const r = readWater(text);
+    return { lines, found: [], marks: r.marks, verdict: waterVerdict(r) };
+  }
+  const r = readExpiry(text, today());
+  return { lines, found: [], marks: r.marks, verdict: expiryVerdict(r, lines) };
 }
