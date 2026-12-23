@@ -33,6 +33,9 @@ android {
     }
     buildTypes {
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Without a keystore the release APK is signed with the debug key so it still installs.
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
@@ -45,6 +48,16 @@ android {
     kotlinOptions { jvmTarget = "17" }
     sourceSets["main"].assets.srcDir("../../models/catalog")
     sourceSets["main"].assets.srcDir("../../models/rules")
+
+    // One APK per chip type: each phone downloads only the runtime it can use.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = false
+        }
+    }
 
     buildFeatures {
         compose = true
