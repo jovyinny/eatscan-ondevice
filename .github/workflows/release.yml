@@ -38,6 +38,8 @@ jobs:
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+      - name: 16 KB page check
+        run: scripts/check-16kb.sh app/build/outputs/apk/release/*.apk
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}

@@ -44,3 +44,4 @@ jobs:
           java-version: 17
           cache: gradle
       - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+      - run: scripts/check-16kb.sh app/build/outputs/apk/debug/*.apk
