@@ -57,6 +57,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.eatscan.app.models.CheckedPhoto
+import com.eatscan.app.scan.rowGroups
 import com.eatscan.app.scan.Mark
 import com.eatscan.app.scan.MarkKind
 import com.eatscan.app.scan.ScanOutput
@@ -177,7 +178,14 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
                         Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(colors.surfaceContainer).padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        lines.forEachIndexed { i, line -> MarkedLine(line, marks.filter { it.line == i }) { if (it in STRONG) tone else neutral } }
+                        rowGroups(lines).forEach { row ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                row.forEachIndexed { n, i ->
+                                    if (n == 1) Spacer(Modifier.weight(1f))
+                                    MarkedLine(lines[i], marks.filter { it.line == i }) { if (it in STRONG) tone else neutral }
+                                }
+                            }
+                        }
                     }
                 }
             }

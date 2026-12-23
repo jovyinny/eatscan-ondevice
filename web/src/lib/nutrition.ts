@@ -49,20 +49,22 @@ export const highsOf = (r: NutritionResult) => r.values.filter((v) => v.level ==
 const mid = (l: TextLine) => (l.box[1] + l.box[3]) / 2;
 
 /** Groups read pieces that sit at the same height into table rows, each read left to right. */
-export function rowsOf(lines: TextLine[]): string[] {
-  const rows: { mid: number; height: number; items: TextLine[] }[] = [];
-  for (const line of [...lines].sort((a, b) => mid(a) - mid(b))) {
-    const height = line.box[3] - line.box[1];
-    const row = rows.find((r) => Math.abs(r.mid - mid(line)) <= Math.min(r.height, height) / 2);
-    if (!row) rows.push({ mid: mid(line), height, items: [line] });
+export const rowsOf = (lines: TextLine[]): string[] => rowGroups(lines).map((r) => r.map((i) => lines[i].text.trim()).join(" "));
+
+/** Indexes of read pieces that sit at the same height, top to bottom, each row left to right. */
+export function rowGroups(lines: TextLine[]): number[][] {
+  const rows: { mid: number; height: number; items: number[] }[] = [];
+  const at = (i: number) => mid(lines[i]);
+  for (const i of lines.map((_, i) => i).sort((a, b) => at(a) - at(b))) {
+    const height = lines[i].box[3] - lines[i].box[1];
+    const row = rows.find((r) => Math.abs(r.mid - at(i)) <= Math.min(r.height, height) / 2);
+    if (!row) rows.push({ mid: at(i), height, items: [i] });
     else {
-      row.items.push(line);
-      row.mid = row.items.reduce((s, l) => s + mid(l), 0) / row.items.length;
+      row.items.push(i);
+      row.mid = row.items.reduce((s, j) => s + at(j), 0) / row.items.length;
     }
   }
-  return rows
-    .sort((a, b) => a.mid - b.mid)
-    .map((r) => r.items.sort((a, b) => a.box[0] - b.box[0]).map((l) => l.text.trim()).join(" "));
+  return rows.sort((a, b) => a.mid - b.mid).map((r) => r.items.sort((a, b) => lines[a].box[0] - lines[b].box[0]));
 }
 
 const NUM = String.raw`\d+(?:\.\d+)?`;

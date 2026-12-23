@@ -50,20 +50,24 @@ data class NutritionResult(
 }
 
 /** Groups read pieces that sit at the same height into table rows, each read left to right. */
-fun rowsOf(lines: List<TextLine>): List<String> {
-    class Row(var mid: Float, var height: Float, val items: MutableList<TextLine>)
+fun rowsOf(lines: List<TextLine>): List<String> =
+    rowGroups(lines).map { r -> r.joinToString(" ") { lines[it].text.trim() } }
+
+/** Indexes of read pieces that sit at the same height, top to bottom, each row left to right. */
+fun rowGroups(lines: List<TextLine>): List<List<Int>> {
+    fun mid(i: Int) = (lines[i].box[1] + lines[i].box[3]) / 2f
+    class Row(var mid: Float, var height: Float, val items: MutableList<Int>)
     val rows = mutableListOf<Row>()
-    for (line in lines.sortedBy { (it.box[1] + it.box[3]) / 2f }) {
-        val mid = (line.box[1] + line.box[3]) / 2f
-        val height = (line.box[3] - line.box[1]).toFloat()
-        val row = rows.firstOrNull { abs(it.mid - mid) <= min(it.height, height) / 2 }
-        if (row == null) rows += Row(mid, height, mutableListOf(line))
+    for (i in lines.indices.sortedBy(::mid)) {
+        val height = (lines[i].box[3] - lines[i].box[1]).toFloat()
+        val row = rows.firstOrNull { abs(it.mid - mid(i)) <= min(it.height, height) / 2 }
+        if (row == null) rows += Row(mid(i), height, mutableListOf(i))
         else {
-            row.items += line
-            row.mid = row.items.map { (it.box[1] + it.box[3]) / 2f }.average().toFloat()
+            row.items += i
+            row.mid = row.items.map(::mid).average().toFloat()
         }
     }
-    return rows.sortedBy { it.mid }.map { r -> r.items.sortedBy { it.box[0] }.joinToString(" ") { it.text.trim() } }
+    return rows.sortedBy { it.mid }.map { r -> r.items.sortedBy { lines[it].box[0] } }
 }
 
 private const val NUM = "\\d+(?:\\.\\d+)?"

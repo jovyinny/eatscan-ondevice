@@ -347,3 +347,8 @@ mark { background: var(--surface-container-high, var(--surface-container)); colo
 
 /* A sentence or two under the rows */
 .verdict-note { margin: 4px 4px 0; line-height: 1.45; }
+
+/* One table row: name on the left, amounts pushed right */
+.text-row { display: flex; gap: 12px; align-items: baseline; }
+.text-row > :not(:first-child) { margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; }
+.text-row > :not(:first-child) ~ * { margin-left: 0; }
