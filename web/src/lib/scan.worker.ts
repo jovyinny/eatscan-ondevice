@@ -55,10 +55,15 @@ async function open(files: ScanRequest["files"]): Promise<Reader> {
   return reader;
 }
 
-function pixels(src: ImageBitmap, sx: number, sy: number, sw: number, sh: number, w: number, h: number) {
+function pixels(src: ImageBitmap, sx: number, sy: number, sw: number, sh: number, w: number, h: number, turn = false) {
   const canvas = new OffscreenCanvas(w, h);
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
-  ctx.drawImage(src, sx, sy, sw, sh, 0, 0, w, h);
+  if (turn) {
+    // A quarter turn clockwise, so sideways text reads left to right.
+    ctx.translate(w, 0);
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(src, sx, sy, sw, sh, 0, 0, h, w);
+  } else ctx.drawImage(src, sx, sy, sw, sh, 0, 0, w, h);
   return ctx.getImageData(0, 0, w, h).data;
 }
 
@@ -72,8 +77,11 @@ async function read(r: Reader, photo: ImageBitmap): Promise<TextLine[]> {
   const lines: TextLine[] = [];
   for (const box of boxesFrom(prob, rw, rh, photo.width, photo.height, BOX_DEFAULTS)) {
     const [x1, y1, x2, y2] = box;
-    const w = Math.min(1600, Math.max(16, Math.ceil((48 * (x2 - x1)) / (y2 - y1))));
-    const crop = chw(pixels(photo, x1, y1, x2 - x1, y2 - y1, w, 48), w * 48, [0.5, 0.5, 0.5], [0.5, 0.5, 0.5]);
+    // A line much taller than wide is sideways text: turn it, as PaddleOCR does.
+    const turn = y2 - y1 >= (x2 - x1) * 1.5;
+    const [long, short] = turn ? [y2 - y1, x2 - x1] : [x2 - x1, y2 - y1];
+    const w = Math.min(1600, Math.max(16, Math.ceil((48 * long) / short)));
+    const crop = chw(pixels(photo, x1, y1, x2 - x1, y2 - y1, w, 48, turn), w * 48, [0.5, 0.5, 0.5], [0.5, 0.5, 0.5]);
     const res = await r.rec.run({ x: new ort.Tensor("float32", crop, [1, 3, 48, w]) });
     const t = res[r.rec.outputNames[0]];
     const { text, confidence } = ctcDecode(t.data as Float32Array, t.dims[1], t.dims[2], r.chars);

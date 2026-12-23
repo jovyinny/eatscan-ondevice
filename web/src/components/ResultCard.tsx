@@ -4,6 +4,7 @@ import type { Mark, MarkKind } from "../lib/expiry";
 import type { ScanOutput } from "../lib/scan";
 import type { TextLine } from "../lib/textReader";
 import { foodRules } from "../lib/foods";
+import { rowGroups } from "../lib/nutrition";
 import type { Row, Tone } from "../lib/verdict";
 import { Icon } from "./Icon";
 import { Mascot, type Mood } from "./Mascot";
@@ -60,6 +61,7 @@ export function ResultCard({ photo, output }: { photo: CheckedPhoto; output: Sca
         {!output && <div className="progress indeterminate"><span /></div>}
       </div>
       <FoundList rows={rows.slice(0, 4)} />
+      {verdict?.note && <p className="body-medium muted verdict-note">{verdict.note}</p>}
       {outlines.length > 0 && (
         <button className="btn btn-outline-full" onClick={() => setSheet(true)}>
           <Icon name="focus" size={18} /> Details
@@ -69,11 +71,16 @@ export function ResultCard({ photo, output }: { photo: CheckedPhoto; output: Sca
         <Sheet onClose={() => setSheet(false)}>
           <AnnotatedPhoto photo={photo} outlines={outlines} colorOf={colorOf} nameOf={nameOf} dim />
           <FoundList rows={rows} />
+          {verdict?.note && <p className="body-medium muted verdict-note">{verdict.note}</p>}
           {lines.length > 0 && (
             <>
               <div className="title-small">Text</div>
               <div className="text-block">
-                {lines.map((l, i) => <MarkedLine key={i} line={l} marks={marks.filter((m) => m.line === i)} />)}
+                {rowGroups(lines).map((r) => (
+                  <div key={r[0]} className="text-row">
+                    {r.map((i) => <MarkedLine key={i} line={lines[i]} marks={marks.filter((m) => m.line === i)} />)}
+                  </div>
+                ))}
               </div>
             </>
           )}

@@ -29,7 +29,7 @@ class TextReader(dir: File) : AutoCloseable {
     fun read(photo: Bitmap): List<TextLine> = detect(photo).mapNotNull { box ->
         val (x1, y1, x2, y2) = box
         val crop = Bitmap.createBitmap(photo, x1, y1, x2 - x1, y2 - y1)
-        recognise(crop).copy(box = box).takeIf { it.text.isNotBlank() }
+        recognise(levelled(crop)).copy(box = box).takeIf { it.text.isNotBlank() }
     }
 
     private fun detect(img: Bitmap, maxSide: Int = 960, thresh: Float = 0.3f, boxThresh: Float = 0.5f, unclip: Float = 1.6f): List<IntArray> {
@@ -73,6 +73,11 @@ class TextReader(dir: File) : AutoCloseable {
         // Reading order: rows top to bottom, then left to right.
         return boxes.sortedWith(compareBy({ (it[1] / 20f).roundToInt() }, { it[0] }))
     }
+
+    /** A line much taller than wide is sideways text: turn it to read left to right, as PaddleOCR does. */
+    private fun levelled(crop: Bitmap): Bitmap =
+        if (crop.height < crop.width * 1.5f) crop
+        else Bitmap.createBitmap(crop, 0, 0, crop.width, crop.height, android.graphics.Matrix().apply { postRotate(90f) }, true)
 
     private fun recognise(crop: Bitmap): TextLine {
         val w = ceil(48f * crop.width / crop.height).toInt().coerceIn(16, 1600)

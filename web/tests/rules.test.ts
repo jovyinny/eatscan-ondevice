@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import allergenCases from "@models/rules/allergens_cases.json";
 import foodCases from "@models/rules/foods_cases.json";
+import nutritionCases from "@models/rules/nutrition_cases.json";
 import waterCases from "@models/rules/water_cases.json";
 import { readAllergens } from "../src/lib/allergens";
 import { cleanFoods, decodeYolo, fromHalf, nonMaxSuppress, readFoods, toHalf, type Detection } from "../src/lib/foods";
+import { readNutrition, rowsOf } from "../src/lib/nutrition";
 import { readWater } from "../src/lib/water";
 
 // The same cases the app's unit tests run.
@@ -71,5 +73,20 @@ describe("food rules", () => {
 describe("water order", () => {
   it("lists values in the rules order", () => {
     expect(readWater(["Sodium 6 Magnesium 9 Calcium 32"]).values.map((v) => v.mineral.id)).toEqual(["CALCIUM", "MAGNESIUM", "SODIUM"]);
+  });
+});
+
+describe("nutrition rules", () => {
+  it.each(nutritionCases.rows)("$name", (c) => {
+    expect(rowsOf(c.boxes.map((b) => ({ text: b.text, confidence: 1, box: b.box as [number, number, number, number] })))).toEqual(c.rows);
+  });
+  it.each(nutritionCases.labels)("$name", (c) => {
+    const r = readNutrition(c.rows);
+    expect(r.energy).toBe(c.energy);
+    expect(r.serving).toBe(c.serving);
+    expect(r.per100).toBe(c.per100);
+    expect(Object.fromEntries(r.values.map((v) => [v.nutrient.id, v.amount]))).toEqual(c.values);
+    expect(Object.fromEntries(r.values.filter((v) => v.level).map((v) => [v.nutrient.id, v.level]))).toEqual(c.levels);
+    expect(r.status).toBe(c.status);
   });
 });

@@ -1,0 +1,19 @@
+{
+  "lowDv": 5,
+  "highDv": 20,
+  "advice": "Best in small portions.",
+  "nutrients": [
+    {"id": "ENERGY", "name": "Energy", "words": ["CALORIES", "ENERGY", "ÉNERGIE", "ENERGIE", "NISHATI"], "unit": "kcal"},
+    {"id": "FAT", "name": "Fat", "words": ["TOTAL FAT", "FAT", "MATIÈRES GRASSES", "MATIERES GRASSES", "LIPIDES", "MAFUTA"], "unit": "g", "dv": 78, "high100g": 17.5, "low100g": 3, "highTip": "Lots of fat means lots of calories."},
+    {"id": "SATURATED", "name": "Saturated fat", "words": ["SATURATED FAT", "SATURATES", "SATURATED", "ACIDES GRAS SATURÉS", "ACIDES GRAS SATURES"], "unit": "g", "dv": 20, "high100g": 5, "low100g": 1.5, "highTip": "Saturated fat raises heart risk."},
+    {"id": "TRANS", "name": "Trans fat", "words": ["TRANS FAT"], "unit": "g", "highAbove": 0, "highTip": "Trans fat raises heart risk."},
+    {"id": "CHOLESTEROL", "name": "Cholesterol", "words": ["CHOLESTEROL", "CHOLESTÉROL"], "unit": "mg", "dv": 300, "highTip": "A lot of cholesterol per serving."},
+    {"id": "SODIUM", "name": "Sodium", "words": ["SODIUM"], "unit": "mg", "dv": 2300, "highTip": "Salt raises blood pressure."},
+    {"id": "SALT", "name": "Salt", "words": ["SALT", "SEL", "CHUMVI"], "unit": "g", "high100g": 1.5, "low100g": 0.3, "highTip": "Salt raises blood pressure."},
+    {"id": "CARBS", "name": "Carbohydrate", "words": ["TOTAL CARBOHYDRATE", "CARBOHYDRATES", "CARBOHYDRATE", "GLUCIDES", "WANGA"], "unit": "g", "dv": 275, "highTip": "A big energy load."},
+    {"id": "FIBRE", "name": "Fibre", "words": ["DIETARY FIBRE", "DIETARY FIBER", "FIBRE", "FIBER", "FIBRES", "NYUZINYUZI"], "unit": "g", "dv": 28, "good": true, "highTip": "Good fibre keeps you full.", "lowTip": "Little fibre to keep you full."},
+    {"id": "SUGARS", "name": "Sugars", "words": ["TOTAL SUGARS", "SUGARS", "SUCRES", "SUKARI"], "unit": "g", "high100g": 22.5, "low100g": 5, "highTip": "Sugar adds weight and harms teeth."},
+    {"id": "ADDED_SUGARS", "name": "Added sugars", "words": ["ADDED SUGARS"], "unit": "g", "dv": 50, "highTip": "Much of a day's added sugar."},
+    {"id": "PROTEIN", "name": "Protein", "words": ["PROTEIN", "PROTEINS", "PROTÉINES", "PROTEINES", "PROTINI"], "unit": "g", "dv": 50, "good": true, "highTip": "Good protein keeps you full."}
+  ]
+}

@@ -344,3 +344,11 @@ mark { background: var(--surface-container-high, var(--surface-container)); colo
 .shutter:hover:not(:disabled) { transform: scale(1.05); }
 .shutter:active:not(:disabled) { transform: scale(.92); }
 .shutter:disabled { opacity: .4; cursor: default; }
+
+/* A sentence or two under the rows */
+.verdict-note { margin: 4px 4px 0; line-height: 1.45; }
+
+/* One table row: name on the left, amounts pushed right */
+.text-row { display: flex; gap: 12px; align-items: baseline; }
+.text-row > :not(:first-child) { margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; }
+.text-row > :not(:first-child) ~ * { margin-left: 0; }
