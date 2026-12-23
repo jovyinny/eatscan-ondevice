@@ -87,7 +87,7 @@ cd android
 
 ## Releases
 
-Pushing a tag such as `v0.2.0` builds a release APK, runs the tests, and publishes it on the Releases page as `eatscan-0.2.0.apk`. The tag sets the app version.
+Pushing a tag such as `v0.2.0` builds a release APK, runs the tests, and publishes it on the Releases page: `eatscan-0.2.0.apk` for most phones and `eatscan-0.2.0-older-phones.apk` for 32-bit ones. The tag sets the app version.
 
 Signing uses two repository secrets: `KEYSTORE_BASE64` (the keystore file, base64 encoded) and `KEYSTORE_PASSWORD`. The key alias is `eatscan`. Without them the APK is signed with a debug key: it installs, but later builds with a real key will not update it in place.
 
