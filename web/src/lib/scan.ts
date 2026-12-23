@@ -3,7 +3,8 @@ import { readAllergens } from "./allergens";
 import { readExpiry, type Mark } from "./expiry";
 import { cleanFoods, foodRules, readFoods, type Detection } from "./foods";
 import type { TextLine } from "./textReader";
-import { allergenVerdict, expiryVerdict, foodVerdict, waterVerdict, type Verdict } from "./verdict";
+import { readNutrition, rowsOf } from "./nutrition";
+import { ingredientsVerdict, expiryVerdict, foodVerdict, waterVerdict, type Verdict } from "./verdict";
 import { readWater } from "./water";
 import type { ScanReply, ScanRequest } from "./scan.worker";
 
@@ -67,7 +68,7 @@ export async function runScan(task: TaskId, pack: ModelPack, photoUrl: string): 
   const text = lines.map((l) => l.text);
   if (task === "INGREDIENTS") {
     const r = readAllergens(text);
-    return { lines, found: [], marks: r.marks, verdict: allergenVerdict(r) };
+    return { lines, found: [], marks: r.marks, verdict: ingredientsVerdict(r, readNutrition(rowsOf(lines)), lines.length) };
   }
   if (task === "WATER") {
     const r = readWater(text);

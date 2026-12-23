@@ -47,17 +47,54 @@ fun verdictOf(r: ExpiryResult, lines: List<TextLine>): Verdict {
     return Verdict(tone, headline, listOfNotNull(sub.ifEmpty { null }, r.expiry?.let { DATE.format(it) }).joinToString("  ·  "), rows)
 }
 
-fun verdictOf(r: AllergenResult): Verdict {
+/** Ingredients: allergens lead; a nutrition table adds energy, a row per nutrient and its level. */
+fun verdictOf(r: AllergenResult, n: NutritionResult, lineCount: Int): Verdict {
     val contains = r.contains.map { it.name }
     val may = r.may.map { it.name }
-    val (tone, headline, detail) = when (r.status) {
-        AllergenStatus.BAD -> Triple(Tone.BAD, if (contains.size == 1) "Contains ${contains[0]}" else "${contains.size} allergens", "")
-        AllergenStatus.WARN -> Triple(Tone.WARN, if (may.size == 1) "May contain ${may[0]}" else "May contain ${may.size}", "")
-        AllergenStatus.GOOD -> Triple(Tone.GOOD, "No allergens found", "")
-        AllergenStatus.NOT_FOUND -> Triple(Tone.NONE, "No list found", "Move closer")
+    val kcal = n.energy?.let { "$it kcal" + if (n.per100) " per 100 g" else n.serving?.let { s -> " per $s" } ?: "" }.orEmpty()
+    val highs = n.highs.map { it.nutrient.name.lowercase() }
+    val (tone, headline, detail) = when {
+        r.status == AllergenStatus.BAD -> Triple(Tone.BAD, if (contains.size == 1) "Contains ${contains[0]}" else "${contains.size} allergens", kcal)
+        r.status == AllergenStatus.WARN -> Triple(Tone.WARN, if (may.size == 1) "May contain ${may[0]}" else "May contain ${may.size}", kcal)
+        r.status == AllergenStatus.GOOD -> Triple(Tone.GOOD, "No allergens found", kcal)
+        n.status != NutritionStatus.NOT_FOUND -> Triple(
+            if (highs.isEmpty()) Tone.INFO else Tone.WARN,
+            if (highs.isEmpty()) n.energy?.let { "$it kcal" } ?: "Nutrition facts" else "High in ${highs.joinToString(", ")}",
+            if (highs.isEmpty()) basisOf(n) else kcal,
+        )
+        // Plenty of text but no list: the camera is close enough, it is pointed at the wrong side.
+        lineCount >= 8 -> Triple(Tone.NONE, "No list found", "Show the ingredients side")
+        else -> Triple(Tone.NONE, "No list found", "Move closer")
     }
-    val rows = contains.map { Row("Contains", it) } + may.map { Row("May", it, strong = false) }
+    val rows = contains.map { Row("Contains", it) } + may.map { Row("May", it, strong = false) } +
+        n.values.sortedBy { if (it.level == Level.HIGH && !it.nutrient.good) 0 else 1 }.map(::nutrientRow)
     return Verdict(tone, headline, detail, rows)
+}
+
+private fun basisOf(n: NutritionResult) = when {
+    n.per100 -> "Per 100 g"
+    n.serving != null -> "Per serving · ${n.serving}"
+    else -> ""
+}
+
+private val LEVEL = mapOf(Level.LOW to "Low", Level.MODERATE to "Moderate", Level.HIGH to "High")
+
+/** Red when it is high and better low, green when it is in a good place, amber in between. */
+private fun nutrientRow(v: NutrientValue): Row {
+    val good = v.level == Level.HIGH && v.nutrient.good || v.level == Level.LOW && !v.nutrient.good
+    val color = when {
+        v.level == null -> ""
+        good -> "#5FBF77"
+        v.level == Level.MODERATE || v.level == Level.LOW -> "#F2C744"
+        else -> "#EF6F6C"
+    }
+    val amount = "${num(v.amount)} ${v.nutrient.unit}" + (v.dv?.let { " · $it%" } ?: "")
+    val tip = when (v.level) {
+        Level.HIGH -> v.nutrient.highTip
+        Level.LOW -> v.nutrient.lowTip
+        else -> ""
+    }
+    return Row(v.level?.let { LEVEL[it] }.orEmpty(), v.nutrient.name, amount, strong = v.level == Level.HIGH && !v.nutrient.good, sub = tip, color = color)
 }
 
 fun verdictOf(r: WaterResult): Verdict {

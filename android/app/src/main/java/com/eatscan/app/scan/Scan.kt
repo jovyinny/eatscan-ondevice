@@ -15,6 +15,7 @@ class Rules(
     val allergens: AllergenRules,
     val water: WaterRules,
     val foods: FoodRules,
+    val nutrition: NutritionRules,
 ) {
     companion object {
         fun load(assets: AssetManager): Rules {
@@ -24,6 +25,7 @@ class Rules(
                 AllergenRules.parse(text("allergens.json")),
                 WaterRules.parse(text("water.json")),
                 FoodRules.parse(text("foods.json")),
+                NutritionRules.parse(text("nutrition.json")),
             )
         }
     }
@@ -52,7 +54,10 @@ suspend fun runScan(task: ScanTask, packDir: File, photo: Bitmap, rules: Rules):
             val lines = TextReader(packDir).use { it.read(photo) }
             val text = lines.map { it.text }
             when (task) {
-                ScanTask.INGREDIENTS -> readAllergens(text, rules.allergens).let { ScanOutput(lines, marks = it.marks, verdict = verdictOf(it)) }
+                ScanTask.INGREDIENTS -> readAllergens(text, rules.allergens).let {
+                    val nutrition = readNutrition(rowsOf(lines), rules.nutrition)
+                    ScanOutput(lines, marks = it.marks, verdict = verdictOf(it, nutrition, lines.size))
+                }
                 ScanTask.WATER -> readWater(text, rules.water).let { ScanOutput(lines, marks = it.marks, verdict = verdictOf(it)) }
                 else -> readExpiry(text, LocalDate.now(), rules.expiry).let { ScanOutput(lines, marks = it.marks, verdict = verdictOf(it, lines)) }
             }

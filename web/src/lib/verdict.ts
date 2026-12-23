@@ -1,6 +1,7 @@
 import type { AllergenResult } from "./allergens";
 import type { ExpiryResult } from "./expiry";
 import type { FoodResult } from "./foods";
+import { highsOf, type NutrientValue, type NutritionResult } from "./nutrition";
 import type { TextLine } from "./textReader";
 import type { WaterResult } from "./water";
 
@@ -52,16 +53,43 @@ export function expiryVerdict(r: ExpiryResult, lines: TextLine[]): Verdict {
   return { tone, headline, detail: [sub, r.expiry ? formatDate(r.expiry) : ""].filter(Boolean).join("  ·  "), rows };
 }
 
-export function allergenVerdict(r: AllergenResult): Verdict {
+const LEVEL = { LOW: "Low", MODERATE: "Moderate", HIGH: "High" } as const;
+
+/** Red when it is high and better low, green when it is in a good place, amber in between. */
+function nutrientRow(v: NutrientValue): Row {
+  const good = (v.level === "HIGH" && v.nutrient.good) || (v.level === "LOW" && !v.nutrient.good);
+  const color = !v.level ? "" : good ? "#5FBF77" : v.level === "HIGH" ? "#EF6F6C" : "#F2C744";
+  const amount = `${num(v.amount)} ${v.nutrient.unit}${v.dv !== null ? ` · ${v.dv}%` : ""}`;
+  const sub = v.level === "HIGH" ? v.nutrient.highTip : v.level === "LOW" ? v.nutrient.lowTip : undefined;
+  return { ...row(v.level ? LEVEL[v.level] : "", v.nutrient.name, amount, v.level === "HIGH" && !v.nutrient.good), color, sub: sub || undefined };
+}
+
+const basisOf = (n: NutritionResult) => (n.per100 ? "Per 100 g" : n.serving ? `Per serving · ${n.serving}` : "");
+
+/** Ingredients: allergens lead; a nutrition table adds energy, a row per nutrient and its level. */
+export function ingredientsVerdict(r: AllergenResult, n: NutritionResult, lineCount: number): Verdict {
   const contains = r.contains.map((a) => a.name);
   const may = r.may.map((a) => a.name);
-  const rows = [...contains.map((n) => row("Contains", n)), ...may.map((n) => row("May", n, "", false))];
+  const kcal = n.energy === null ? "" : `${n.energy} kcal${n.per100 ? " per 100 g" : n.serving ? ` per ${n.serving}` : ""}`;
+  const highs = highsOf(n).map((v) => v.nutrient.name.toLowerCase());
+  const bad = (v: NutrientValue) => (v.level === "HIGH" && !v.nutrient.good ? 0 : 1);
+  const rows = [
+    ...contains.map((c) => row("Contains", c)),
+    ...may.map((m) => row("May", m, "", false)),
+    ...[...n.values].sort((a, b) => bad(a) - bad(b)).map(nutrientRow),
+  ];
   switch (r.status) {
-    case "BAD": return { tone: "BAD", headline: contains.length === 1 ? `Contains ${contains[0]}` : `${contains.length} allergens`, detail: "", rows };
-    case "WARN": return { tone: "WARN", headline: may.length === 1 ? `May contain ${may[0]}` : `May contain ${may.length}`, detail: "", rows };
-    case "GOOD": return { tone: "GOOD", headline: "No allergens found", detail: "", rows };
-    default: return { tone: "NONE", headline: "No list found", detail: "Move closer", rows };
+    case "BAD": return { tone: "BAD", headline: contains.length === 1 ? `Contains ${contains[0]}` : `${contains.length} allergens`, detail: kcal, rows };
+    case "WARN": return { tone: "WARN", headline: may.length === 1 ? `May contain ${may[0]}` : `May contain ${may.length}`, detail: kcal, rows };
+    case "GOOD": return { tone: "GOOD", headline: "No allergens found", detail: kcal, rows };
   }
+  if (n.status !== "NOT_FOUND") {
+    return highs.length
+      ? { tone: "WARN", headline: `High in ${highs.join(", ")}`, detail: kcal, rows }
+      : { tone: "INFO", headline: n.energy !== null ? `${n.energy} kcal` : "Nutrition facts", detail: basisOf(n), rows };
+  }
+  // Plenty of text but no list: the camera is close enough, it is pointed at the wrong side.
+  return { tone: "NONE", headline: "No list found", detail: lineCount >= 8 ? "Show the ingredients side" : "Move closer", rows };
 }
 
 export function waterVerdict(r: WaterResult): Verdict {
