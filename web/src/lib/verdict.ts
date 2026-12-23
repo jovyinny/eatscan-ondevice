@@ -25,6 +25,8 @@ export interface Verdict {
   headline: string;
   detail: string;
   rows: Row[];
+  /** A short paragraph under the rows, a sentence or two at most. */
+  note?: string;
 }
 
 const row = (chip: string, text: string, note = "", strong = true): Row => ({ chip, text, note, strong });
@@ -60,8 +62,18 @@ function nutrientRow(v: NutrientValue): Row {
   const good = (v.level === "HIGH" && v.nutrient.good) || (v.level === "LOW" && !v.nutrient.good);
   const color = !v.level ? "" : good ? "#5FBF77" : v.level === "HIGH" ? "#EF6F6C" : "#F2C744";
   const amount = `${num(v.amount)} ${v.nutrient.unit}${v.dv !== null ? ` · ${v.dv}%` : ""}`;
-  const sub = v.level === "HIGH" ? v.nutrient.highTip : v.level === "LOW" ? v.nutrient.lowTip : undefined;
-  return { ...row(v.level ? LEVEL[v.level] : "", v.nutrient.name, amount, v.level === "HIGH" && !v.nutrient.good), color, sub: sub || undefined };
+  return { ...row(v.level ? LEVEL[v.level] : "", v.nutrient.name, amount, v.level === "HIGH" && !v.nutrient.good), color };
+}
+
+/** At most two tips for what is high, then the advice; with nothing high, one tip on what stands out. */
+function noteOf(n: NutritionResult): string {
+  const highs = [...new Set(highsOf(n).map((v) => v.nutrient.highTip).filter((t): t is string => !!t))].slice(0, 2);
+  if (highs.length) return [...highs, n.advice].filter(Boolean).join(" ");
+  for (const v of n.values) {
+    const tip = v.level === "HIGH" && v.nutrient.good ? v.nutrient.highTip : v.level === "LOW" && v.nutrient.good ? v.nutrient.lowTip : undefined;
+    if (tip) return tip;
+  }
+  return "";
 }
 
 const basisOf = (n: NutritionResult) => (n.per100 ? "Per 100 g" : n.serving ? `Per serving · ${n.serving}` : "");
@@ -72,6 +84,7 @@ export function ingredientsVerdict(r: AllergenResult, n: NutritionResult, lineCo
   const may = r.may.map((a) => a.name);
   const kcal = n.energy === null ? "" : `${n.energy} kcal${n.per100 ? " per 100 g" : n.serving ? ` per ${n.serving}` : ""}`;
   const highs = highsOf(n).map((v) => v.nutrient.name.toLowerCase());
+  const note = noteOf(n);
   const bad = (v: NutrientValue) => (v.level === "HIGH" && !v.nutrient.good ? 0 : 1);
   const rows = [
     ...contains.map((c) => row("Contains", c)),
@@ -79,14 +92,14 @@ export function ingredientsVerdict(r: AllergenResult, n: NutritionResult, lineCo
     ...[...n.values].sort((a, b) => bad(a) - bad(b)).map(nutrientRow),
   ];
   switch (r.status) {
-    case "BAD": return { tone: "BAD", headline: contains.length === 1 ? `Contains ${contains[0]}` : `${contains.length} allergens`, detail: kcal, rows };
-    case "WARN": return { tone: "WARN", headline: may.length === 1 ? `May contain ${may[0]}` : `May contain ${may.length}`, detail: kcal, rows };
-    case "GOOD": return { tone: "GOOD", headline: "No allergens found", detail: kcal, rows };
+    case "BAD": return { tone: "BAD", headline: contains.length === 1 ? `Contains ${contains[0]}` : `${contains.length} allergens`, detail: kcal, rows, note };
+    case "WARN": return { tone: "WARN", headline: may.length === 1 ? `May contain ${may[0]}` : `May contain ${may.length}`, detail: kcal, rows, note };
+    case "GOOD": return { tone: "GOOD", headline: "No allergens found", detail: kcal, rows, note };
   }
   if (n.status !== "NOT_FOUND") {
     return highs.length
-      ? { tone: "WARN", headline: `High in ${highs.join(", ")}`, detail: kcal, rows }
-      : { tone: "INFO", headline: n.energy !== null ? `${n.energy} kcal` : "Nutrition facts", detail: basisOf(n), rows };
+      ? { tone: "WARN", headline: `High in ${highs.join(", ")}`, detail: kcal, rows, note }
+      : { tone: "INFO", headline: n.energy !== null ? `${n.energy} kcal` : "Nutrition facts", detail: basisOf(n), rows, note };
   }
   // Plenty of text but no list: the camera is close enough, it is pointed at the wrong side.
   return { tone: "NONE", headline: "No list found", detail: lineCount >= 8 ? "Show the ingredients side" : "Move closer", rows };

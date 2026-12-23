@@ -8,7 +8,7 @@ import kotlin.math.roundToInt
 
 /** From models/rules/nutrition.json, shared with the web app. */
 @Serializable
-data class NutritionRules(val lowDv: Double, val highDv: Double, val nutrients: List<Nutrient>) {
+data class NutritionRules(val lowDv: Double, val highDv: Double, val advice: String = "", val nutrients: List<Nutrient>) {
     companion object {
         fun parse(text: String): NutritionRules = Json.decodeFromString(serializer(), text)
     }
@@ -43,6 +43,7 @@ data class NutritionResult(
     val per100: Boolean,
     val values: List<NutrientValue>,
     val status: NutritionStatus,
+    val advice: String = "",
 ) {
     /** Nutrients that are high and better kept low: the ones worth a tip. */
     val highs get() = values.filter { it.level == Level.HIGH && !it.nutrient.good }
@@ -114,7 +115,7 @@ fun readNutrition(rows: List<String>, rules: NutritionRules): NutritionResult {
         values.any { it.level == Level.HIGH && !it.nutrient.good } -> NutritionStatus.WARN
         else -> NutritionStatus.GOOD
     }
-    return NutritionResult(energy, serving, per100, values, status)
+    return NutritionResult(energy, serving, per100, values, status, rules.advice)
 }
 
 private fun levelOf(n: Nutrient, amount: Double, dv: Double?, per100: Boolean, rules: NutritionRules): Level? = when {

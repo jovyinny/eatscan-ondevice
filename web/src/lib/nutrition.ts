@@ -20,6 +20,7 @@ export interface Nutrient {
 export interface NutritionRules {
   lowDv: number;
   highDv: number;
+  advice?: string;
   nutrients: Nutrient[];
 }
 export type Level = "LOW" | "MODERATE" | "HIGH";
@@ -37,6 +38,7 @@ export interface NutritionResult {
   per100: boolean;
   values: NutrientValue[];
   status: NutritionStatus;
+  advice: string;
 }
 
 export const nutritionRules = rulesJson as NutritionRules;
@@ -129,5 +131,5 @@ export function readNutrition(rows: string[], rules: NutritionRules = nutritionR
   const values = rules.nutrients.flatMap((n) => found.get(n.id) ?? []);
   const status: NutritionStatus =
     values.length === 0 && energy === null ? "NOT_FOUND" : values.some((v) => v.level === "HIGH" && !v.nutrient.good) ? "WARN" : "GOOD";
-  return { energy, serving, per100, values, status };
+  return { energy, serving, per100, values, status, advice: rules.advice ?? "" };
 }

@@ -11,7 +11,8 @@ enum class Tone { GOOD, WARN, BAD, INFO, NONE }
 /** [sub] is a quieter second line under the text; an empty [chip] leaves the chip out. */
 data class Row(val chip: String, val text: String, val note: String = "", val strong: Boolean = true, val sub: String = "", val color: String = "")
 
-data class Verdict(val tone: Tone, val headline: String, val detail: String, val rows: List<Row>)
+/** [note] is a short paragraph under the rows, a sentence or two at most. */
+data class Verdict(val tone: Tone, val headline: String, val detail: String, val rows: List<Row>, val note: String = "")
 
 private val DATE = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
 
@@ -68,7 +69,20 @@ fun verdictOf(r: AllergenResult, n: NutritionResult, lineCount: Int): Verdict {
     }
     val rows = contains.map { Row("Contains", it) } + may.map { Row("May", it, strong = false) } +
         n.values.sortedBy { if (it.level == Level.HIGH && !it.nutrient.good) 0 else 1 }.map(::nutrientRow)
-    return Verdict(tone, headline, detail, rows)
+    return Verdict(tone, headline, detail, rows, noteOf(n))
+}
+
+/** At most two tips for what is high, then the advice; with nothing high, one tip on what stands out. */
+private fun noteOf(n: NutritionResult): String {
+    val highs = n.highs.map { it.nutrient.highTip }.filter { it.isNotEmpty() }.distinct().take(2)
+    if (highs.isNotEmpty()) return (highs + n.advice).filter { it.isNotEmpty() }.joinToString(" ")
+    return n.values.firstNotNullOfOrNull { v ->
+        when {
+            v.level == Level.HIGH && v.nutrient.good -> v.nutrient.highTip
+            v.level == Level.LOW && v.nutrient.good -> v.nutrient.lowTip
+            else -> null
+        }?.takeIf { it.isNotEmpty() }
+    }.orEmpty()
 }
 
 private fun basisOf(n: NutritionResult) = when {
@@ -89,12 +103,7 @@ private fun nutrientRow(v: NutrientValue): Row {
         else -> "#EF6F6C"
     }
     val amount = "${num(v.amount)} ${v.nutrient.unit}" + (v.dv?.let { " · $it%" } ?: "")
-    val tip = when (v.level) {
-        Level.HIGH -> v.nutrient.highTip
-        Level.LOW -> v.nutrient.lowTip
-        else -> ""
-    }
-    return Row(v.level?.let { LEVEL[it] }.orEmpty(), v.nutrient.name, amount, strong = v.level == Level.HIGH && !v.nutrient.good, sub = tip, color = color)
+    return Row(v.level?.let { LEVEL[it] }.orEmpty(), v.nutrient.name, amount, strong = v.level == Level.HIGH && !v.nutrient.good, color = color)
 }
 
 fun verdictOf(r: WaterResult): Verdict {

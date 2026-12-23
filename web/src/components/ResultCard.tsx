@@ -60,6 +60,7 @@ export function ResultCard({ photo, output }: { photo: CheckedPhoto; output: Sca
         {!output && <div className="progress indeterminate"><span /></div>}
       </div>
       <FoundList rows={rows.slice(0, 4)} />
+      {verdict?.note && <p className="body-medium muted verdict-note">{verdict.note}</p>}
       {outlines.length > 0 && (
         <button className="btn btn-outline-full" onClick={() => setSheet(true)}>
           <Icon name="focus" size={18} /> Details
@@ -69,6 +70,7 @@ export function ResultCard({ photo, output }: { photo: CheckedPhoto; output: Sca
         <Sheet onClose={() => setSheet(false)}>
           <AnnotatedPhoto photo={photo} outlines={outlines} colorOf={colorOf} nameOf={nameOf} dim />
           <FoundList rows={rows} />
+          {verdict?.note && <p className="body-medium muted verdict-note">{verdict.note}</p>}
           {lines.length > 0 && (
             <>
               <div className="title-small">Text</div>

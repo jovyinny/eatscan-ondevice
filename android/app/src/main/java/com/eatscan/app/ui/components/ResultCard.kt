@@ -143,6 +143,7 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
                 }
             }
             FoundList(verdict?.rows.orEmpty().take(4), tone, neutral)
+            Note(verdict?.note.orEmpty())
             if (outlines.isNotEmpty()) {
                 // Outlined in the brand colour: a pale fill blends into the pale card.
                 OutlinedButton(
@@ -169,6 +170,7 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
                     AnnotatedPhoto(photo, outlines, strokeStrong, neutral.ink, colorOf, nameOf, dim = true, crop = false)
                 }
                 FoundList(verdict?.rows.orEmpty(), tone, neutral)
+                Note(verdict?.note.orEmpty())
                 if (lines.isNotEmpty()) {
                     Text("Text", style = MaterialTheme.typography.titleSmall)
                     Column(
@@ -181,6 +183,12 @@ fun ResultCard(photo: CheckedPhoto, output: ScanOutput?, modifier: Modifier = Mo
             }
         }
     }
+}
+
+/** The verdict's short paragraph, quieter than the rows. */
+@Composable
+private fun Note(text: String) {
+    if (text.isNotEmpty()) Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
